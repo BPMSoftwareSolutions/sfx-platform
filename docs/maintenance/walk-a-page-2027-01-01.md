@@ -1,6 +1,8 @@
 # Walk A Page, and shared tools in SEJ
 
-**1 January 2027 · Project code · in progress**
+**1 January 2027 · Project code · a dated record**
+
+> History. [Walk A Page, decided by its feature and walked in the estate](walk-a-page-in-the-estate-2027-01-02.md) says how it works now.
 
 [Walk A Page](https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&project=840bb551-0fac-035b-dd37-f6b532c1f794&view=assembly)
 
@@ -99,7 +101,7 @@ reported the capability **Ready**. It names the frontend kernel's `walk` host no
 
 **Declared and run on 1 January 2027.** `walk-a-page` is declared in the estate through the
 governed `capability-from-dsl` change the installed CLI submits, from
-[walk-a-page.capability](../../tools/estate-changes/walk-a-page/walk-a-page.capability), whose step
+[walk-a-page.capability](https://github.com/BPMSoftwareSolutions/sfx-platform/blob/9b6cc391/tools/estate-changes/walk-a-page/walk-a-page.capability), whose step
 expressions are taken verbatim from the compiled circuit the fixtures proved. Receipt `COMMITTED`,
 document digest `sha256:2f497b0014a3925feccd7c5aca4dcbf227f6739f64f4218527e15f0871042c67`.
 
@@ -137,7 +139,7 @@ Python wheel. Settling that is the whole of what remains.
 ## The three clauses
 
 The [canonical feature](../../tools/page-circuits/features/walk-a-page.feature) now holds them, with its
-[circuit](../../tools/page-circuits/walk-a-page.sej.json), [request](../../tools/page-circuits/contracts/walk-a-page-request.v1.schema.json)
+[circuit](../../live-circuit/circuit/agent/js/walk-a-page.sej.json), [request](../../tools/page-circuits/contracts/walk-a-page-request.v1.schema.json)
 and [result](../../tools/page-circuits/contracts/walk-a-page-result.v1.schema.json) written from it by rule. The two files
 above are the earlier revision, as Project code held it.
 
@@ -325,7 +327,7 @@ has not got. One row of the canonical feature moved, and the circuit was written
 
 Eleven `@providers` tags moved with it, and
 [`press.mjs --write walk-a-page`](../../tools/page-circuits/press.mjs) wrote
-[the circuit](../../tools/page-circuits/walk-a-page.sej.json) again: two lines, the step's
+[the circuit](../../live-circuit/circuit/agent/js/walk-a-page.sej.json) again: two lines, the step's
 `"provider"`. Nothing else changed — the `#@map` rows already sent the host exactly what its
 declared request takes, and `answer`'s rules already read exactly what its declared answer gives.
 
@@ -918,7 +920,7 @@ schema for schema, down to the words in its *what it is* column.
 
 ### The rule that writes it
 
-[`declaration.mjs`](../../tools/estate-changes/walk-a-page/declaration.mjs) takes the circuit the
+[`declaration.mjs`](https://github.com/BPMSoftwareSolutions/sfx-platform/blob/9b6cc391/tools/estate-changes/walk-a-page/declaration.mjs) takes the circuit the
 feature compiles to and moves every path onto the two names an estate transformation sees: `input`,
 its predecessor's value, and `root`, the request. The page circuit holds every step's answer by step
 name, so `asked.why` becomes `why`, `asked.browser` becomes `wants`, and a bare `address` in the
@@ -934,7 +936,7 @@ in it:
    predecessor and a port carries no value of its own through.
 
 The declaration on disk is what that rule writes, byte for byte, and
-[`declaration.test.mjs`](../../tools/estate-changes/walk-a-page/declaration.test.mjs) is what says so.
+[`declaration.test.mjs`](https://github.com/BPMSoftwareSolutions/sfx-platform/blob/9b6cc391/tools/estate-changes/walk-a-page/declaration.test.mjs) is what says so.
 
 ### Red first, and what the twelve cases could not see
 

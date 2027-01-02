@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/walk-a-page-request.v1.json",
- "title": "Walk a page of the application and see what each press showed: what is asked",
+ "title": "Walk any page and see what each press showed: what is asked",
  "description": "What is given when I ask for the page to be walked.",
  "type": "object",
  "additionalProperties": false,
@@ -20,7 +20,7 @@
    "type": "string",
    "minLength": 0,
    "maxLength": 2048,
-   "description": "The page's own address in this application, beginning with a slash, with everything it names."
+   "description": "The page's own address: one of this application's, beginning with a slash, or any web address beginning with http:// or https://."
   },
   "ready": {
    "type": "string",
@@ -62,7 +62,7 @@
      }
     }
    },
-   "description": "What to do, in order. A name alone is a control to press. Anything else says what it does: fill a field with text, take a picture, or read a file."
+   "description": "What to do, in order. A name alone is a control to press. Anything else says what it does: fill a field with text, take a picture, or read a control's whole text."
   },
   "settle": {
    "type": "integer",

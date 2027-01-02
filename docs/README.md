@@ -77,8 +77,10 @@ Choose the estate capability workflow by what the caller needs.
   and retained runs behind the repair decisions.
 - [Migrate a SQL Server database to PostgreSQL](maintenance/postgres-migration-2027-01-01.md) records
   what is declared for the migration, what a live run proves today, and how the capability is verified.
-- [Walk A Page, and shared tools in SEJ](maintenance/walk-a-page-2027-01-01.md) names the thirteen
-  throwaway drivers one shared capability replaces, and what a live request through it answers today.
+- [Walk A Page, decided by its feature and walked in the estate](maintenance/walk-a-page-in-the-estate-2027-01-02.md)
+  says how a walk is made now, in the page, the desktop and the estate, and what is proved.
+- [Walk A Page, and shared tools in SEJ](maintenance/walk-a-page-2027-01-01.md) is its history: the thirteen
+  throwaway drivers it replaces, and each step up to 1 January 2027.
 - [Migrate an estate capability to MongoDB](maintenance/mongodb-migration-2027-01-01.md) records the
   reusable migrator, the digests a live run reconciles against the pilot, and what stops the keep.
 - [The language service, declared in the estate](maintenance/resolve-language-service-2027-01-02.md)

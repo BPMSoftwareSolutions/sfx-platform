@@ -449,6 +449,7 @@
     "CIRCUIT_CALLS_PROVIDERS": "This circuit calls a provider that a release can’t bind yet.",
     "CIRCUIT_ID_DIFFERS": "The circuit’s ID isn’t the capability’s.",
     "STORE_NOT_READ": "How the document store starts couldn’t be read.",
+    "CALLED_NOT_DECLARED": "The capability this circuit calls isn’t declared yet. Release it first.",
     "NOTHING_WRITTEN": "The circuit wrote no change to send.",
     "NO_CASE": "This project has no case yet."
    }

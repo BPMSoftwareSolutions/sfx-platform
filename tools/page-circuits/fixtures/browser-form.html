@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A form nobody fills for real</title>
+<!-- The page the browser's checks and recorded steps are made on. It holds nobody's data, names no control of its own, and has one of each thing a step must tell apart. -->
+<h1>Form</h1>
+<form onsubmit="return false">
+  <label for="a">Your name</label><input id="a" name="who">
+  <input type="password" placeholder="Secret">
+  <button disabled>Never</button>
+  <fieldset disabled><button>Inside</button></fieldset>
+  <button hidden>Gone</button>
+  <button aria-label="Say it" onclick="document.querySelector('#o').textContent = 'hello ' + document.querySelector('#a').value">Go</button>
+</form>
+<p id="o">nothing<style>p { color: #333 }</style></p>
+<div style="position:relative;width:90px"><button>Under</button><div style="position:absolute;inset:0"></div></div>

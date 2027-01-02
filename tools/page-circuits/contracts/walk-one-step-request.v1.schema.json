@@ -1,0 +1,80 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/walk-one-step-request.v1.json",
+ "title": "Make one step of a walk in a browser: what is asked",
+ "description": "What is given when I ask for the step.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "walk",
+  "browser",
+  "does",
+  "address",
+  "name",
+  "text",
+  "settle"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walk-one-step-request.v1"
+  },
+  "walk": {
+   "type": "string",
+   "pattern": "^[-a-z0-9]{8,80}$",
+   "description": "The walk's name. Its page is found by it."
+  },
+  "browser": {
+   "type": "string",
+   "enum": [
+    "mine",
+    "fresh",
+    "desktop"
+   ],
+   "description": "The browser the walk happens in: mine, fresh or desktop."
+  },
+  "does": {
+   "type": "string",
+   "enum": [
+    "open",
+    "press",
+    "fill",
+    "read",
+    "picture",
+    "close"
+   ],
+   "description": "What the step does."
+  },
+  "address": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 2048,
+   "pattern": "^(https?:/)?/([^/].*)?$",
+   "description": "The page to open: one of this application's, beginning with a slash, or a web address. Only open has one."
+  },
+  "name": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 400,
+   "description": "The control, as the page names it or as a person reads it. For open, the control that says the screen is up."
+  },
+  "text": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 200000,
+   "description": "What to type. Only fill has one."
+  },
+  "settle": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 180,
+   "description": "Seconds to leave the page alone after it opens, and after each press or fill."
+  }
+ }
+}

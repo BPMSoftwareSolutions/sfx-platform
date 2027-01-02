@@ -81,7 +81,7 @@ test('a walked page of ours reads the app and never acts as the person', () => {
   assert(walkedMayAsk('preference', { key: 'theme' }), 'reading a preference');
   // It never acts as them. Naming a value makes a preference a write, so that is refused with the rest.
   assert(!walkedMayAsk('preference', { key: 'theme', value: 'dark' }), 'writing a preference');
-  for (const name of ['login', 'logout', 'connect', 'walk', 'open-tab', 'import-contract', 'import-projects', 'export-draft'])
+  for (const name of ['login', 'logout', 'connect', 'browser', 'open-tab', 'import-contract', 'import-projects', 'export-draft'])
     assert(!walkedMayAsk(name, undefined), name);
 });
 

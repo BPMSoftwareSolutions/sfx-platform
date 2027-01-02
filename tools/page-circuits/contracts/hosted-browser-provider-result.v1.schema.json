@@ -1,0 +1,94 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/hosted-browser-provider-result.v1.json",
+ "title": "Prepare the provider that drives the hosted browser: what it came to",
+ "description": "The browser does seven things: open a page, list what it shows, press, type, read, photograph and close. It reports what is on the page and does what it is asked. Which control to use, and whether a step was made, is the walk's to decide. A change is offered only when the one before it has its receipt: the library, then the port, then the identity, then the binding. Preparing writes nothing. No connection or password is in the source, the requests or the answer.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "providerId",
+  "port",
+  "classification",
+  "dependency",
+  "mechanic",
+  "identity",
+  "binding",
+  "profileDigest",
+  "proposal",
+  "library",
+  "provider"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "hosted-browser-provider-result.v1"
+  },
+  "status": {
+   "enum": [
+    "PREPARED",
+    "REFUSED"
+   ]
+  },
+  "providerId": {
+   "type": "string"
+  },
+  "port": {
+   "type": "string"
+  },
+  "classification": {
+   "enum": [
+    "effect",
+    "observation"
+   ]
+  },
+  "dependency": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "mechanic": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "identity": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "binding": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "profileDigest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "proposal": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "library": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The library the identity names."
+  },
+  "provider": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The provider the binding names."
+  }
+ }
+}

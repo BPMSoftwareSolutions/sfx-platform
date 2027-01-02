@@ -44,7 +44,8 @@ function compiled(text) {
 export function circuitOf(id, file = featureFiles().get(id)) {
   const { refused, spec, source } = file ? compiled(read(file)) : { refused: 'no feature has that name' };
   if (refused) return { refused };
-  const dir = file.startsWith(TOOLS) ? TOOLS : CLIENT + 'agent/js/', feature = named(file);
+  // A tool's circuit stands beside its feature, or with the page where the page or the desktop opens it too.
+  const PAGE = CLIENT + 'agent/js/', dir = file.startsWith(TOOLS) && !fs.existsSync(path.join(ROOT, PAGE, id.replace(/\.v\d+$/, '') + '.sej.json')) ? TOOLS : PAGE, feature = named(file);
   const has = fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.sej.json')).map((f) => ({ f, doc: JSON.parse(read(dir + f)) })).find(({ doc }) => doc.feature === feature && !doc.of);
   const port = has?.doc.module.original.out[has.doc.module.original.call] ?? id.replace(/\.v\d+$/, ''), call = has?.doc.module.original.call ?? port.replace(/-(.)/g, (_, c) => c.toUpperCase());
   const target = dir + (has?.f ?? port + '.sej.json'), 

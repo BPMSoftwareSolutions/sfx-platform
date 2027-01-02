@@ -11,15 +11,15 @@
  *   clock    { read: "now" }             the time, handed to the scenario that asks for it.                  → { now }
  *   timer    { set: { port, after } }    the port raised after that many milliseconds.                       → { id }
  *            { clear: id | null }        a timer set earlier, cleared.                                       → { cleared }
- *   walk     { address, ready, presses,   another page of this application, opened in a window beside this one where the person watches
- *              settle, browser }          it, its controls pressed, its fields filled and its files read in order, and what it then offers
- *                                         read back after each. Same origin only, and only the browser this page is already in.
- *                                                                    → { answered, ready, at, opened, steps, code, ranIn }
+ *   walk-one-step  { walk, browser, does,   one step of a walk, by the circuit of walk-one-step.feature, which asks the browser below for what it needs.
+ *                    address, name, text, settle }                   → walk-one-step-result.v1
+ *   browser  { walk, browser, do }       the browser this page is already in, or the desktop client's: a page opened in a window of the
+ *                                        walk's own, listed, pressed, typed into, read, photographed and closed in the order asked.
+ *                                                                    → { answered, code, did }
  *
- *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer, walk }
+ *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer, browser, 'walk-one-step' }
  */
 import { sha256, canonical } from '../../sej/js/declaration.js';
-import { walkOffering, walkStep, upOn, waitFor } from './walking.js';
 import K from '../data/kernel.json' with { type: 'json' };
 
 /** An independent region for an exported part of a view. @param {string} tag */
@@ -265,7 +265,7 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
     return { value: true };
   }
 
-  return {
+  const hosts = {
     /** @param {{ read?: boolean, reload?: boolean, returnKey?: string, assign?: string }} q */
     address(q) {
       const win = doc.defaultView;
@@ -319,64 +319,18 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       patch(root, req.view, root.namespaceURI === SVG);
       return { drawn: count(req.view), digest: sha256(canonical(req.view)) };
     },
-    /** @param {{ address: string, ready: string, presses?: any[], settle?: number, browser?: string }} q */
-    async walk(q) {
-      const win = doc.defaultView;
-      if (!win) throw Error('Missing window');
-      const nothing = (/** @type {string} */ code) => ({ answered: false, ready: false, at: null, opened: null, steps: [], code, ranIn: null });
-      const wants = q.browser ?? 'mine';
-      if (!['mine', 'fresh', 'desktop'].includes(wants)) return nothing('WALK_BROWSER_NOT_REALIZED');
-      // In the desktop client the walk's window is the client's to open: a page there may not open one at all, and
-      // only the client can keep a window nobody is watching or photograph the screen. It answers in this same shape.
-      const client = /** @type {any} */ (win).sidefx;
-      if (typeof client?.walk === 'function') {
-        const answered = await client.walk({ address: q.address, ready: q.ready, presses: q.presses ?? [], settle: q.settle, browser: wants }).catch(() => null);
-        if (!answered) return nothing('WALK_PAGE_NOT_REACHED');
-        return answered.ok ? answered.value : nothing(answered.error ?? 'WALK_PAGE_NOT_REACHED');
-      }
-      // Otherwise this host is the browser it is already in, and that is the only one it can be.
-      if (wants !== 'mine') return nothing('WALK_BROWSER_NOT_REALIZED');
-      let target;
-      try { target = new URL(q.address, win.location.href); } catch { return nothing('WALK_PAGE_NOT_REACHED'); }
-      // A page may only read a page of its own origin: a window it opens anywhere else answers nothing it asks. A page
-      // that is not this application's is walked from outside the page, in a window a client opens and drives, which
-      // only the desktop client has. Asked for here, the honest answer is that no browser that could do it was had.
-      if (target.origin !== win.location.origin) return nothing('WALK_BROWSER_NOT_REALIZED');
-      const settle = Math.min(Math.max(Math.trunc(Number(q.settle)) || 1, 1), 180) * 1000;
-      // Opened before anything is awaited, so the person's press still stands behind it.
-      const walked = win.open(target.href, 'sfx-walk');
-      if (!walked) return nothing('WALK_WINDOW_REFUSED');
-      const rest = (/** @type {number} */ ms) => new Promise(resolve => setTimeout(resolve, ms));
-      const at = () => { try { return walked.location.href; } catch { return null; } };
-      // Read afresh every time: the window answers for about:blank first, and the page it is sent to replaces that document.
-      const live = () => { try { return walked.document?.readyState === 'complete' && walked.location.href !== 'about:blank' ? walked.document : null; } catch { return null; } };
-      try {
-        const page = await waitFor(live, Math.max(settle, 30000));
-        if (!page) return nothing('WALK_PAGE_NOT_REACHED');
-        await rest(settle);
-        // Nothing is pressed before the control that says the screen is up is there, so no press lands on the wrong page.
-        // Read afresh each time, and named the way every other control in a walk is named: the same rule the client
-        // applies to a window of its own, so one `ready` answers the same in either browser.
-        const up = await waitFor(() => { const now = live(); return now ? upOn(now, q.ready) : null; }, settle * 4);
-        if (!up) return { answered: true, ready: false, at: at(), opened: walkOffering(live() ?? page), steps: [], code: null, ranIn: wants };
-        const opened = walkOffering(live()), steps = [];
-        for (const press of q.presses ?? []) {
-          // The same step the desktop makes when it walks a window of its own: one rule, wherever the walk happens.
-          const step = { ...walkStep(live() ?? page, press), at: at(), controls: [], words: '' };
-          if (step.offered) await rest(settle);
-          Object.assign(step, { at: at() }, walkOffering(live() ?? page));
-          steps.push(step);
-          // What the screen does not offer, and a step that did not do what was asked, stop the walk here and are named
-          // with the controls the screen did offer. Nothing after it is pressed, so no effect follows a step that failed.
-          if (!step.done) break;
-        }
-        return { answered: true, ready: true, at: at(), opened, steps, code: null, ranIn: wants };
-      } catch {
-        return nothing('WALK_PAGE_NOT_REACHED');
-      } finally {
-        // The walk keeps nothing.
-        walked.close();
-      }
+    /** One step of a walk, by its own circuit, in the browser below. Nothing of it is decided here. @param {any} q */
+    async 'walk-one-step'(q) {
+      const { openSej } = await import('./open-sej.js'), { walkOneStep } = await openSej('agent/js/walk-one-step.sej.json');
+      return walkOneStep(q.walk, q.browser, q.does, q.address, q.name, q.text, q.settle, { 'sfx-browser-port.v1': hosts.browser });
+    },
+    /** @param {{ walk: string, browser: string, do: any[] }} q */
+    async browser(q) {
+      const win = /** @type {any} */ (doc.defaultView), { drive, windowsOf } = await import('./browser.js');
+      if (typeof win.sidefx?.browser !== 'function') return drive(windowsOf(win), q);
+      // In the desktop client the windows are the client's to open and photograph, and any page may be in one. It answers in this same shape.
+      const said = await win.sidefx.browser(q);
+      return said.ok ? said.value : { answered: false, code: 'BROWSER_NOT_REACHED', did: [] };
     },
     /** @param {{ read: 'now' }} _req */
     clock(_req) { return { now: bindings.clock?.now ? bindings.clock.now() : performance.now() }; },
@@ -388,4 +342,5 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       return { cleared: req.clear ?? null };
     },
   };
+  return hosts;
 }

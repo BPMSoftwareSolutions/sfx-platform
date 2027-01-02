@@ -62,8 +62,8 @@ sfx-api run 3de678e3-60fb-eb0c-9c09-f5d5ba7f6703 --json
 
 ## What is not here
 
-No rule that writes a declaration from a feature's compiled circuit, as
-[`walk-a-page`](../walk-a-page/) has in `declaration.mjs` with a check beside it.
+No rule that writes a declaration from a feature's compiled circuit, as the
+[Release window](../../../live-circuit/circuit/agent/frontend/data/interface/prepare-capability-declaration.feature) has.
 These two are probes, written by hand to find what works, and a probe is a
 finding rather than a delivery. The runner they were written to qualify is not
 built: it waits on the platform mechanic the finding names, and on the governing

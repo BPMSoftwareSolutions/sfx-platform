@@ -11,7 +11,7 @@
   "sides": [
    {
     "side": "backend",
-    "says": "The estate answers what is declared under the ID now, and how the document store starts.",
+    "says": "The estate answers what is declared under the ID now, how the document store opens its credential, and whether a capability the circuit calls is declared.",
     "by": [
      "read-declared-capability-document"
     ]
@@ -42,6 +42,8 @@
     "first-release",
     "next-release",
     "over-the-store",
+    "over-the-browser",
+    "calls-a-capability",
     "taken",
     "not-whole"
    ],
@@ -78,6 +80,8 @@
     "first-release",
     "next-release",
     "over-the-store",
+    "over-the-browser",
+    "calls-a-capability",
     "taken",
     "not-whole"
    ],

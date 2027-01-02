@@ -1,8 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/walk-a-page-result.v1.json",
- "title": "Walk a page of the application and see what each press showed: what it came to",
- "description": "The walk opens one address, waits for the control that says the screen is up, and presses each control in the order it is named. It presses nothing before that control is there, so no press lands on the wrong page. After each press it reads back the controls the screen then offers and the words it shows. Between presses it can fill a named field, take a picture of the screen and read a named file. What the screen does not offer stops the walk and is named, with the controls it did offer. Pictures and text come back in the answer. The walk happens in the browser the request names — the one already open in front of me, a fresh one of its own, or the desktop app — and where that browser cannot be had it says so and presses nothing. The walk decides nothing and keeps nothing.",
+ "title": "Walk any page and see what each press showed: what it came to",
+ "description": "The walk opens one address, waits for the control that says the screen is up, and presses each control in the order it is named. It presses nothing before that control is there, so no press lands on the wrong page. The address is any page: one of this application's, beginning with a slash, or a web address beginning with http:// or https://, and anything that names neither is refused with nothing opened. A page can open only this application's own pages beside itself. A fresh browser and the desktop app open any page. After each press it reads back the controls the screen then offers and the words it shows. Between presses it can fill a named field, take a picture of the screen and read back the whole text of a named control. A password is never read back, and one the walk types is never shown. What the screen does not offer stops the walk and is named, with the controls it did offer. Pictures and text come back in the answer. The walk happens in the browser the request names — the one already open in front of me, a fresh one of its own, or the desktop app — and where that browser cannot be had it says so and presses nothing. Every step is made by walk-one-step, which says what a screen offers and what each name means. The walk keeps nothing.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -87,6 +87,10 @@
      "offered": {
       "type": "boolean"
      },
+     "done": {
+      "type": "boolean",
+      "description": "Whether the step did what it was asked to do. A step that did not stops the walk."
+     },
      "at": {
       "type": [
        "string",
@@ -115,7 +119,7 @@
        "string",
        "null"
       ],
-      "description": "What the field holds once it is filled, or the whole text of the file."
+      "description": "What the field holds once it is filled, or the whole text of the control that was read. Null where the field is a password."
      },
      "picture": {
       "type": [
@@ -123,6 +127,20 @@
        "null"
       ],
       "description": "The screen as it stood, a PNG in base64."
+     },
+     "says": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Why the step was not made, where the walk's own rules name a reason: a password it will never read back, or a picture a page cannot take of another page."
+     },
+     "kind": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "What the screen shows that control as, where it matters: \"password\" for a field holding the person's own secret."
      }
     }
    }
@@ -132,7 +150,7 @@
     "object",
     "null"
    ],
-   "description": "The step that was not made, with the controls the screen did offer."
+   "description": "The step that was not made, with the controls the screen did offer and why, where the walk names a reason."
   }
  }
 }

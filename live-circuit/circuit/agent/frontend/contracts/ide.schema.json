@@ -2410,6 +2410,7 @@
         "CIRCUIT_CALLS_PROVIDERS",
         "CIRCUIT_ID_DIFFERS",
         "STORE_NOT_READ",
+        "CALLED_NOT_DECLARED",
         "NOTHING_WRITTEN",
         "NO_CASE"
        ],
@@ -2439,6 +2440,10 @@
          "minLength": 1
         },
         "STORE_NOT_READ": {
+         "type": "string",
+         "minLength": 1
+        },
+        "CALLED_NOT_DECLARED": {
          "type": "string",
          "minLength": 1
         },

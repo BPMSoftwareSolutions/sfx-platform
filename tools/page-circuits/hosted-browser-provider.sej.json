@@ -1,0 +1,635 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/hosted-browser-provider.sej.json",
+ "feature": "tools/page-circuits/features/hosted-browser-provider.feature",
+ "module": {
+  "sources": {
+   "hosted-browser-provider": {
+    "id": "hosted-browser-provider",
+    "intent": "The browser does seven things: open a page, list what it shows, press, type, read, photograph and close. It reports what is on the page and does what it is asked. Which control to use, and whether a step was made, is the walk's to decide. A change is offered only when the one before it has its recei",
+    "given": [
+     {"name":"dependencyDigest","type":"string","schema":{"type":"string","pattern":"^([0-9a-f]{64})?$"}},
+     {"name":"providerDigest","type":"string","schema":{"type":"string","pattern":"^([0-9a-f]{64})?$"}},
+     {"name":"replaces","type":"string, null","schema":{"type":["string","null"],"pattern":"^[0-9a-f]{64}$"}}
+    ],
+    "steps": [
+     {
+      "name": "prepared",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "pid": {"op":"literal","value":"sfx-hosted-browser"},
+        "port": {"op":"literal","value":"sfx-browser-port.v1"},
+        "opid": {"op":"literal","value":"drive_hosted_browser"},
+        "classification": {"op":"literal","value":"effect"},
+        "description": {"op":"literal","value":"Open, list, press, type, read, photograph and close a page in the hosted browser, one walk's page at a time"},
+        "promise": {"op":"literal","value":"The browser says what is on the page and does what it is asked, and decides nothing"},
+        "source": {
+         "op": "object",
+         "fields": {
+          "package": {"op":"literal","value":"urllib"},
+          "version": {"op":"literal","value":"python standard library"},
+          "vault": {"op":"literal","value":"sfx-vault-reference-open-port.v1"},
+          "protocol": {"op":"literal","value":"W3C WebDriver over HTTPS"},
+          "browser": {"op":"literal","value":"Chromium, one session at a time"},
+          "application": {"op":"literal","value":"https://sidefx-web-staging.azurewebsites.net"}
+         }
+        },
+        "code": {
+         "op": "literal",
+         "value": "_APPLICATION = 'https://sidefx-web-staging.azurewebsites.net'\n_ELEMENT = 'element-6066-11e4-a52e-4f735466cecf'\n\n_LIST = '''const sets = arguments[0].map(s => { try { return new Set(document.querySelectorAll(s)); } catch { return new Set(); } });\nconst one = t => String(t ?? '').replace(/\\\\s+/g, ' ').trim(), some = t => one(t).slice(0, 400);\nconst controls = [];\nfor (const e of document.querySelectorAll('*')) {\n  const of = sets.flatMap((s, i) => s.has(e) ? [i] : []);\n  if (!of.length) continue;\n  const a = n => e.getAttribute(n), tag = e.tagName.toLowerCase(), field = ['input', 'textarea', 'select'].includes(tag);\n  const facts = { tag, type: field ? e.type : null, editable: e.isContentEditable, role: a('role'), own: a('data-t'), form: a('data-form'), label: some(a('aria-label')),\n    by: some((a('aria-labelledby') ?? '').split(/\\\\s+/).map(i => i && document.getElementById(i)?.textContent).join(' ')),\n    asks: field ? some(a('placeholder')) : null, written: field ? some(e.labels?.[0]?.textContent) : null, sent: field ? some(a('name')) : null,\n    caption: ['button', 'submit', 'reset'].includes(e.type) && field ? some(e.value) : null, text: field ? null : some(e.textContent), title: some(a('title')) };\n  const states = [[!e.getClientRects().length, 'not laid out'], [e.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) === false, 'hidden'],\n    [e.matches('[disabled],:disabled'), 'disabled'], [e.readOnly, 'read-only'], [a('aria-disabled') === 'true', 'said to be disabled'],\n    [e.parentElement?.closest('[disabled],fieldset:disabled,[aria-disabled=\"true\"]'), 'inside a disabled part']].filter(s => s[0]).map(s => s[1]);\n  controls.push({ ref: e, of, states, ...Object.fromEntries(Object.entries(facts).filter(f => f[1])) });\n}\nreturn { at: location.href, words: one(document.body?.innerText), controls };'''\n\n_THERE = '''const one = t => String(t ?? '').replace(/\\\\s+/g, ' ').trim().toLowerCase();\nreturn arguments[0].some(u => {\n  try {\n    return [...document.querySelectorAll(u.of)].some(e => (!u.shown || e.getClientRects().length && !e.disabled && e.getAttribute('aria-disabled') !== 'true')\n      && (!u.holds || ['aria-label', 'placeholder', 'name', 'title', 'value'].some(n => one(e.getAttribute(n)).includes(u.holds)) || one(e.textContent).includes(u.holds)));\n  } catch { return false; }\n});'''\n\n_TYPE = '''const [e, text] = arguments;\ne.focus();\nif (e.isContentEditable) e.textContent = text;\nelse Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, text);\nfor (const kind of ['input', 'change']) e.dispatchEvent(new Event(kind, { bubbles: true }));\nreturn { exact: (e.isContentEditable ? e.textContent : e.value) === text };'''\n\n_READ = '''const e = arguments[0];\nif (['input', 'textarea', 'select'].includes(e.tagName.toLowerCase())) return { text: e.value };\nconst copy = e.cloneNode(true);\nfor (const code of copy.querySelectorAll('style,script,template,noscript')) code.remove();\nreturn { text: copy.textContent };'''\n\n_SAYS = {'element click intercepted': 'CONTROL_COVERED', 'element not interactable': 'CONTROL_NOT_REACHED', 'stale element reference': 'CONTROL_GONE',\n         'no such element': 'CONTROL_GONE', 'invalid session id': 'CLOSED', 'no such window': 'CLOSED', 'script timeout': 'TIMED_OUT', 'session not created': 'NOT_STARTED'}\n\n\nclass _Said(Exception):\n    pass\n\n\ndef _connect(secret):\n    from base64 import b64encode\n    from urllib.parse import urlsplit, unquote\n    import json\n    import urllib.error\n    import urllib.request as web\n    at = urlsplit(secret.strip())\n    if at.scheme != 'https' or not at.hostname or not at.username or not at.password or at.path not in ('', '/') or at.query:\n        raise ValueError()\n    base = at.scheme + '://' + at.hostname + (':' + str(at.port) if at.port else '')\n    who = b64encode((unquote(at.username) + ':' + unquote(at.password)).encode()).decode()\n\n    class Stay(web.HTTPRedirectHandler):\n        def redirect_request(self, *a):\n            return None\n    line = web.build_opener(web.ProxyHandler({}), Stay())\n\n    def ask(method, path, body=None, within=90):\n        sent = web.Request(base + path, None if body is None else json.dumps(body).encode(), {'Authorization': 'Basic ' + who, 'Content-Type': 'application/json'}, method=method)\n        try:\n            with line.open(sent, timeout=within) as told:\n                return json.loads(told.read())['value']\n        except urllib.error.HTTPError as exc:\n            try:\n                said = json.loads(exc.read())['value']['error']\n            except Exception:\n                said = 'refused'\n            raise _Said(said) from None\n    return ask\n\n\ndef _find(ask, walk):\n    for node in ask('GET', '/status')['nodes']:\n        for slot in node['slots']:\n            held = slot.get('session')\n            if held and held['capabilities'].get('se:name') == walk:\n                return '/session/' + held['sessionId']\n    raise _Said('invalid session id')\n\n\ndef _open(ask, walk, address):\n    import re\n    if not re.fullmatch('(https?:/)?/([^/].*)?', address):\n        raise ValueError()\n    told = ask('POST', '/session', dict(capabilities=dict(alwaysMatch={'browserName': 'chrome', 'se:name': walk, 'timeouts': dict(pageLoad=60000, script=30000),\n               'goog:chromeOptions': dict(args=['--headless=new', '--disable-dev-shm-usage', '--window-size=1440,900'])})), 220)\n    at = '/session/' + told['sessionId']\n    try:\n        ask('POST', at + '/url', dict(url=_APPLICATION + address if address.startswith('/') else address))\n    except _Said as said:\n        if str(said) != 'timeout':\n            ask('DELETE', at)\n            raise _Said('page not reached') from None\n    return at\n\n\ndef _do(ask, at, wants):\n    from time import monotonic, sleep\n    does, run = wants['does'], lambda script, *args: ask('POST', at + '/execute/sync', dict(script=script, args=list(args)))\n    part = {_ELEMENT: wants.get('ref')}\n    if does == 'list':\n        def rest(seconds):\n            for left in range(min(max(int(seconds), 0), 540), 0, -30):\n                sleep(min(left, 30))\n                ask('GET', at + '/url')\n        rest(wants['rest'])\n        ends = monotonic() + min(max(int(wants['within']), 0), 540)\n        while wants['until'] and not run(_THERE, wants['until']) and monotonic() < ends:\n            sleep(1)\n        try:\n            told = run(_LIST, wants['of'])\n        except _Said as said:\n            if str(said) != 'unexpected alert open':\n                raise\n            told = run(_LIST, wants['of'])\n        for c in told['controls']:\n            c['ref'] = c['ref'][_ELEMENT]\n        return told\n    if does == 'press':\n        ask('POST', at + '/element/' + wants['ref'] + '/click', {})\n        return {}\n    if does == 'type':\n        return run(_TYPE, part, wants['text'])\n    if does == 'read':\n        return run(_READ, part)\n    if does == 'photograph':\n        return dict(picture=ask('GET', at + '/screenshot'))\n    if does == 'close':\n        ask('DELETE', at)\n        return {}\n    raise ValueError()\n\n\ndef provide(opened):\n    import re\n    context = opened.get('context') if isinstance(opened, dict) else None\n    context = context if isinstance(context, dict) else {}\n    request, did = context.get('request'), []\n\n    def told(code=None):\n        return dict(answered=bool(did) and code is None, code=code and 'BROWSER_' + code, did=did, state=context.get('state'))\n    if not isinstance(request, dict) or not request.get('do'):\n        return told()\n    if request.get('browser') != 'fresh':\n        return told('NOT_HAD')\n    if opened.get('contractId') != 'vault-credential-result.v1' or opened.get('status') != 'READ' or context.get('credentialReference') != 'SFX_HOSTED_BROWSER':\n        return told('CREDENTIAL_ABSENT')\n    try:\n        ask = _connect(opened['value'])\n    except Exception:\n        return told('CONNECTION_NOT_READ')\n    try:\n        walk, at = request['walk'], None\n        if not re.fullmatch('[-a-z0-9]{8,80}', walk):\n            raise ValueError()\n        for wants in request['do']:\n            if wants['does'] == 'open':\n                at, answer = _open(ask, walk, wants['address']), {}\n            else:\n                at = at or _find(ask, walk)\n                answer = _do(ask, at, wants)\n            did.append(dict(does=wants['does'], **answer))\n        return told()\n    except _Said as said:\n        return told('PAGE_NOT_REACHED' if str(said) == 'page not reached' else _SAYS.get(str(said), 'REFUSED'))\n    except (KeyError, TypeError, ValueError):\n        return told('REQUEST_NOT_READ')\n    except Exception:\n        return told('NOT_REACHED')\n"
+        },
+        "params": {
+         "op": "array",
+         "items": [{"op":"object","fields":{"name":{"op":"literal","value":"request"},"source":{"op":"literal","value":"input"},"path":{"op":"literal","value":""}}}]
+        },
+        "result": {"op":"object","fields":{"from":{"op":"literal","value":"value"}}},
+        "module": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"builtins"},
+            "invocation": {"op":"literal","value":"import_module"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"builtins"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"types"},
+            "invocation": {"op":"literal","value":"import_module"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"types"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"provider"},
+            "invocation": {"op":"literal","value":"types.ModuleType"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"path","from":"opid","path":""}}}]}
+           }
+          }
+         ]
+        },
+        "methods": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"code"},
+            "invocation": {"op":"literal","value":"builtins.compile"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"path","from":"code","path":""}}},
+              {
+               "op": "object",
+               "fields": {
+                "op": {"op":"literal","value":"literal"},
+                "value": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"<"},{"op":"path","from":"pid","path":""},{"op":"literal","value":">"}]}}
+               }
+              },
+              {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"exec"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "invocation": {"op":"literal","value":"builtins.exec"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"code"}}},
+              {
+               "op": "object",
+               "fields": {"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"provider.__dict__"}}
+              }
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"value"},
+            "invocation": {"op":"literal","value":"provider.provide"},
+            "arguments": {
+             "op": "array",
+             "items": [{"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"request"}}}]
+            }
+           }
+          }
+         ]
+        },
+        "program": {
+         "op": "flat-map",
+         "from": {"op":"array","items":[{"op":"path","from":"module","path":""},{"op":"path","from":"methods","path":""}]},
+         "as": "part",
+         "value": {"op":"path","from":"part","path":""}
+        },
+        "operationEntry": {
+         "op": "object",
+         "fields": {
+          "operationId": {"op":"path","from":"opid","path":""},
+          "parameters": {"op":"path","from":"params","path":""},
+          "result": {"op":"path","from":"result","path":""},
+          "program": {"op":"path","from":"program","path":""}
+         }
+        },
+        "profile": {
+         "op": "object",
+         "fields": {
+          "providerProfileId": {"op":"path","from":"pid","path":""},
+          "language": {"op":"literal","value":"python"},
+          "providerModule": {"op":"literal","value":"importlib"},
+          "providerExport": {"op":"literal","value":"import_module"},
+          "effectClassification": {"op":"path","from":"classification","path":""},
+          "operations": {"op":"array","items":[{"op":"path","from":"operationEntry","path":""}]}
+         }
+        },
+        "ports": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {"id":{"op":"path","from":"port","path":""},"op":{"op":"path","from":"opid","path":""},"provider":{"op":"path","from":"pid","path":""}}
+          }
+         ]
+        },
+        "entries": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {"port":{"op":"path","from":"port","path":""},"language":{"op":"literal","value":"python"},"entry":{"op":"path","from":"profile","path":""}}
+          }
+         ]
+        },
+        "levels": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"dependency"},
+            "inputs": {"op":"object","fields":{"kind":{"op":"literal","value":"library"},"source":{"op":"path","from":"source","path":""}}}
+           }
+          },
+          {"op":"object","fields":{"id":{"op":"literal","value":"mechanic"},"inputs":{"op":"object","fields":{"ports":{"op":"path","from":"ports","path":""}}}}},
+          {
+           "op": "object",
+           "fields": {"id":{"op":"literal","value":"entries"},"inputs":{"op":"object","fields":{"entries":{"op":"path","from":"entries","path":""}}}}
+          },
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"identity"},
+            "inputs": {"op":"object","fields":{"name":{"op":"path","from":"description","path":""},"kind":{"op":"literal","value":"library"}}}
+           }
+          },
+          {"op":"object","fields":{"id":{"op":"literal","value":"role"},"inputs":{"op":"object","fields":{"kind":{"op":"literal","value":"library"}}}}},
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"registry"},
+            "inputs": {"op":"object","fields":{"entries":{"op":"path","from":"entries","path":""},"ports":{"op":"path","from":"ports","path":""}}}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"ports"},
+            "inputs": {
+             "op": "object",
+             "fields": {
+              "ports": {"op":"path","from":"ports","path":""},
+              "credential": {"op":"literal","value":"SFX_HOSTED_BROWSER"},
+              "settings": {"op":"object","fields":{"sessions":{"op":"literal","value":1},"browser":{"op":"literal","value":"fresh"}}}
+             }
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"slots"},
+            "inputs": {"op":"object","fields":{"circuits":{"op":"array","items":[{"op":"literal","value":"walk-one-step"}]}}}
+           }
+          }
+         ]
+        },
+        "ref": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sidefx:dependencies/"},{"op":"path","from":"pid","path":""}]}},
+        "proof": {"op":"literal","value":"sidefx:capabilities/walk-one-step"},
+        "dpin": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sha256:"},{"op":"path","path":"dependencyDigest"}]}},
+        "ppin": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sha256:"},{"op":"path","path":"providerDigest"}]}},
+        "profilePin": {
+         "op": "join",
+         "value": {
+          "op": "array",
+          "items": [
+           {"op":"literal","value":"sha256:"},
+           {"op":"sha256","value":{"op":"json-stringify","value":{"op":"array","items":[{"op":"path","from":"profile","path":""}]}}}
+          ]
+         }
+        },
+        "dependency": {
+         "op": "object",
+         "fields": {
+          "dependencyId": {"op":"path","from":"pid","path":""},
+          "meaning": {"op":"path","from":"description","path":""},
+          "objectGraphClosure": {"op":"literal","value":"object-graph.v1"},
+          "source": {"op":"path","from":"source","path":""},
+          "runtimes": {
+           "op": "object",
+           "fields": {
+            "python": {
+             "op": "object",
+             "fields": {
+              "package": {"op":"literal","value":"importlib"},
+              "export": {"op":"literal","value":"import_module"},
+              "modules": {
+               "op": "array",
+               "items": [
+                {"op":"literal","value":"base64"},
+                {"op":"literal","value":"json"},
+                {"op":"literal","value":"re"},
+                {"op":"literal","value":"time"},
+                {"op":"literal","value":"urllib"}
+               ]
+              }
+             }
+            }
+           }
+          },
+          "operations": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "operationId": {"op":"path","from":"opid","path":""},
+              "meaning": {"op":"path","from":"description","path":""},
+              "parameters": {"op":"path","from":"params","path":""},
+              "result": {"op":"path","from":"result","path":""},
+              "programs": {"op":"object","fields":{"python":{"op":"path","from":"program","path":""}}}
+             }
+            }
+           ]
+          }
+         }
+        },
+        "mechanic": {
+         "op": "object",
+         "fields": {
+          "projectionTarget": {"op":"literal","value":"python"},
+          "status": {"op":"literal","value":"DECLARED"},
+          "implementationRef": {"op":"path","from":"ref","path":""},
+          "authority": {
+           "op": "object",
+           "fields": {
+            "mode": {"op":"literal","value":"capability"},
+            "name": {"op":"path","from":"port","path":""},
+            "userStory": {
+             "op": "object",
+             "fields": {
+              "actor": {"op":"literal","value":"an engineer"},
+              "intent": {"op":"path","from":"description","path":""},
+              "outcome": {"op":"path","from":"promise","path":""}
+             }
+            }
+           }
+          }
+         }
+        },
+        "details": {
+         "op": "object",
+         "fields": {
+          "profileType": {"op":"literal","value":"sda-provider-profile.v2"},
+          "profileId": {"op":"path","from":"pid","path":""},
+          "providerId": {"op":"path","from":"pid","path":""},
+          "mechanicIds": {"op":"array","items":[{"op":"path","from":"port","path":""}]},
+          "implementationRef": {"op":"path","from":"ref","path":""},
+          "effectClassification": {"op":"path","from":"classification","path":""},
+          "determinism": {"op":"literal","value":"testimony-governed"},
+          "conformanceRefs": {"op":"array","items":[{"op":"path","from":"proof","path":""}]},
+          "physicalPrimitiveProfiles": {"op":"array","items":[]},
+          "sourceAuthorityDigest": {"op":"path","from":"dpin","path":""},
+          "profileDigest": {"op":"path","from":"profilePin","path":""}
+         }
+        },
+        "identity": {
+         "op": "object",
+         "fields": {
+          "providerId": {"op":"path","from":"pid","path":""},
+          "name": {"op":"path","from":"description","path":""},
+          "declarationProfile": {"op":"literal","value":"sda-platform-capability-catalog.v1"},
+          "effectClassification": {"op":"path","from":"classification","path":""},
+          "profile": {"op":"path","from":"details","path":""},
+          "dependency": {
+           "op": "object",
+           "fields": {
+            "objectKind": {"op":"literal","value":"DEPENDENCY"},
+            "namespace": {"op":"literal","value":"sidefx:dependencies"},
+            "id": {"op":"path","from":"pid","path":""},
+            "definitionDigest": {"op":"path","from":"dpin","path":""},
+            "operationId": {"op":"path","from":"opid","path":""}
+           }
+          },
+          "providerProfiles": {"op":"array","items":[{"op":"path","from":"profile","path":""}]},
+          "capabilities": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "capabilityId": {"op":"path","from":"port","path":""},
+              "kind": {"op":"literal","value":"graph-profile"},
+              "projectionTarget": {"op":"literal","value":"python"},
+              "status": {"op":"literal","value":"DECLARED"},
+              "implementationRef": {
+               "op": "join",
+               "value": {
+                "op": "array",
+                "items": [
+                 {"op":"path","from":"ref","path":""},
+                 {"op":"literal","value":"#operations/"},
+                 {"op":"path","from":"opid","path":""},
+                 {"op":"literal","value":"/programs/python"}
+                ]
+               }
+              },
+              "conformanceRef": {"op":"path","from":"proof","path":""}
+             }
+            }
+           ]
+          }
+         }
+        },
+        "bindingEntry": {
+         "op": "object",
+         "fields": {
+          "providerProfileId": {"op":"path","from":"pid","path":""},
+          "language": {"op":"literal","value":"python"},
+          "module": {"op":"literal","value":"importlib"},
+          "export": {"op":"literal","value":"import_module"},
+          "effectClassification": {"op":"path","from":"classification","path":""},
+          "operations": {"op":"array","items":[{"op":"path","from":"operationEntry","path":""}]},
+          "sourceProviderDefinitionDigest": {"op":"path","from":"ppin","path":""}
+         }
+        },
+        "overlay": {
+         "op": "object",
+         "fields": {
+          "mechanicId": {"op":"path","from":"port","path":""},
+          "providerProfileId": {"op":"path","from":"pid","path":""},
+          "providerProfileDigest": {"op":"path","from":"profilePin","path":""},
+          "implementationRef": {"op":"path","from":"ref","path":""}
+         }
+        },
+        "depKind": {"op":"literal","value":"model-declare-semantic-object"},
+        "portKind": {"op":"literal","value":"model-declare-platform-capability"},
+        "idKind": {"op":"literal","value":"model-declare-provider-identity"},
+        "bindKind": {"op":"literal","value":"model-declare-port-provider-binding"},
+        "identityChange": {
+         "op": "object",
+         "fields": {
+          "provider_id": {"op":"path","from":"pid","path":""},
+          "catalog_json": {"op":"path","from":"identity","path":""},
+          "expected_digest": {"op":"path","path":"replaces"}
+         }
+        },
+        "changes": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "kind": {"op":"path","from":"depKind","path":""},
+            "fields": {
+             "op": "object",
+             "fields": {
+              "object_kind": {"op":"literal","value":"DEPENDENCY"},
+              "namespace_id": {"op":"literal","value":"sidefx:dependencies"},
+              "declared_id": {"op":"path","from":"pid","path":""},
+              "semantics_json": {"op":"path","from":"dependency","path":""}
+             }
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "kind": {"op":"path","from":"portKind","path":""},
+            "fields": {"op":"object","fields":{"capability_id":{"op":"path","from":"port","path":""},"semantics_json":{"op":"path","from":"mechanic","path":""}}}
+           }
+          },
+          {"op":"object","fields":{"kind":{"op":"path","from":"idKind","path":""},"fields":{"op":"path","from":"identityChange","path":""}}},
+          {
+           "op": "object",
+           "fields": {
+            "kind": {"op":"path","from":"bindKind","path":""},
+            "fields": {
+             "op": "object",
+             "fields": {
+              "namespace_id": {"op":"literal","value":"sidefx:capability:run-declared-graph"},
+              "port_id": {"op":"literal","value":"run-declared-graph-execute"},
+              "provider_entry_json": {"op":"path","from":"bindingEntry","path":""},
+              "overlay_binding_json": {"op":"path","from":"overlay","path":""}
+             }
+            }
+           }
+          }
+         ]
+        },
+        "payloads": {
+         "op": "map",
+         "from": {"op":"path","from":"changes","path":""},
+         "as": "c",
+         "value": {
+          "op": "json-stringify",
+          "value": {
+           "op": "merge",
+           "values": [
+            {
+             "op": "object",
+             "fields": {"contractId":{"op":"join","value":{"op":"array","items":[{"op":"path","from":"c","path":"kind"},{"op":"literal","value":"-change.v1"}]}}}
+            },
+            {"op":"path","from":"c","path":"fields"},
+            {
+             "op": "object",
+             "fields": {
+              "verificationCapabilityId": {"op":"literal","value":"read-harness-authoring-state"},
+              "preflight": {
+               "op": "object",
+               "fields": {
+                "input": {"op":"object","fields":{"changeKind":{"op":"path","from":"c","path":"kind"},"includeDefinitions":{"op":"literal","value":true}}},
+                "expected": {"op":"object","fields":{"disposition":{"op":"literal","value":"terminated"}}}
+               }
+              },
+              "route": {"op":"object","fields":{"resolvedDisposition":{"op":"literal","value":"terminated"}}}
+             }
+            }
+           ]
+          }
+         }
+        },
+        "declared": {"op":"equals","left":{"op":"length","value":{"op":"path","path":"dependencyDigest"}},"right":{"op":"literal","value":64}},
+        "published": {"op":"equals","left":{"op":"length","value":{"op":"path","path":"providerDigest"}},"right":{"op":"literal","value":64}},
+        "canBind": {"op":"if","when":{"op":"path","from":"declared","path":""},"then":{"op":"path","from":"published","path":""},"else":{"op":"literal","value":false}},
+        "ready": {
+         "op": "if",
+         "when": {"op":"path","from":"declared","path":""},
+         "then": {"op":"literal","value":true},
+         "else": {"op":"equals","left":{"op":"path","path":"providerDigest"},"right":{"op":"literal","value":""}}
+        },
+        "proposal": {
+         "op": "object",
+         "fields": {
+          "providerId": {"op":"path","from":"pid","path":""},
+          "isNew": {"op":"literal","value":true},
+          "levels": {"op":"path","from":"levels","path":""},
+          "previous": {"op":"literal","value":null},
+          "action": {"op":"literal","value":"review"},
+          "reviewed": {"op":"literal","value":null}
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {"op":"literal","value":"hosted-browser-provider-result.v1"},
+         "status": {"op":"if","when":{"op":"path","from":"ready","path":""},"then":{"op":"literal","value":"PREPARED"},"else":{"op":"literal","value":"REFUSED"}},
+         "providerId": {"op":"path","from":"pid","path":""},
+         "port": {"op":"path","from":"port","path":""},
+         "classification": {"op":"path","from":"classification","path":""},
+         "dependency": {"op":"if","when":{"op":"path","from":"ready","path":""},"then":{"op":"path","from":"payloads","path":"0"},"else":{"op":"literal","value":null}},
+         "mechanic": {"op":"if","when":{"op":"path","from":"ready","path":""},"then":{"op":"path","from":"payloads","path":"1"},"else":{"op":"literal","value":null}},
+         "identity": {"op":"if","when":{"op":"path","from":"declared","path":""},"then":{"op":"path","from":"payloads","path":"2"},"else":{"op":"literal","value":null}},
+         "binding": {"op":"if","when":{"op":"path","from":"canBind","path":""},"then":{"op":"path","from":"payloads","path":"3"},"else":{"op":"literal","value":null}},
+         "library": {"op":"if","when":{"op":"path","from":"declared","path":""},"then":{"op":"path","from":"dpin","path":""},"else":{"op":"literal","value":null}},
+         "provider": {"op":"if","when":{"op":"path","from":"canBind","path":""},"then":{"op":"path","from":"ppin","path":""},"else":{"op":"literal","value":null}},
+         "profileDigest": {"op":"path","from":"profilePin","path":""},
+         "proposal": {"op":"if","when":{"op":"path","from":"ready","path":""},"then":{"op":"path","from":"proposal","path":""},"else":{"op":"literal","value":null}}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {
+      "id": "PREPARED",
+      "classification": "success",
+      "when": {"op":"equals","left":{"op":"path","path":"prepared.status"},"right":{"op":"literal","value":"PREPARED"}}
+     },
+     {"id":"REFUSED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"prepared.status"},"right":{"op":"literal","value":"REFUSED"}}}
+    ],
+    "examples": [
+     {
+      "label": "Nothing declared yet",
+      "given": {"dependencyDigest":"","providerDigest":"","replaces":null},
+      "answers": {},
+      "expect": {
+       "outcome": "PREPARED",
+       "check": {
+        "status": "PREPARED",
+        "providerId": "sfx-hosted-browser",
+        "port": "sfx-browser-port.v1",
+        "classification": "effect",
+        "identity": null,
+        "binding": null,
+        "library": null,
+        "provider": null,
+        "profileDigest": "sha256:6b06f588ea19aaa9e49edb1630e69956bdc3a5147de27ad6bbe70a2602823468"
+       }
+      }
+     },
+     {
+      "label": "The library is declared",
+      "given": {"dependencyDigest":"f1726c6e8e62ab7cf42904be6e3fc5f04d7381d241bfccda2a449b5c0b6d96ef","providerDigest":"","replaces":null},
+      "answers": {},
+      "expect": {
+       "outcome": "PREPARED",
+       "check": {
+        "status": "PREPARED",
+        "providerId": "sfx-hosted-browser",
+        "port": "sfx-browser-port.v1",
+        "binding": null,
+        "library": "sha256:f1726c6e8e62ab7cf42904be6e3fc5f04d7381d241bfccda2a449b5c0b6d96ef",
+        "provider": null
+       }
+      }
+     },
+     {
+      "label": "Both are declared",
+      "given": {
+       "dependencyDigest": "f1726c6e8e62ab7cf42904be6e3fc5f04d7381d241bfccda2a449b5c0b6d96ef",
+       "providerDigest": "0d89223af850c940bab41c2f2b2d90535d7e7e8d9e28b6cc67735956789f2a26",
+       "replaces": null
+      },
+      "answers": {},
+      "expect": {
+       "outcome": "PREPARED",
+       "check": {
+        "status": "PREPARED",
+        "providerId": "sfx-hosted-browser",
+        "port": "sfx-browser-port.v1",
+        "library": "sha256:f1726c6e8e62ab7cf42904be6e3fc5f04d7381d241bfccda2a449b5c0b6d96ef",
+        "provider": "sha256:0d89223af850c940bab41c2f2b2d90535d7e7e8d9e28b6cc67735956789f2a26"
+       }
+      }
+     },
+     {
+      "label": "An identity with no library",
+      "given": {"dependencyDigest":"","providerDigest":"0d89223af850c940bab41c2f2b2d90535d7e7e8d9e28b6cc67735956789f2a26","replaces":null},
+      "answers": {},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","dependency":null,"mechanic":null,"identity":null,"binding":null,"proposal":null}}
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["contractId","status","providerId","port","classification","dependency","mechanic","identity","binding","profileDigest","proposal","library","provider"],
+     "properties": {
+      "contractId": {"const":"hosted-browser-provider-result.v1"},
+      "status": {"enum":["PREPARED","REFUSED"]},
+      "providerId": {"type":"string"},
+      "port": {"type":"string"},
+      "classification": {"enum":["effect","observation"]},
+      "dependency": {"type":["string","null"]},
+      "mechanic": {"type":["string","null"]},
+      "identity": {"type":["string","null"]},
+      "binding": {"type":["string","null"]},
+      "profileDigest": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+      "proposal": {"type":["object","null"]},
+      "library": {"type":["string","null"],"description":"The library the identity names."},
+      "provider": {"type":["string","null"],"description":"The provider the binding names."}
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {
+    "hosted-browser-provider": {"says":"hostedBrowserProvider","source":"hosted-browser-provider","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}
+   }
+  },
+  "original": {
+   "kind": "library",
+   "call": "hostedBrowserProvider",
+   "out": {"hostedBrowserProvider":"hosted-browser-provider"},
+   "construct": [
+    {
+     "port": "hosted-browser-provider",
+     "type": "function",
+     "params": [{"name":"dependencyDigest","mode":"value"},{"name":"providerDigest","mode":"value"},{"name":"replaces","mode":"value"}]
+    }
+   ]
+  }
+ }
+}

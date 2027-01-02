@@ -1045,7 +1045,8 @@ const versions = projectVersions({ now: () => fk, call, stream: keptStream, hold
 const pressContracts = projectContracts({ now: () => fk, call, stream: keptStream, holder, fetched, draw: drawFrontend, reveal: revealEditorStep, list: () => S.list?.projects ?? [],
   moves: (/** @type {(D: any, s: any) => any} */ how) => { if (fk) fk.S.resolution = how(fk.D.resolution, fk.S.resolution); } });
 // @capability:prepare-capability-declaration (prepare-capability-declaration-request.v1 → prepare-capability-declaration-result.v1)
-//   @scenario:first-release @scenario:next-release @scenario:over-the-store @scenario:taken @scenario:not-whole
+//   @scenario:first-release @scenario:next-release @scenario:over-the-store @scenario:over-the-browser @scenario:calls-a-capability @scenario:taken
+//   @scenario:not-whole
 // @capability:release-project.v1 (project-release-request.v1 → project-release.v1) @scenario:see-changes @scenario:already-stands @scenario:publish
 //   @scenario:release-providers @scenario:activate @scenario:go-on @scenario:stop-first @scenario:cases-first @scenario:someone-elses
 //   @scenario:save-first @scenario:something-first @scenario:not-prepared @scenario:not-as-published

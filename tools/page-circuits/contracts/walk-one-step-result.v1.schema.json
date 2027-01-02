@@ -1,0 +1,110 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/walk-one-step-result.v1.json",
+ "title": "Make one step of a walk in a browser: what it came to",
+ "description": "A walk keeps its own page open in the browser, known by the walk's name. A step opens that page, presses a control, fills a field, reads a control's text, takes a picture or closes the page. A step that was not made closes the page, so nothing after it is pressed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "does",
+  "control",
+  "offered",
+  "done",
+  "at",
+  "controls",
+  "words",
+  "text",
+  "picture",
+  "kind",
+  "says",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walk-one-step-result.v1"
+  },
+  "status": {
+   "enum": [
+    "MADE",
+    "NOT_MADE",
+    "STOPPED",
+    "NO_BROWSER",
+    "UNAVAILABLE"
+   ]
+  },
+  "does": {
+   "enum": [
+    "open",
+    "press",
+    "fill",
+    "read",
+    "picture",
+    "close"
+   ]
+  },
+  "control": {
+   "type": "string"
+  },
+  "offered": {
+   "type": "boolean",
+   "description": "Whether the screen offered what the step named."
+  },
+  "done": {
+   "type": "boolean",
+   "description": "Whether the step did what it was asked."
+  },
+  "at": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The address the screen stands at."
+  },
+  "controls": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "words": {
+   "type": "string"
+  },
+  "text": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "What the field holds, or the control's whole text. Never a password."
+  },
+  "picture": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The screen as it stood, a PNG in base64."
+  },
+  "kind": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "password where the control holds one."
+  },
+  "says": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why the step was not made, where there is a reason to give."
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "What the browser said it could not do."
+  }
+ }
+}

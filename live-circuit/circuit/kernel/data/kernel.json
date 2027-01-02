@@ -841,61 +841,296 @@
       }
     },
     {
-      "id": "walk",
-      "word": "Walk",
+      "id": "walk-one-step",
+      "word": "One step of a walk",
       "glyph": "walkthrough",
       "effect": "browser",
-      "api": "window.open, the desktop client's own windows, and the opened page's own elements, whatever page it is",
-      "says": "Any page, opened in a window of its own — one of this application's beside this one where the person watches it, or, in the desktop client, any page on the web, shown or rendered where nobody does: its controls pressed, its fields filled, its files read back and its screen photographed in the order they are named, and the controls it then offers and the words it shows read back after each. A page may only read a page of its own origin, so a page that is not this application's is driven from outside the page, by a client that opens its own windows; asked for where there is none, it says so and presses nothing. Nothing of any of it is kept.",
-      "apart": "The window it opens is its own, and it closes it. It reads and presses nothing of the page that called it, draws nothing into it and keeps nothing, so a project's circuit may call it while the engineer works in the page.",
+      "api": "the browser below",
+      "says": "One step of a walk, made by the circuit of its own feature: a page opened, a control pressed, a field filled, a control read, a picture taken or the page closed. The circuit asks the browser for what it needs, and every rule of it is the feature's.",
+      "apart": "Its page is in a window of the walk's own. It reads and presses nothing of the page that called it, draws nothing into it and keeps nothing, so a project's circuit may call it while the engineer works in the page.",
       "request": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
+          "walk",
+          "browser",
+          "does",
           "address",
-          "ready"
+          "name",
+          "text",
+          "settle"
         ],
         "properties": {
+          "walk": {
+            "type": "string",
+            "pattern": "^[-a-z0-9]{8,80}$"
+          },
+          "browser": {
+            "type": "string",
+            "enum": [
+              "mine",
+              "fresh",
+              "desktop"
+            ]
+          },
+          "does": {
+            "type": "string",
+            "enum": [
+              "open",
+              "press",
+              "fill",
+              "read",
+              "picture",
+              "close"
+            ]
+          },
           "address": {
-            "type": "string",
-            "maxLength": 2048
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "pattern": "^(https?:/)?/([^/].*)?$"
           },
-          "ready": {
-            "type": "string",
-            "maxLength": 200
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 400
           },
-          "presses": {
-            "type": "array",
-            "maxItems": 32,
-            "items": {
-              "type": [
-                "string",
-                "object"
-              ],
-              "properties": {
-                "does": {
-                  "enum": [
-                    "fill",
-                    "picture",
-                    "read"
-                  ]
-                },
-                "name": {
-                  "type": "string"
-                },
-                "text": {
-                  "type": "string"
-                }
-              }
-            }
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200000
           },
           "settle": {
             "type": "integer",
             "minimum": 1,
             "maximum": 180
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractId",
+          "status",
+          "does",
+          "control",
+          "offered",
+          "done",
+          "at",
+          "controls",
+          "words",
+          "text",
+          "picture",
+          "kind",
+          "says",
+          "code"
+        ],
+        "properties": {
+          "contractId": {
+            "const": "walk-one-step-result.v1"
+          },
+          "status": {
+            "enum": [
+              "MADE",
+              "NOT_MADE",
+              "STOPPED",
+              "NO_BROWSER",
+              "UNAVAILABLE"
+            ]
+          },
+          "does": {
+            "enum": [
+              "open",
+              "press",
+              "fill",
+              "read",
+              "picture",
+              "close"
+            ]
+          },
+          "control": {
+            "type": "string"
+          },
+          "offered": {
+            "type": "boolean",
+            "description": "Whether the screen offered what the step named."
+          },
+          "done": {
+            "type": "boolean",
+            "description": "Whether the step did what it was asked."
+          },
+          "at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address the screen stands at."
+          },
+          "controls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "words": {
+            "type": "string"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the field holds, or the control's whole text. Never a password."
+          },
+          "picture": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The screen as it stood, a PNG in base64."
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "password where the control holds one."
+          },
+          "says": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the step was not made, where there is a reason to give."
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the browser said it could not do."
+          }
+        }
+      }
+    },
+    {
+      "id": "browser",
+      "word": "Browser",
+      "glyph": "walkthrough",
+      "effect": "browser",
+      "api": "window.open, the desktop client's own windows, and the opened page's own elements",
+      "says": "A page opened in a window of the walk's own, listed, pressed, typed into, read, photographed and closed, in the order asked. It says what is on the page and does what it is asked. Which control to use, and whether a step was made, is the circuit's to decide. A page opens only its own origin. The desktop client opens any page, and photographs it.",
+      "apart": "The window it opens is its own, known by the walk's name, and it closes it. It reads and presses nothing of the page that called it, draws nothing into it and keeps nothing, so a project's circuit may call it while the engineer works in the page.",
+      "request": {
+        "type": "object",
+        "required": [
+          "walk",
+          "browser",
+          "do"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "walk": {
+            "type": "string",
+            "pattern": "^[-a-z0-9]{8,80}$"
           },
           "browser": {
-            "type": "string",
-            "maxLength": 40
+            "enum": [
+              "mine",
+              "fresh",
+              "desktop"
+            ]
+          },
+          "do": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": [
+                "does"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "does": {
+                  "enum": [
+                    "open",
+                    "list",
+                    "press",
+                    "type",
+                    "read",
+                    "photograph",
+                    "close"
+                  ]
+                },
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                },
+                "of": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The selectors to look for. Each control says which of them found it."
+                },
+                "rest": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Seconds to leave the page alone first."
+                },
+                "until": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "of",
+                      "holds",
+                      "shown"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "of": {
+                        "type": "string"
+                      },
+                      "holds": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "shown": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "description": "What ends the wait: any of these being there."
+                },
+                "within": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The most seconds to wait for it."
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
           }
         }
       },
@@ -903,88 +1138,12 @@
         "type": "object",
         "required": [
           "answered",
-          "ready",
-          "at",
-          "opened",
-          "steps",
           "code",
-          "ranIn"
+          "did"
         ],
         "properties": {
           "answered": {
             "type": "boolean"
-          },
-          "ready": {
-            "type": "boolean"
-          },
-          "at": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "opened": {
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "steps": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "control",
-                "offered",
-                "at",
-                "controls",
-                "words"
-              ],
-              "properties": {
-                "control": {
-                  "type": "string"
-                },
-                "offered": {
-                  "type": "boolean"
-                },
-                "done": {
-                  "type": "boolean",
-                  "description": "Whether the step did what it was asked to do. A step that did not stops the walk, and nothing after it is made."
-                },
-                "at": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "controls": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "words": {
-                  "type": "string"
-                },
-                "does": {
-                  "enum": [
-                    "press",
-                    "fill",
-                    "picture",
-                    "read"
-                  ]
-                },
-                "text": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "says": {
-                  "type": "string"
-                }
-              }
-            }
           },
           "code": {
             "type": [
@@ -992,11 +1151,74 @@
               "null"
             ]
           },
-          "ranIn": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "did": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "does"
+              ],
+              "properties": {
+                "does": {
+                  "enum": [
+                    "open",
+                    "list",
+                    "press",
+                    "type",
+                    "read",
+                    "photograph",
+                    "close"
+                  ]
+                },
+                "at": {
+                  "type": "string"
+                },
+                "words": {
+                  "type": "string"
+                },
+                "controls": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "ref",
+                      "of",
+                      "states",
+                      "tag"
+                    ],
+                    "properties": {
+                      "ref": {
+                        "type": "string"
+                      },
+                      "of": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      "states": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "tag": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "exact": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "picture": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
