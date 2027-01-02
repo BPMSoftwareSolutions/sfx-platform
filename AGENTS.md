@@ -32,6 +32,10 @@ architecturally is that when we declare a capability, it must be purely managed 
   capability!’ Because none of our operational processes should depend on scripts.” Before writing a script, name
   the capability it is and press that instead, or record the gap as the declaration it needs. Reaching a screen and
   reading back what it offers is `walk-a-page`, already declared.
+- A claim that SEJ cannot express something carries [its own evidence](docs/sla/authoring-sla.md#a-claimed-limitation-of-sej-carries-its-own-evidence):
+  six things established, and twinned verification — the SEJ circuit and a native twin written from the same
+  canonical Gherkin, run on the same fixtures and compared case by case. Neither becomes the authority by having
+  run; a divergence is repaired in the Gherkin. The twins stay outside the estate.
 
 Every repair starts with [canonical Gherkin in Project code](docs/sla/product-contract.md#canonical-gherkin-starts-every-repair).
 Open the owning scenario and preserve the failing case before editing the implementation.

@@ -224,6 +224,12 @@ Where the answer is no, name the rules that live in code and the declarations th
 naming is the work; a passing fixture over the code does not settle it, because the code is the thing in
 question.
 
+**A claim that SEJ cannot express something carries its own evidence.** The
+[capability authoring SLA](authoring-sla.md#a-claimed-limitation-of-sej-carries-its-own-evidence)
+sets out the six things such a claim establishes, and the twinned verification that qualifies one: two
+independent implementations of the same canonical Gherkin, run on the same fixtures, compared case by case.
+Without the six the claim is a gap that has not been written, and it is named as the declaration it needs.
+
 **Walk A Page is the first case and is not yet conformant** (`docs/maintenance/walk-a-page-2027-01-01.md`). Its
 `walked` step resolves to a host provider whose body, `live-circuit/circuit/kernel/js/walking.js`, holds rules
 and not only primitives: what counts as offered, which names a control answers to and in what order they are

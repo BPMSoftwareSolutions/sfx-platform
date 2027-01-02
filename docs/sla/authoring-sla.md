@@ -1,6 +1,6 @@
 # Capability authoring service level agreement
 
-**Status:** governing authoring contract, version 1.10, effective 2026-12-25.
+**Status:** governing authoring contract, version 1.11, effective 2027-01-02.
 **Ownership:** the estate database owns the declarations; the identity database owns identity, runs and
 evidence. Each of the five architecture components is accountable for its own boundary.
 This agreement sits under the [product contract](product-contract.md).
@@ -91,11 +91,40 @@ that every current revision or document digest was the one installed by the hist
 | Deterministic construction | Fixed admitted inputs determine structural derivation/validation; model proposals are retained inputs | E03 and E01 connect admitted construction to a real build. Compiler/promoter contracts are retained. Repeat-output equivalence is a targeted verification task, not a blocker. |
 | Derived source structure | Source code becomes declarations through its language's declared mechanics; a model answers only what the source leaves open | [Source into declarations](#source-into-declarations): SRC-01 to SRC-07, their evidence and the open debt. |
 | Evidence-based completion | Declared, available and original request fulfilled require distinct evidence | E01 closes a build promise; E04 remains deviated with delivery work unfinished. Compiler/model return alone is not fulfillment. |
+| Twinned verification | A capability whose behavior is in question is answered by two independent implementations of the same canonical Gherkin — its SEJ circuit and a native twin written from the feature alone — run on the same fixtures and the same recorded provider evidence, and compared case by case. Both are accountable to the experience contract; neither becomes the authority by virtue of having run. A divergence is diagnosed back to the canonical Gherkin, and the repair is written there and in the circuit generated from it. The twin is evidence: no declaration, fixture value, step or saved project may depend on one | The owner, 2027-01-02: five Node twins of `walk-a-page`, `resolve-language-service`, `keep-project-version`, `open-project-version` and `find-contract-uses`, run against those circuits on the frontend kernel — 50 scenarios, 66 cases, 66 matched. The comparison first stood at 62 of 66, and all four differences were the twins' own: two source-line calculations, one version calculation for duplicate paths, one reading of rejected relationship evidence. The canonical scenarios settled each one. Three false positives in `walk-a-page` were found the same way, where a press that was offered but unfinished, a wrong control and a read in place of a press each answered `WALKED`; all three were corrected in SEJ alone, with no new kernel operation, and every one of the 23 results that held still held. They answer `NOT_OFFERED` on `answer.stopped` today, six cases reaching it, among them a press at `offered: true, done: false` ([the feature](../../tools/page-circuits/features/walk-a-page.feature)). |
 | Fixtures prove a success | A fixture of a catalogue or estate capability is a real execution on the runtime kernel with only its data mocked: each read of data is answered by a declared read of the answer that data gives, and every other step runs as declared. It proves the capability only when it ends in the capability's success. A refusal, a `NOT_FOUND`, a 4xx or an empty answer, even one the fixture declares and passes, proves only the refusal. It is never counted as the capability's verification or as progress toward its goal | API catalogue generation 55 (2026-12-11): `read-estate-sql-object-fixture`, the fixture twin of `read-estate-sql-object`, has its `sql-database-reader` call answered by a declared read. At activation it ended in the object found on the kernel (run `f761c6aa-f8ba-65ce-026b-8ffb40ccbdee`, fixture 70 of 70). Of generation 55's 61 capabilities, 15 expect an answer that is not a refusal, 41 expect only a refusal or an empty answer, and 5 have no fixture. Each of those 46 is next work, not a blocker ([Maintenance record](../maintenance/README.md#fixtures-that-end-in-a-success-2026-12-11)). |
 
 These are governing requirements grounded in observed mechanisms, not a claim of universal
 measured conformance. Remaining verification stays actionable and cannot become a blocker merely
 because it is listed here. Preserve exact historical expectations and revisions when reusing proof.
+
+### A claimed limitation of SEJ carries its own evidence
+
+No limitation of SEJ may be claimed on an implementation's word, and least of all on a model's
+([the rule](product-contract.md#a-declared-capability-is-sej-in-the-estate)). Where an agent reports
+that something cannot be expressed, the report is not the evidence; it is a request for these six,
+each of which someone else can read and rerun:
+
+1. The exact obligation it cannot fulfill, by the scenario and clause of the canonical feature that
+   states it.
+2. The native implementation that does fulfill it, by revision, so the behavior is shown to be
+   reachable at all.
+3. The SEJ declaration attempted, by revision, so what was tried is inspectable and not described.
+4. The first observable divergence between the two on the same input: the case, both answers, and
+   where they part.
+5. The declaration it needs, named as one thing: a dependency, a port, a provider, an operation or
+   an environment effect. "It cannot be done" names nothing and closes nothing.
+6. The run the conclusion rests on, by id, on the kernel the capability is declared for.
+
+Without all six the claim is a gap not yet written, and the work is to write it. With all six it is
+a declaration someone can make, and the evidence behind it stays readable after the agent that
+produced it is gone — which is the point. Each resolved friction leaves a worked example of how a
+native intent is said in SEJ, retrievable with its circuit and its execution evidence by the next
+agent that meets the same wall.
+
+The twins stay outside the estate. A twin is read to diagnose and to qualify, and a capability's
+behavior is what its feature, circuit and declarations say once every module a person wrote is taken
+away ([the rule](product-contract.md#a-declared-capability-is-sej-in-the-estate)).
 
 ### Repair and resumption evidence
 
