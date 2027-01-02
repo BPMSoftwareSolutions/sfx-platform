@@ -1701,6 +1701,31 @@ understood:
 A request that is not JSON, or that names no address or no ready control, is refused in plain words
 before any app is started (`desktop/test/cli.mjs`).
 
+#### It was headless, and a walk is meant to be watched
+
+The owner, 1 January 2027: *"I don't see the browser pop up and visually navigate through yahoo finance. It does work
+in terms of web scraping. But that's not the behavior I asked for."* They were right, and the cause was one word.
+
+The app already decides this correctly: `const watched = wants !== 'fresh'`, and `if (watched) w.show()`. A walk with
+no browser named is `mine`, so it is watched, so the window is shown. It was not shown, because the command line
+started the app hidden. `run()` takes `windowsHide` last and defaults it to `true`; `sfx start` passed `false` and
+`sfx walk` passed `true`. On Windows that is not about a console: node asks for `STARTF_USESHOWWINDOW` with
+`SW_HIDE` in the child's `STARTUPINFO`, which starts every window of that process hidden, and `w.show()` inside the
+app cannot undo it.
+
+Measured, both ways, on the same walk of `https://www.sidefx.io/`:
+
+| The walk's app, started | Its top-level windows |
+| --- | --- |
+| `windowsHide: true` | `MainWindowHandle 0` on all four processes — no visible window at all |
+| `windowsHide: false` | `MainWindowHandle 9308980`, titled *"SideFX — The product development system for teams and agents"* — the walked page's own title |
+
+Then the owner's line again, watched end to end: filled the ticker with `MSFT`, pressed **Search**, and landed at
+`https://finance.yahoo.com/quote/MSFT/`, both steps `offered` and `done`.
+
+The guard is in `desktop/test/cli.mjs` and it reads the shipped command, because `windowsHide` does nothing on the
+platform CI runs the desktop on: only the source can say which way it was passed, and one token is what went wrong.
+
 #### Whose walk it is
 
 A walk keeps nothing, which means it is nobody. The app keeps its session in the place it runs in, and

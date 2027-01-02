@@ -131,7 +131,10 @@ async function walk(args) {
     SFX_DESKTOP_WALK_OUT: answerFile, SFX_DESKTOP_USER_DATA: profile };
   delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env.SFX_DESKTOP_ARGV_B64;
   try {
-    const code = await run(executable, useSource ? [desktop] : [], env, desktop, true);
+    // The walk is watched: the window it opens is the work being done, so the app is started the way sfx start starts
+    // it, with nothing hidden. Windows would otherwise start every window of this child hidden (STARTUPINFO SW_HIDE),
+    // and w.show() inside the app could not undo it. Only browser "fresh" is unwatched, and that window is offscreen.
+    const code = await run(executable, useSource ? [desktop] : [], env, desktop, false);
     if (!isFile(answerFile)) fail('WALK_NOT_ANSWERED: the app ended without answering. It exited ' + code + '.');
     process.stdout.write(fs.readFileSync(answerFile, 'utf8').trimEnd() + '\n');
     return code;

@@ -41,6 +41,14 @@ else { fs.writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ args: proc
   // A walk of this application's own pages is made by nobody unless a signed-in place is named, and that place must exist.
   assert.match(run(['walk', '--input', '{"address":"/circuit/agent","ready":"main"}', '--place', 'no-such-place']).stderr, /No such place/);
   assert.match(run(['walk', '--input', '{"address":"https://example.test/","ready":"main"}', '--source']).stderr, /runtime is missing/);
+  // A walk is watched: the window it opens is the work being done. Windows starts every window of a child hidden when
+  // its parent asks for that (STARTUPINFO SW_HIDE, what node calls windowsHide), and no show() inside the app undoes
+  // it — so the walk must start the app the way start does. This reads the shipped command, because the flag has no
+  // effect on the platform CI runs the desktop on and only the source can say which way it was passed.
+  const shipped = fs.readFileSync(entry, 'utf8');
+  const spawned = /await run\(executable, useSource \? \[desktop\] : \[\], env, desktop, (\w+)\)/.exec(shipped);
+  assert(spawned, 'sfx walk must start the app through run()');
+  assert.equal(spawned[1], 'false', 'sfx walk must not hide the app it starts: its window is the walk');
   assert.notEqual(run(['start', '--source', '--installed']).status, 0);
   assert.notEqual(run(['start', '--no-sandbox']).status, 0);
   for (const endpoint of ['http://example.test', 'http://192.168.0.5:8792', 'http://127.0.0.1:8792/path', 'http://user:secret@127.0.0.1:8792', 'http://127.0.0.1:8792?token=x'])
