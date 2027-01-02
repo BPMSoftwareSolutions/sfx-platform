@@ -9,9 +9,13 @@ here has written its own script for it. Those scripts live in a temp folder, are
 shared and never kept. `AGENTS.md` already says what to do instead: *"If a tool is missing, build its
 project or name the gap. Never fill the gap with a script."*
 
-**Walk A Page** is that tool, as a shared SEJ capability: open one address, wait for the control that
-says the screen is up, press each named control in order, and read back the controls the screen then
-offers and the words it shows. It reads and presses; it decides nothing and keeps nothing.
+**Walk A Page** is that tool, as a shared SEJ capability: open one address — **any** address, one of
+this application's or any page on the web — wait for the control that says the screen is up, press
+each named control in order, and read back the controls the screen then offers and the words it
+shows. It reads and presses; it decides nothing and keeps nothing. It is robotic process automation:
+the work a person would do in a browser, done by a capability instead of a script. Everything up to
+[Walk any page](#walk-any-page) was built for this application's own pages only; that section is
+where the behaviour became any page, and it governs.
 
 ## How this gets built, and where
 
@@ -1510,6 +1514,167 @@ request naming `desktop` and watch the picture come back. That needs a desktop c
 the workspace, and the harness launches one with a fresh profile and no session. It is the person's
 sign-in, not a missing capability: every page of the walk above drew and answered.
 
+## Walk any page
+
+The owner, 1 January 2027: *"the behavior is for us to walk any page, not just our internal pages,
+any page… As an engineer, I need to be able to use this capability to walk any page I need to walk
+from a robotic process automation perspective."*
+
+Everything before this point in the record is about walking this application. The feature said so,
+the rule in `asked` said so, the declaration said so, and a web address was refused with nothing
+opened. That was the answer to a narrower question than the one being asked. The capability is
+robotic process automation: the engineer names any address and the walk does the work a person
+would do in a browser there.
+
+### What the feature says now
+
+The feature is the first upstream contract, so it changed first. Its title is **Walk any page and
+see what each press showed**, and the address rule admits two shapes:
+
+```
+#@rule asked.here = or(matches(address,"/(?:[^/\\\t\n\r].*)?"),matches(address,"https?://[^/\\\t\n\r].*"))
+```
+
+One of this application's pages, beginning with a slash, or any web address beginning with `http://`
+or `https://`. Anything that names neither is refused with nothing opened, and the reason names both:
+*Name the page's address: one of this application's, such as /circuit/agent, or a web address
+beginning with http:// or https://.* The scenario that used to be called "Refuse an address off this
+origin" is now **Refuse an address that is not a page at all**, and its fixture for another
+application — `https://example.com/circuit/agent` — was dropped, because that address is now one the
+walk opens.
+
+Two scenarios carry the behaviour, each proven by a recorded walk:
+
+| Scenario | What it says |
+| --- | --- |
+| **Walk a page that is not this application's** | The walk happens there, and the controls it offered and the words it showed come back. |
+| **Say when a page outside this application cannot be walked from here** | No browser was had, and nothing was pressed. |
+
+The second is not a limitation written in to excuse something. A page may only read a page of its own
+origin: a window this page opens anywhere else answers nothing it asks. A page that is not ours is
+therefore walked from outside the page, in a window a client opens and drives — which only the
+desktop client has. Asked for anywhere else, the honest answer is `NO_BROWSER`.
+
+### Two pages, walked
+
+Both recorded in the desktop client from this checkout, and both are the fixtures in the feature.
+
+| The request | What came back |
+| --- | --- |
+| `https://www.sidefx.io/`, ready `main`, press *See the system* then *Read the method* | `WALKED` · opened with 41 controls and 2,936 characters of words; step 1 landed on `/product` with 31 controls; step 2 landed on `/method` with 27 controls and 4,077 characters. Both steps done. |
+| `https://finance.yahoo.com/`, ready `main`, fill *Search for news, tickers or companies* with `MSFT`, then press *Search* | `WALKED` · opened with 140 controls; the fill came back holding `MSFT`; the press landed on `https://finance.yahoo.com/quote/MSFT/` with 218 controls and 20,530 characters of words. Both steps done. |
+
+The same request asked from a page of the web client answered `WALK_BROWSER_NOT_REALIZED`, and the
+capability answered `NO_BROWSER` with `presses: []` — the third fixture.
+
+### How a control is named on a page nobody wrote for us
+
+A page of this application names its own controls, `data-t` and `data-form`, and a walk of one names
+them that way. No other page does. So the walk names a control the way a person reads the screen:
+
+1. This application's own names first, so nothing already proven changes and a page that names its
+   controls is never read a second way.
+2. A name beginning with `#`, `.` or `[` is a CSS selector, for an engineer who wants to name one
+   exactly.
+3. Otherwise, what the control says: the label it carries (`aria-label`, `aria-labelledby`), what a
+   field asks for (its placeholder, the label written for it, the name it is sent under), or the
+   words on it. Exactly first, then what it begins with, then what it holds. The first the screen
+   offers is the one.
+
+That is why `Search for news, tickers or companies` names the ticker field on Yahoo's front page:
+it is what the field asks for. It is also why the owner's own words worked — *Read the method* is
+exactly what the control on `sidefx.io/product` says. A first recording pressed *Read the SideFX
+Method*, the name the control carries on the home page, and the walk correctly reported it as not
+offered on `/product` and stopped there.
+
+What the screen offers comes back the same way: a page that names its own controls answers with those
+names, and a page that does not answers with every control it offers, under the name it says.
+
+A press that has no press of its own — an SVG part of a control — is sent the press a mouse would
+make. That had been learned the hard way driving Run analysis with a throwaway script; now it is in
+the rule.
+
+### One rule, wherever the walk happens
+
+The walk's primitives moved out of the host into `live-circuit/circuit/kernel/js/walking.js`, which
+**imports nothing**. That is not tidiness. A page of ours reads the module at its address; a page that
+is not ours cannot — an import of ours would reach that site's own address and find nothing — so the
+desktop gives that page the same module's text. The host (`hosts.js`) and the desktop client's own
+walk (`desktop/src/main.mjs`) work by these functions and no others, which is the only reason one
+walk means one thing in three places.
+
+### The window a page that is not ours is walked in
+
+The desktop opens it in a session made for that walk and thrown away with it:
+
+- no preload, so the bridge is not in it and the page cannot ask the client for anything;
+- no cookie of ours — ours is set on the app's own session alone;
+- every request that would reach this application cancelled, so nothing of ours is in reach;
+- nothing downloaded, no permission granted;
+- it may follow its own links, because a walk presses what a person would, but never into this
+  application;
+- its storage, cache and cookies emptied and the session dropped when the window is destroyed.
+
+An address carrying a sign-in (`https://user:password@…`) is refused outright: a walk carries
+nobody's, and one written there would come back in the walk's own answer, which is read by whoever
+asked for it — agents and models among them. `desktop/test/frame.test.mjs` holds that rule.
+
+### What it cost to change, and one defect it introduced
+
+`hosts.js` changed, so its digest changed, so 27 files had to be re-pinned and parity re-proved on a
+real headless Chromium before any tool would start — the price named earlier in this record, paid
+twice here, because of the defect below.
+
+Moving the primitives left three calls in the host under the old name `offering`. A page's walk
+therefore threw, was caught by the host's own `catch`, and answered `WALK_PAGE_NOT_REACHED` for every
+address — including one of our own pages. Staging, serving `8f739f4f`, shows it plainly:
+`/circuit/estate-foundry` answered `WALK_PAGE_NOT_REACHED` after 4.8 s while the window it opened had
+reached the page in 1.5 s. The desktop never hit it, because the host hands a walk to the client
+before that line.
+
+**No case could have caught it.** Every case of Walk A Page runs on a recorded answer — that is what
+makes it prove the capability's rules, and exactly why it says nothing about the host that answers
+them. The host now has a check of its own, `live-circuit/circuit/kernel/walk.test.mjs`, which runs
+the host's body in a real page of this checkout's image: it opens a page, waits for the control that
+says the screen is up, presses one, and reads back the controls the screen then offered and the words
+it showed; asks for a page that is not ours and is told no browser was had; asks for another origin
+written two ways and is told the same; and asks for a browser the page has not got. Ten seconds, on
+Foundry, which holds nobody's data.
+
+### Declared and run
+
+`capability author --dsl tools/estate-changes/walk-a-page/walk-a-page.capability`:
+
+```
+COMMITTED · COMPILED · REDECLARED · INSTALLED
+source   sha256:3e1eff3764d6cd7ce7a74c3212d9717eb8c8ee5f4180bf6e1918fc4b89cd2d2b
+document sha256:ca11e89ef85b7b1ba8b797ff4b4eac431d5a352b5ef5c85013a5f5700fa0a344
+scenario version 114821 · run 1b53fd44-08c6-8e54-550c-f1226a7101df
+```
+
+The declaration is no longer written by hand: `declaration.mjs --write` writes its generated lines
+from the feature's own circuit, and `declaration.test.mjs` fails when the two disagree. All 28 of its
+checks hold, the three new cases among them.
+
+Then run on staging, on the selected revision:
+
+| The request | What came back |
+| --- | --- |
+| `https://www.sidefx.io/`, pressing *See the system* then *Read the method* | `NO_BROWSER` ([319bd42c](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=319bd42c-adba-eee1-6916-9c638defbcc5)) |
+| `ftp://example.test/` | `REFUSED` · *Name the page's address: one of this application's, such as /circuit/agent, or a web address beginning with http:// or https://.* ([c33f6714](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=c33f6714-0109-25fb-a7e6-3dbe3581e86d)) |
+| `\\example.test/x` | `REFUSED`, the same reason ([67fe70ef](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?run=67fe70ef-363b-3e7c-5acf-326e5de9212a)) |
+
+The first is the one that matters: before this revision that address was `REFUSED` by the rule. Now
+the rule admits it and the walk step is reached, and staging answers `NO_BROWSER` because nothing
+there drives a browser — [the walk port's own difference](#the-walk-port-cant-walk-a-page), named
+earlier and unchanged.
+
+### Where it leaves the feature
+
+Twenty cases hold on the kernel and the circuits check names no scenario unproven. Every check this
+change touches: kernel 45 (the new one included), `deploy/frontend` 23, desktop 14, the circuits 34,
+the declaration 28, `shell-parity` and the rest of `live-circuit` 358, the agent's 271.
+
 ## How its cases stand
 
 The repository's revision of the feature was run on the frontend kernel through
@@ -1612,6 +1777,12 @@ capability did not change that. Playwright also starts programs of its own from 
    above. Run `36bb163b` opened on its own circuit names `sfx-application-walk` on the walk step and
    `walk-a-page-result.v1` / `NO_BROWSER` on the answer, and the same outcome is read for every run
    of the capability in one SQL statement. Nothing reads *Unmatched or missing*.
+8. ~~**It walks only this application's pages.**~~ **Done** — [Walk any page](#walk-any-page). The
+   feature, the rule, the declaration and both clients now take any address; sidefx.io and Yahoo
+   Finance are walked as fixtures, the estate revision is declared and run, and the host has a check
+   that runs its body in a real page. What remains is that only the desktop client can walk a page
+   outside this application, because a page may only read a page of its own origin — which is what
+   the feature says, not a gap.
 
 ### Why 1 could not just be done
 
