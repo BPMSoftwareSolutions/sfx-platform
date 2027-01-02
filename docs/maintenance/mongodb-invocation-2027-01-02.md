@@ -15,7 +15,7 @@ and executor. **None of it is declared on staging yet, so the decisive test has 
 | --- | --- | --- |
 | The exact bytes, kept once and read back | holds | the declaration only, on 1 January |
 | Relationships rebuilt, each naming the place that says it | 21 hold | not yet |
-| Relationships compared with the source estate's own tables | not done | not yet |
+| Relationships compared with the source estate's own tables | all 21 agree | once the candidate is kept there |
 | The five cases run on both sides, with whole answers equal | holds | the source side only |
 | Select, then read the selection back | holds | not yet |
 | Run the selected revision with the source estate out of the path | holds | not yet |
@@ -84,23 +84,58 @@ recorded reply with one fact changed.
 [The source runs](evidence/2027-01-02/mongodb-invocation/source-runs.json) hold the pilot's five runs on staging, with
 each input and answer.
 
+[The source's own relationships](evidence/2027-01-02/mongodb-invocation/source-relationships.json) were read from its
+`model` tables for the pinned digest, and compared with the 21 the candidate carries:
+
+| Relationship | Candidate | Source | |
+| --- | --- | --- | --- |
+| `takes`, `returns`, `calls`, `proves`, `defines` | 4, 4, 3, 5, 1 | 4, 4, 3, 5, 1 | the same pairs |
+| `uses` | 4 | 4 | the same scenarios, named differently |
+
+For `uses` the candidate names the mechanic, `sda-authority-transformation-port.v1`. The source names each scenario's
+port, then binds that port to three providers. Those three are the mechanic's C#, Node and Python implementations in
+the kernel's catalogue. The declaration holds both names side by side, under `interfaceAuthority.portBindings`.
+
 [check-locally.mjs](../../tools/estate-changes/invoke-from-mongodb/check-locally.mjs) repeats the rest: 42 checks in
 about twenty seconds. Each provider runs the program its binding declares, through
 [local-providers.py](../../tools/estate-changes/invoke-from-mongodb/local-providers.py), against a real MongoDB 8.0
 with the estate's driver version. It also runs the declaration the writer writes for the runner, operation by
 operation. Two things are stood in for: who is asking, and the vault.
 
+## Which host
+
+Staging moved to `https://api-staging.sidefx.io` on 5 December (sfx-api `574e63c`), and the browser and desktop use it.
+The Azure host was kept for rollback and still answers. An installed command line from before the move signs in there.
+Both hosts read the same estate, so a read or a source run is sound from either. On 2 January the Azure host couldn't
+take this work further:
+
+| Call on the Azure host | Result |
+| --- | --- |
+| `sql-database-reader`, and the pilot's five source cases | ran |
+| `open-project-version`, for the pilot's `selected` head (run `6f8e1651-5277-4d63-b9d1-7a4dea17433b`) | `DECLARED_PROVIDER_TARGET_MISSING:entry` |
+| `keep-project-version`, with an empty request (run `dce18064-b770-4dd3-a686-0fda7840210f`) | the same |
+| `author-provider`, review only | `HOST_TARGET_AUTHORITY_UNAVAILABLE` (X14), on all eight admissions |
+
+The first failure is settled. The MongoDB rule looks its credential up by name in the host's own sealed store, and this
+host's store has no entry under that name. So nothing that reads or writes MongoDB can run there, whoever is signed in.
+The second is not settled. Some plain reads met the same refusal and passed when pressed again, and `author-provider`
+never did. A repeat under the same admission key only returns the first refusal.
+
+**It can also run the wrong capability.** Run `f7d65c11-8dc8-48b8-ae47-248f0aa055aa` was admitted as `sql-database-reader`.
+The circuit it ran was `append-run-trace-chunks`, for an earlier run, and that answer came back as the read's own. A
+change could be swapped the same way, so none should go through this host. A read from it counts only when the answer
+names its own contract. The five source answers do, and each holds its own case's record.
+
+`AGENTS.md` still describes the API host as being on Azure staging.
+
 ## What is left, in order
 
-1. **Sign in to the current API host.** The browser, the desktop and this repository's client use
-   `api-staging.sidefx.io`. The installed client that made the 2 January runs is older, and uses the Azure host this
-   repository's client calls retired. Both read the same runs. No change goes through the retired one. `AGENTS.md`
-   and the product contract still say the API host is on Azure.
+1. **Sign the command line in to the current host.** See [Which host](#which-host).
 2. **Declare the provider.** Review it with `author-provider`, then its library, port, identity and binding, one
    receipt at a time. The binding goes on `run-declared-graph`, which every provider-backed capability uses.
    `author-provider` has not yet been asked about a provider with no credential.
 3. **Declare the runner.** Publish, then activate.
-4. **Keep the candidate**, and compare its relationships with the source estate's own tables.
+4. **Keep the candidate**, and read its 21 relationships back.
 5. **Run the five cases** on the candidate, and compare them with fresh source runs.
 6. **Select it**, read it back, and run the five cases again. Open each run in Run analysis.
 7. **Withhold, withdraw and restore**, and confirm that the source is unchanged.

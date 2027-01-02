@@ -1,0 +1,228 @@
+{
+ "about": "The pilot's relationships as the source estate's own tables hold them, read on 2 January 2027. Each part is the answer of the run beside it.",
+ "capability": "sidefx:capabilities/adapt-job-market-intelligence-evidence",
+ "definitionDigest": "sha256:525ff629eb9301ee0571ba0fdf966ec5ae67ee6dbfc81eb312d14746888a3560",
+ "relationships": {
+  "run": "f87f03e2-d23b-41be-9d4a-0498eb85a5f3",
+  "takes": [
+   {
+    "f": "adapt-job-market-intelligence-evidence",
+    "t": "job-market-intelligence-adapter-record.v1"
+   },
+   {
+    "f": "verify-jmi-record-binding",
+    "t": "job-market-intelligence-adapter-record.v1"
+   },
+   {
+    "f": "verify-jmi-type-admission",
+    "t": "job-market-intelligence-adapter-record.v1"
+   },
+   {
+    "f": "bind-jmi-adapter-receipt",
+    "t": "job-market-intelligence-adapter-record.v1"
+   }
+  ],
+  "returns": [
+   {
+    "f": "adapt-job-market-intelligence-evidence",
+    "t": "job-market-intelligence-adapter-record.v1"
+   },
+   {
+    "f": "verify-jmi-record-binding",
+    "t": "job-market-intelligence-adapter-record.v1"
+   },
+   {
+    "f": "verify-jmi-type-admission",
+    "t": "job-market-intelligence-adapter-record.v1"
+   },
+   {
+    "f": "bind-jmi-adapter-receipt",
+    "t": "job-market-intelligence-adapter-record.v1"
+   }
+  ],
+  "calls": [
+   {
+    "f": "adapt-job-market-intelligence-evidence",
+    "t": "verify-jmi-record-binding",
+    "op": "adapt-job-market-intelligence-evidence.operation.1"
+   },
+   {
+    "f": "adapt-job-market-intelligence-evidence",
+    "t": "verify-jmi-type-admission",
+    "op": "adapt-job-market-intelligence-evidence.operation.2"
+   },
+   {
+    "f": "adapt-job-market-intelligence-evidence",
+    "t": "bind-jmi-adapter-receipt",
+    "op": "adapt-job-market-intelligence-evidence.operation.3"
+   }
+  ],
+  "uses": [
+   {
+    "f": "adapt-job-market-intelligence-evidence",
+    "t": "adapt-job-market-intelligence-evidence-port",
+    "op": "adapt-job-market-intelligence-evidence-port"
+   },
+   {
+    "f": "verify-jmi-record-binding",
+    "t": "verify-jmi-record-binding-port",
+    "op": "verify-jmi-record-binding-port"
+   },
+   {
+    "f": "verify-jmi-type-admission",
+    "t": "verify-jmi-type-admission-port",
+    "op": "verify-jmi-type-admission-port"
+   },
+   {
+    "f": "bind-jmi-adapter-receipt",
+    "t": "bind-jmi-adapter-receipt-port",
+    "op": "bind-jmi-adapter-receipt-port"
+   }
+  ],
+  "proves": [
+   {
+    "f": "missing-window-held",
+    "t": "adapt-job-market-intelligence-evidence"
+   },
+   {
+    "f": "real-jmi-signal-record-adapted",
+    "t": "adapt-job-market-intelligence-evidence"
+   },
+   {
+    "f": "unadmitted-authority-held",
+    "t": "adapt-job-market-intelligence-evidence"
+   },
+   {
+    "f": "unadmitted-type-held",
+    "t": "adapt-job-market-intelligence-evidence"
+   },
+   {
+    "f": "unbound-record-held",
+    "t": "adapt-job-market-intelligence-evidence"
+   }
+  ]
+ },
+ "defines": {
+  "run": "e410d0bb-f3b1-43dc-ad70-897c31b6beed",
+  "contracts": [
+   {
+    "contract": "job-market-intelligence-adapter-record.v1",
+    "state": "RESOLVED",
+    "hasSchema": 1
+   }
+  ]
+ },
+ "bindings": {
+  "run": "a14097d7-d933-4f50-9843-538ad1f37c9a",
+  "ports": [
+   {
+    "scenario": "adapt-job-market-intelligence-evidence",
+    "port": "adapt-job-market-intelligence-evidence-port",
+    "provider": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "policy": "SINGLE",
+    "at": "/nodes/0/providerSlot"
+   },
+   {
+    "scenario": "adapt-job-market-intelligence-evidence",
+    "port": "adapt-job-market-intelligence-evidence-port",
+    "provider": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+    "policy": "SINGLE",
+    "at": "/nodes/0/providerSlot"
+   },
+   {
+    "scenario": "adapt-job-market-intelligence-evidence",
+    "port": "adapt-job-market-intelligence-evidence-port",
+    "provider": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "policy": "SINGLE",
+    "at": "/nodes/0/providerSlot"
+   },
+   {
+    "scenario": "bind-jmi-adapter-receipt",
+    "port": "bind-jmi-adapter-receipt-port",
+    "provider": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "policy": "SINGLE",
+    "at": "/nodes/1/providerSlot"
+   },
+   {
+    "scenario": "bind-jmi-adapter-receipt",
+    "port": "bind-jmi-adapter-receipt-port",
+    "provider": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+    "policy": "SINGLE",
+    "at": "/nodes/1/providerSlot"
+   },
+   {
+    "scenario": "bind-jmi-adapter-receipt",
+    "port": "bind-jmi-adapter-receipt-port",
+    "provider": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "policy": "SINGLE",
+    "at": "/nodes/1/providerSlot"
+   },
+   {
+    "scenario": "verify-jmi-record-binding",
+    "port": "verify-jmi-record-binding-port",
+    "provider": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "policy": "SINGLE",
+    "at": "/nodes/2/providerSlot"
+   },
+   {
+    "scenario": "verify-jmi-record-binding",
+    "port": "verify-jmi-record-binding-port",
+    "provider": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+    "policy": "SINGLE",
+    "at": "/nodes/2/providerSlot"
+   },
+   {
+    "scenario": "verify-jmi-record-binding",
+    "port": "verify-jmi-record-binding-port",
+    "provider": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "policy": "SINGLE",
+    "at": "/nodes/2/providerSlot"
+   },
+   {
+    "scenario": "verify-jmi-type-admission",
+    "port": "verify-jmi-type-admission-port",
+    "provider": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "policy": "SINGLE",
+    "at": "/nodes/3/providerSlot"
+   },
+   {
+    "scenario": "verify-jmi-type-admission",
+    "port": "verify-jmi-type-admission-port",
+    "provider": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+    "policy": "SINGLE",
+    "at": "/nodes/3/providerSlot"
+   },
+   {
+    "scenario": "verify-jmi-type-admission",
+    "port": "verify-jmi-type-admission-port",
+    "provider": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "profile": "sda-platform-capability-catalog.v1",
+    "providerId": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "policy": "SINGLE",
+    "at": "/nodes/3/providerSlot"
+   }
+  ]
+ }
+}
