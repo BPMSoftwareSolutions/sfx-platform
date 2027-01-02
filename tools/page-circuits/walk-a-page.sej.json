@@ -270,9 +270,55 @@
           }
          }
         },
+        "shown": {
+         "op": "map",
+         "from": {"op":"path","from":"saw","path":""},
+         "as": "s",
+         "value": {
+          "op": "object",
+          "fields": {
+           "control": {"op":"path","from":"s","path":"control"},
+           "does": {"op":"path","from":"s","path":"does"},
+           "offered": {"op":"path","from":"s","path":"offered"},
+           "done": {"op":"path","from":"s","path":"done"},
+           "at": {"op":"path","from":"s","path":"at"},
+           "controls": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"s","path":"controls"}},"right":{"op":"literal","value":"array"}},
+            "then": {"op":"path","from":"s","path":"controls"},
+            "else": {"op":"array","items":[]}
+           },
+           "words": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"s","path":"words"}},"right":{"op":"literal","value":"string"}},
+            "then": {"op":"path","from":"s","path":"words"},
+            "else": {"op":"literal","value":""}
+           },
+           "text": {"op":"path","from":"s","path":"text"},
+           "picture": {"op":"path","from":"s","path":"picture"},
+           "kind": {"op":"path","from":"s","path":"kind"},
+           "says": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","from":"s","path":"kind"},"right":{"op":"literal","value":"password"}},
+            "then": {"op":"literal","value":"A password is the person's own. A walk never reads one back."},
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "if",
+              "when": {"op":"equals","left":{"op":"path","from":"s","path":"does"},"right":{"op":"literal","value":"picture"}},
+              "then": {"op":"equals","left":{"op":"path","path":"walked.ranIn"},"right":{"op":"literal","value":"mine"}},
+              "else": {"op":"literal","value":false}
+             },
+             "then": {"op":"literal","value":"A page cannot take a picture of another page. The person watching sees it instead."},
+             "else": {"op":"literal","value":null}
+            }
+           }
+          }
+         }
+        },
         "refused": {
          "op": "find",
-         "from": {"op":"path","from":"saw","path":""},
+         "from": {"op":"path","from":"shown","path":""},
          "as": "s",
          "where": {"op":"equals","left":{"op":"path","from":"s","path":"offered"},"right":{"op":"literal","value":false}}
         },
@@ -301,6 +347,23 @@
              "when": {"op":"equals","left":{"op":"type","value":{"op":"path","from":"undone","path":"saw.words"}},"right":{"op":"literal","value":"string"}},
              "then": {"op":"path","from":"undone","path":"saw.words"},
              "else": {"op":"literal","value":""}
+            },
+            "kind": {"op":"path","from":"undone","path":"saw.kind"},
+            "says": {
+             "op": "if",
+             "when": {"op":"equals","left":{"op":"path","from":"undone","path":"saw.kind"},"right":{"op":"literal","value":"password"}},
+             "then": {"op":"literal","value":"A password is the person's own. A walk never reads one back."},
+             "else": {
+              "op": "if",
+              "when": {
+               "op": "if",
+               "when": {"op":"equals","left":{"op":"path","from":"undone","path":"saw.does"},"right":{"op":"literal","value":"picture"}},
+               "then": {"op":"equals","left":{"op":"path","path":"walked.ranIn"},"right":{"op":"literal","value":"mine"}},
+               "else": {"op":"literal","value":false}
+              },
+              "then": {"op":"literal","value":"A page cannot take a picture of another page. The person watching sees it instead."},
+              "else": {"op":"literal","value":null}
+             }
             }
            }
           },
@@ -361,7 +424,7 @@
           "then": {"op":"path","path":"walked.opened"},
           "else": {"op":"literal","value":null}
          },
-         "presses": {"op":"path","from":"saw","path":""},
+         "presses": {"op":"path","from":"shown","path":""},
          "notOffered": {
           "op": "if",
           "when": {"op":"equals","left":{"op":"path","from":"state","path":""},"right":{"op":"literal","value":"NOT_OFFERED"}},
@@ -2466,11 +2529,19 @@
          "words": {"type":"string"},
          "does": {"enum":["press","fill","picture","read"]},
          "text": {"type":["string","null"],"description":"What the field holds once it is filled, or the whole text of the file."},
-         "picture": {"type":["string","null"],"description":"The screen as it stood, a PNG in base64."}
+         "picture": {"type":["string","null"],"description":"The screen as it stood, a PNG in base64."},
+         "says": {
+          "type": ["string","null"],
+          "description": "Why the step was not made, where the walk's own rules name a reason: a password it will never read back, or a picture a page cannot take of another page."
+         },
+         "kind": {
+          "type": ["string","null"],
+          "description": "What the screen shows that control as, where it matters: \"password\" for a field holding the person's own secret."
+         }
         }
        }
       },
-      "notOffered": {"type":["object","null"],"description":"The step that was not made, with the controls the screen did offer."}
+      "notOffered": {"type":["object","null"],"description":"The step that was not made, with the controls the screen did offer and why, where the walk names a reason."}
      }
     }
    }

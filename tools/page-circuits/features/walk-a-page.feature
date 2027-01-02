@@ -193,6 +193,47 @@ Feature: Walk any page and see what each press showed
       | A picture the page cannot take   |
       | A file the screen does not offer |
 
+  @scenario:name-the-page-does-not-carry @providers:sda-authority-transformation-port.v1,walk
+  Scenario: Never answer a page's own name from a control that merely says the same
+    Given the page names its own controls, and the walk names one the page is not carrying yet
+    When I ask for the page to be walked
+    Then I see that control was not offered, and nothing is pressed or read in its place
+
+    Examples: the fixtures that prove it
+      | fixture                         |
+      | A name the page does not carry  |
+
+  @scenario:password-not-read @providers:sda-authority-transformation-port.v1,walk
+  Scenario: Never read back a password
+    Given a read names a field the screen shows as holding a password
+    When I ask for the page to be walked
+    Then I see that a password is the person's own and a walk never reads one back, and no press after it was made
+
+    Examples: the fixtures that prove it
+      | fixture                    |
+      | A password never read back |
+
+  @scenario:picture-needs-a-window @providers:sda-authority-transformation-port.v1,walk
+  Scenario: Say why a page cannot photograph another page
+    Given a picture is asked for in the browser this page is already in
+    When I ask for the page to be walked
+    Then I see that the person watching sees it instead, and no press after it was made
+
+    Examples: the fixtures that prove it
+      | fixture                        |
+      | A picture the page cannot take |
+
+  @scenario:control-by-name @providers:sda-authority-transformation-port.v1,walk
+  Scenario: Name a control the way a person reads the screen
+    Given the page does not name its own controls, so each is known by what it says
+    When I ask for the page to be walked
+    Then the control pressed is the one a person looking for that name would press
+
+    Examples: the fixtures that prove it
+      | fixture            |
+      | The public website |
+
+
   @scenario:step-says-too-little @providers:sda-authority-transformation-port.v1
   Scenario: Refuse a step that says too little
     Given a fill names no field or no text, or a read names no file
@@ -218,11 +259,12 @@ Feature: Walk any page and see what each press showed
     #@rule answer.saw = if(equals(type(walked.steps),"array"),walked.steps,[])
     #@rule answer.each = map(asked.presses,p,{does:if(equals(type(p),"string"),"press",p.does),name:if(equals(type(p),"string"),p,if(equals(type(p.name),"string"),p.name,p.does)),text:if(equals(type(p),"string"),null,p.text),saw:find(filter(saw,s,equals(sIndex,pIndex)),s,true)})
     #@rule answer.undone = find(each,e,or(equals(type(e.saw),"null"),and(equals(e.does,"fill"),equals(equals(e.saw.text,e.text),false)),and(equals(e.does,"read"),equals(equals(type(e.saw.text),"string"),false)),and(equals(e.does,"picture"),equals(equals(type(e.saw.picture),"string"),false))))
-    #@rule answer.refused = find(saw,s,equals(s.offered,false))
-    #@rule answer.stopped = if(equals(type(refused),"object"),refused,if(equals(type(undone),"object"),{control:undone.name,does:undone.does,offered:false,at:undone.saw.at,controls:if(equals(type(undone.saw.controls),"array"),undone.saw.controls,[]),words:if(equals(type(undone.saw.words),"string"),undone.saw.words,"")},null))
+    #@rule answer.shown = map(saw,s,{control:s.control,does:s.does,offered:s.offered,done:s.done,at:s.at,controls:if(equals(type(s.controls),"array"),s.controls,[]),words:if(equals(type(s.words),"string"),s.words,""),text:s.text,picture:s.picture,kind:s.kind,says:if(equals(s.kind,"password"),"A password is the person's own. A walk never reads one back.",if(and(equals(s.does,"picture"),equals(walked.ranIn,"mine")),"A page cannot take a picture of another page. The person watching sees it instead.",null))})
+    #@rule answer.refused = find(shown,s,equals(s.offered,false))
+    #@rule answer.stopped = if(equals(type(refused),"object"),refused,if(equals(type(undone),"object"),{control:undone.name,does:undone.does,offered:false,at:undone.saw.at,controls:if(equals(type(undone.saw.controls),"array"),undone.saw.controls,[]),words:if(equals(type(undone.saw.words),"string"),undone.saw.words,""),kind:undone.saw.kind,says:if(equals(undone.saw.kind,"password"),"A password is the person's own. A walk never reads one back.",if(and(equals(undone.saw.does,"picture"),equals(walked.ranIn,"mine")),"A page cannot take a picture of another page. The person watching sees it instead.",null))},null))
     #@rule answer.state = if(equals(asked.opens,"NO"),"REFUSED",if(equals(walked.answered,true),if(equals(walked.ready,true),if(equals(type(stopped),"object"),"NOT_OFFERED","WALKED"),"NOT_READY"),if(equals(walked.code,"WALK_BROWSER_NOT_REALIZED"),"NO_BROWSER","UNAVAILABLE")))
-    #@rule answer = {contractId:"walk-a-page-result.v1",status:state,why:asked.why,address:asked.address,ready:asked.ready,browser:asked.browser,ranIn:if(equals(type(walked.ranIn),"string"),walked.ranIn,null),at:if(equals(walked.answered,true),walked.at,null),opened:if(equals(walked.answered,true),walked.opened,null),presses:saw,notOffered:if(equals(state,"NOT_OFFERED"),stopped,null)}
-    #@answer {"type":"object","additionalProperties":false,"required":["contractId","status","why","address","ready","browser","ranIn","at","opened","presses","notOffered"],"properties":{"contractId":{"const":"walk-a-page-result.v1"},"status":{"enum":["WALKED","NOT_OFFERED","NOT_READY","NO_BROWSER","REFUSED","UNAVAILABLE"]},"why":{"type":["string","null"],"description":"What the request must name, where it was refused."},"address":{"type":"string"},"ready":{"type":"string"},"browser":{"type":"string","description":"The browser I asked the walk to happen in."},"ranIn":{"type":["string","null"],"description":"The browser it did happen in, where the walk says so."},"at":{"type":["string","null"],"description":"The address the screen stood at when it came up."},"opened":{"type":["object","null"],"description":"The controls the screen offered and the words it showed when it came up."},"presses":{"type":"array","items":{"type":"object","required":["control","offered","controls","words"],"properties":{"control":{"type":"string"},"offered":{"type":"boolean"},"done":{"type":"boolean","description":"Whether the step did what it was asked to do. A step that did not stops the walk."},"at":{"type":["string","null"]},"controls":{"type":"array","items":{"type":"string"}},"words":{"type":"string"},"does":{"enum":["press","fill","picture","read"]},"text":{"type":["string","null"],"description":"What the field holds once it is filled, or the whole text of the file."},"picture":{"type":["string","null"],"description":"The screen as it stood, a PNG in base64."}}}},"notOffered":{"type":["object","null"],"description":"The step that was not made, with the controls the screen did offer."}}}
+    #@rule answer = {contractId:"walk-a-page-result.v1",status:state,why:asked.why,address:asked.address,ready:asked.ready,browser:asked.browser,ranIn:if(equals(type(walked.ranIn),"string"),walked.ranIn,null),at:if(equals(walked.answered,true),walked.at,null),opened:if(equals(walked.answered,true),walked.opened,null),presses:shown,notOffered:if(equals(state,"NOT_OFFERED"),stopped,null)}
+    #@answer {"type":"object","additionalProperties":false,"required":["contractId","status","why","address","ready","browser","ranIn","at","opened","presses","notOffered"],"properties":{"contractId":{"const":"walk-a-page-result.v1"},"status":{"enum":["WALKED","NOT_OFFERED","NOT_READY","NO_BROWSER","REFUSED","UNAVAILABLE"]},"why":{"type":["string","null"],"description":"What the request must name, where it was refused."},"address":{"type":"string"},"ready":{"type":"string"},"browser":{"type":"string","description":"The browser I asked the walk to happen in."},"ranIn":{"type":["string","null"],"description":"The browser it did happen in, where the walk says so."},"at":{"type":["string","null"],"description":"The address the screen stood at when it came up."},"opened":{"type":["object","null"],"description":"The controls the screen offered and the words it showed when it came up."},"presses":{"type":"array","items":{"type":"object","required":["control","offered","controls","words"],"properties":{"control":{"type":"string"},"offered":{"type":"boolean"},"done":{"type":"boolean","description":"Whether the step did what it was asked to do. A step that did not stops the walk."},"at":{"type":["string","null"]},"controls":{"type":"array","items":{"type":"string"}},"words":{"type":"string"},"does":{"enum":["press","fill","picture","read"]},"text":{"type":["string","null"],"description":"What the field holds once it is filled, or the whole text of the file."},"picture":{"type":["string","null"],"description":"The screen as it stood, a PNG in base64."},"says":{"type":["string","null"],"description":"Why the step was not made, where the walk's own rules name a reason: a password it will never read back, or a picture a page cannot take of another page."},"kind":{"type":["string","null"],"description":"What the screen shows that control as, where it matters: \"password\" for a field holding the person's own secret."}}}},"notOffered":{"type":["object","null"],"description":"The step that was not made, with the controls the screen did offer and why, where the walk names a reason."}}}
     #@case {"label":"Three presses on Project code","given":{"address":"/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":["start:software","sej:reach:cli","project:create"],"settle":5},"answers":{"walked":{"answered":true,"ready":true,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","opened":{"controls":["act:new-project","projectName"],"words":"Project code"},"steps":[{"control":"start:software","offered":true,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","controls":["sej:reach:cli","sej:reach:api","projectName"],"words":"What kind of software"},{"control":"sej:reach:cli","offered":true,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","controls":["project:create","projectName"],"words":"A command"},{"control":"project:create","offered":true,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project&view=assembly","controls":["build:interface:cli"],"words":"Build"}],"code":null}},"outcome":"WALKED","check":{"status":"WALKED","address":"/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","notOffered":null}}
     #@case {"label":"Open and read only","given":{"address":"/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":[],"settle":5},"answers":{"walked":{"answered":true,"ready":true,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","opened":{"controls":["act:new-project","projectName"],"words":"Project code"},"steps":[],"code":null}},"outcome":"WALKED","check":{"status":"WALKED","address":"/circuit/agent?frontend=project","presses":[],"notOffered":null}}
     #@case {"label":"A control on the wrong screen","given":{"address":"/circuit/agent?frontend=project","ready":"[data-form=\"projectName\"]","presses":["start:software","build:compile"],"settle":5},"answers":{"walked":{"answered":true,"ready":true,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","opened":{"controls":["act:new-project","projectName"],"words":"Project code"},"steps":[{"control":"start:software","offered":true,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","controls":["sej:reach:cli","sej:reach:api","projectName"],"words":"What kind of software"},{"control":"build:compile","offered":false,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","controls":["sej:reach:cli","sej:reach:api","projectName"],"words":"What kind of software"}],"code":null}},"outcome":"NOT_OFFERED","check":{"status":"NOT_OFFERED","presses":[{"control":"start:software","offered":true,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","controls":["sej:reach:cli","sej:reach:api","projectName"],"words":"What kind of software"},{"control":"build:compile","offered":false,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","controls":["sej:reach:cli","sej:reach:api","projectName"],"words":"What kind of software"}],"notOffered":{"control":"build:compile","offered":false,"at":"https://sidefx-web-staging.azurewebsites.net/circuit/agent?frontend=project","controls":["sej:reach:cli","sej:reach:api","projectName"],"words":"What kind of software"}}}

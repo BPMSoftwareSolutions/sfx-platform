@@ -28,6 +28,10 @@ architecturally is that when we declare a capability, it must be purely managed 
   thing's primitives. Nothing that decides anything belongs among them.
 - Take away every module a person wrote: the feature, circuit and declarations must still say what the capability
   does and still refuse what it refuses. Where they don't, name the rules in code and the declarations to hold them.
+- The owner, 2027-01-01: “Every time you create a script, you need to think ‘Oh, this also needs to be a managed
+  capability!’ Because none of our operational processes should depend on scripts.” Before writing a script, name
+  the capability it is and press that instead, or record the gap as the declaration it needs. Reaching a screen and
+  reading back what it offers is `walk-a-page`, already declared.
 
 Every repair starts with [canonical Gherkin in Project code](docs/sla/product-contract.md#canonical-gherkin-starts-every-repair).
 Open the owning scenario and preserve the failing case before editing the implementation.

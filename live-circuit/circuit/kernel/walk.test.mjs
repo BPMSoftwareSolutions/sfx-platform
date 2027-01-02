@@ -35,8 +35,13 @@ test('the walk host opens a page, waits for its screen, makes each step and read
   const byName = await walk(web.page, { address: '/circuit/estate-foundry', ready: 'view:estate', presses: ['view:inspect'], settle: 2 });
   assert.equal(byName.ready, true, 'the name the application gave the control says the screen is up');
   assert.equal(byName.steps[0].done, true, 'and the walk goes on from there');
+  // On a page that names its own controls, the words a control says are not a name: `ready: "Build"` matched the
+  // shell's own Build in the rail and called a screen up that was not this page at all. The page's own names, or a
+  // selector, and nothing else. The words are how a page that names no controls of its own is walked.
   const bySaying = await walk(web.page, { address: '/circuit/estate-foundry', ready: 'Inspect', presses: [], settle: 2 });
-  assert.equal(bySaying.ready, true, 'so do the words a control says');
+  assert.equal(bySaying.ready, false, 'the words a control says are not a name on a page that names its own');
+  const bySelector = await walk(web.page, { address: '/circuit/estate-foundry', ready: '[data-t="view:inspect"]', presses: [], settle: 2 });
+  assert.equal(bySelector.ready, true, 'a selector names one exactly, on any page');
   const byNothing = await walk(web.page, { address: '/circuit/estate-foundry', ready: 'no-such-control', presses: ['view:inspect'], settle: 1 });
   assert.equal(byNothing.ready, false, 'a control that is not there still says the screen never came up');
   assert.deepEqual(byNothing.steps, [], 'and nothing is pressed');

@@ -1961,6 +1961,52 @@ For robotic process automation that is the difference between a tool and a guess
 `done`, to know where a walk got to.** A page that answers slowly wants a larger `settle`; the walk
 never invents a navigation that did not happen, and never hides one that did.
 
+### The obligations the behaviour needs, declared (2 January 2027)
+
+The owner, 2 January 2027: “you know what the behavior is supposed to be. Declare whatever obligations are
+missing to fulfill the behavior.” Under the law of the day before — [a declared capability is SEJ in the
+estate](../sla/product-contract.md#a-declared-capability-is-sej-in-the-estate) — rules that `walking.js` was
+deciding are now the feature's, and the contract carries what they say.
+
+**A read answered from a button.** Asked to read `secret` on the vault screen, the walk came back
+`offered: true, done: true, text: "Add a secret"` — a button's caption. The masked field was not on that
+screen yet, and `controlSaying`'s last pass matches a name a control merely *holds*, so it found the button.
+The same rule had already made `ready: "Build"` match the shell rail's own Build and call a screen up that
+was not the page at all.
+
+The obligation, now `@scenario:name-the-page-does-not-carry`: **a name the page gave is that name, or it is
+not there.** A page that names its own controls (`data-t`, `data-form`) is walked by those names and by
+nothing else; the words a control says are how a page that names none of its own is walked; and a CSS
+selector names one exactly on any page, which is why `controlSaid` keeps that branch open everywhere. The
+same rule now answers `ready`, because that was the other half of the same bug. Proven by run: `secret` comes
+back `offered: false, text: null`, and the walk stops.
+
+**Two refusals were strings in a code file.** `walking.js` wrote *“A password is the person's own…”* and *“A
+page cannot take a picture of another page…”* into `step.says`, which the result contract had nowhere to put
+— so the person was told which step failed and never why. Now the host says only the fact (`kind:
+"password"`; no picture came), the contract carries `says` and `kind` on a step and on `notOffered`, and
+`answer.shown` in the feature's own rules decides both reasons. Proven by run: a read of the masked field
+comes back `offered: false, kind: "password"`, and the walk stops.
+
+**What is red, and why that is right.** Declaring an obligation before its evidence exists leaves the checks
+red, which is the honest state and not a defect:
+
+| Check | State |
+| --- | --- |
+| `live-circuit/circuit/kernel/*.test.mjs` | 45 pass |
+| `deploy/frontend`, `desktop/test` | 23 and 15 pass |
+| `tools/estate-changes/.../declaration.test.mjs` | 25 of 28 — three cases assert their whole `presses` array, and each step now carries five more fields |
+| `live-circuit/circuit/agent/circuits.test.mjs` | red — two recorded fixtures are not yet written in, and `A picture the page cannot take` must be re-recorded |
+
+`A picture the page cannot take` cannot be re-recorded with `sfx walk`: in the desktop, `mine` is the
+desktop's own window, which photographs, so the refusal never fires there. It comes from Live preview in the
+app, which is where the project's fixtures belong anyway.
+
+**Still in code, and still to move:** what counts as offered, which of several names a control answers to, and
+the walk's own loop with its stop at the first step not made. Each needs the circuit to see the screen's
+controls as facts and choose among them, which the port cannot hand it: the port answers one opaque `walk`.
+That is the next declaration — the port's operations become the browser's primitives.
+
 ### Where it leaves the feature
 
 Twenty cases hold on the kernel and the circuits check names no scenario unproven. Every check this

@@ -211,6 +211,13 @@ each is a dependency the estate declares, with a port whose operations the decla
 that declaration by the language within the runtime kernel's boundary. The operations are the primitives of
 the thing itself. Nothing that decides anything belongs among them.
 
+**Ask it at the moment a script is written.** The owner, 2027-01-01: “Every time you create a script, you need
+to think ‘Oh, this also needs to be a managed capability!’ Because none of our operational processes should
+depend on scripts.” A script is a capability that has not been declared yet. Before writing one, name the
+capability it is — then either press that capability, or record the gap as the declaration it needs. A driver
+written to reach a screen is the clearest case: opening an address, waiting for the control that says the
+screen is up and reading back what it offers is `walk-a-page`, already declared.
+
 **The test, applied to any declared capability:** take away every module a person wrote, keep its feature, its
 circuit and its declarations, and ask whether it still says what it does and still refuses what it refuses.
 Where the answer is no, name the rules that live in code and the declarations that would hold them. That

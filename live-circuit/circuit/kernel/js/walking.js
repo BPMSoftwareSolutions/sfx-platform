@@ -47,6 +47,16 @@ export const waitFor = (got, within) => new Promise(resolve => {
 /** One control of a walked page, by the name this application gave it itself. @param {Document} page @param {string} name @param {string} attribute */
 const controlOf = (page, name, attribute) => { const el = page.querySelector(`[${attribute}=${JSON.stringify(name)}]`); return offers(el) ? el : null; };
 
+/** Whether this page names its own controls. A page that does is walked by those names and by nothing else: falling
+ * through to the words a control says answered `secret` from a button saying “Add a secret”, read it, and called the
+ * step done, on a screen not yet carrying that field. A name the page gave is that name, or it is not there.
+ * @param {Document} page */
+const namesItsOwn = (page) => [...page.querySelectorAll('[data-t],[data-form]')].some(offers);
+
+/** The control a walk named by what it says, which is how a page that does not name its own controls is walked — and
+ * how any page is walked when the engineer names a control exactly, with a CSS selector. @param {Document} page @param {string} name */
+const controlSaid = (page, name) => (/^[#.[]/.test(String(name).trim()) || !namesItsOwn(page) ? controlSaying(page, name) : null);
+
 /** Everything a person can act on, whatever page it is on. */
 const SPEAKS = 'a,button,input,textarea,select,summary,label,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"],[role="searchbox"],[role="textbox"],[contenteditable="true"]';
 
@@ -165,9 +175,9 @@ export function walkStep(page, press) {
   const does = typeof press === 'string' ? 'press' : press.does;
   const name = typeof press === 'string' ? press : (press.name ?? press.does);
   /** @type {any} */
-  const step = { control: name, does, offered: false, done: false, text: null };
+  const step = { control: name, does, offered: false, done: false, text: null, kind: null };
   if (does === 'press') {
-    const el = /** @type {any} */ (controlOf(page, name, 'data-t') ?? controlSaying(page, name));
+    const el = /** @type {any} */ (controlOf(page, name, 'data-t') ?? controlSaid(page, name));
     // Pressed as a person presses it. Not everything that can be pressed has a press of its own — an SVG part of a
     // control has none — so what has none is sent the press a mouse would make.
     if (el) {
@@ -176,19 +186,22 @@ export function walkStep(page, press) {
       step.offered = true;
     }
   } else if (does === 'fill') {
-    const el = controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t') ?? controlSaying(page, name);
+    const el = controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t') ?? controlSaid(page, name);
     if (el) { step.text = typeInto(el, String(press.text ?? '')); step.offered = true; }
   } else if (does === 'read') {
     // The file a read names is the one the screen offers, found as a fill finds its field: its whole text
     // comes back as the screen holds it. Nothing of the person's disk is reached, and nothing is kept.
-    const el = /** @type {any} */ (controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t') ?? controlSaying(page, name));
+    const el = /** @type {any} */ (controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t') ?? controlSaid(page, name));
     // A password field holds the person's own secret, and a walk's answer is read by whoever asked for it,
-    // agents and models among them. It is never read back: the walk stops here and says why.
-    if (el && /^password$/i.test(String(el.type ?? ''))) step.says = 'A password is the person\'s own. A walk never reads one back.';
+    // agents and models among them. It is never read back. What kind of field it is, is a fact of the page; that a
+    // walk never reads this kind back is the capability's rule, named in walk-a-page.feature, so the host says the
+    // fact and the circuit says the refusal.
+    if (el && /^password$/i.test(String(el.type ?? ''))) step.kind = 'password';
     else if (el) { step.text = textOf(el); step.offered = true; }
   } else {
-    // A page cannot picture another page: that wants a window whoever opened it can photograph.
-    step.says = 'A page cannot take a picture of another page. The person watching sees it instead.';
+    // A page cannot picture another page: that wants a window whoever opened it can photograph. The page says only
+    // that no picture came; which browser it ran in is already in the answer, and the circuit names the reason.
+    step.picture = null;
   }
   step.done = walkDone(step, press);
   return step;
@@ -198,13 +211,15 @@ export function walkStep(page, press) {
  * opens a window of its own and the client that opens one beside it both ask this and nothing else.
  * @param {Document} page @param {string} ready */
 export const upOn = (page, ready) => {
-  // The control that says the screen is up is named the way every other control in a walk is named: a CSS selector
-  // where one is given, and otherwise the name the application gave it or the words it says. Naming it only as a
+  // The control that says the screen is up is named the way every other control in a walk is named, by the one rule:
+  // a CSS selector where one is given, then the name the application gave it, and the words it says only on a page
+  // that names no controls of its own. `ready: "Build"` otherwise matched the shell's own Build in the rail and said
+  // a screen was up that was not this one at all. Naming it only as a
   // selector made a good control name `NOT_READY` with nothing pressed — "release:show" is not a selector, and
   // "Release" is a tag that no page has — which reads as the screen never coming up when it was up all along.
   let el = null;
   try { el = page.querySelector(ready); } catch { /* Not a selector, so it is a control's own name. */ }
-  return el ?? controlOf(page, ready, 'data-t') ?? controlOf(page, ready, 'data-form') ?? controlSaying(page, ready);
+  return el ?? controlOf(page, ready, 'data-t') ?? controlOf(page, ready, 'data-form') ?? controlSaid(page, ready);
 };
 
 /** The control that says the screen is up, waited for. Nothing is pressed before it is there, so no press lands on the
