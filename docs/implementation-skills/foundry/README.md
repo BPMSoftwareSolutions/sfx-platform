@@ -90,7 +90,8 @@ one. A catalogue entry establishes availability of a command only. Verify a foun
 observations for the selected revision and each end state against the actual result.
 
 After an authorized public listing and inventory, copy the Work link. With the installed CLI
-signed in to staging, the following read-only check reports the missing commands by scene,
+[signed in](../../sla/product-contract.md#calling-a-capability-needs-no-endpoint), the following
+read-only check reports the missing commands by scene,
 the foundations needing separate evidence and the verified snapshot counts. The last argument
 selects a path in the inventory. Omit it to check only the listing and inventory, or omit both
 arguments to check the selected catalogue alone.

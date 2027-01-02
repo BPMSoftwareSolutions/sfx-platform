@@ -1,10 +1,12 @@
 # Frontend image and API cutover
 
 The staging web app serves the browser assets and same-origin gateway from a single frontend image.
-The gateway exchanges the login with `sfx-api-test`, keeps its bearer in a Secure HttpOnly
+The gateway exchanges the login with the API host, keeps its bearer in a Secure HttpOnly
 host cookie, and forwards authorized workspace reads and runs through the same client adapter
-as desktop. Live events stream through as they arrive. Desktop downloads still have their
-own publisher. The legacy API slot is stopped.
+as desktop. The API address is a deployment setting of the gateway,
+[never a caller's choice](sla/product-contract.md#calling-a-capability-needs-no-endpoint).
+Live events stream through as they arrive. Desktop downloads still have their own publisher.
+The legacy API slot is stopped.
 
 The frontend workflow builds and HTTP-tests the image, publishes its digest to ACR on main,
 and deploys just that digest when the staging environment variable `SFX_BROWSER_APP` is set.

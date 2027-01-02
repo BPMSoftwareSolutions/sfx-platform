@@ -5,6 +5,8 @@
 > an API. The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
 > Its statement that observed live execution is the product acceptance authority is superseded:
 > acceptance and fulfillment belong to the estate under the product contract.
+> The `endpoint` and `--origin` values below pointed its test command at the stack under test then.
+> [Running a capability needs no endpoint](sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 Observed live execution through the capability circuit is the product acceptance
 authority. Sign-in, admission attribution, execution outcome, provider visits,

@@ -23,6 +23,11 @@ The set is fixed; estate rows do not determine which runtimes are deployed.
 Each API process selects one declared delivery with `SDA_DELIVERY_TARGET`.
 The compiled API is shared, while installed kernels and API processes are separate.
 
+> **Calling a capability never means choosing one of these.** The endpoint bases
+> and the CLI's `--target` flag below say where each kernel answered on that host
+> then. From the CLI, [call the capability by name](sla/product-contract.md#calling-a-capability-needs-no-endpoint),
+> with neither.
+
 Requests and subsequent run reads use one of these endpoint bases:
 
 | Declared target | Endpoint base |

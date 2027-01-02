@@ -34,8 +34,19 @@ receipt's named code (for example `DSL_PROVIDER_UNKNOWN`); re-authoring an
 unchanged source reports `UNCHANGED`/`EXISTING` rows and retains the source in
 `capability_dsl_source`.
 
-The CLI uses `https://api-staging.sidefx.io` on staging. Run
-`sfx-api login` for the hidden prompt and `sfx-api whoami --json` to verify your endpoint.
+Run `sfx-api login` once. It asks for a username and a hidden password, never a URL.
+Run `sfx-api whoami --json` to check your session. Then call a capability by name with
+`sfx-api capability observe <capability-id>`.
+[That call needs no endpoint](../../docs/sla/product-contract.md#calling-a-capability-needs-no-endpoint).
+
+The CLI uses the address saved with your session, then the installed profile's, then its
+built-in default (`stagedApi` in `sfx-api.mjs`). `--endpoint` and `SFX_API_ENDPOINT` override
+it for deployment and tests only. They are never a fix for a failing capability. Each address
+has its own session, so naming another one can answer `LOGIN_REQUIRED` while you are signed in.
+
+The desktop signs in differently. Its sheet asks for the workspace's URL as well. See
+[desktop sign-in](../../docs/desktop-sign-in.md).
+
 Submissions, including declaration writers, use `POST /sfx/v1/runs` with an idempotency key.
 An active run is followed by SSE. Completed state, output and trace are read by the same run ID.
 The API owns delivery to the declared kernel. Explicit target selection and enrollment are

@@ -58,7 +58,8 @@ real calls. Pass the agent's answer as `--turn` alongside the journal for that f
 node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/prepare.mjs <inventory-id> <calls.jsonl> --turn <reply.json>
 ```
 
-For a live conversion, use the signed-in staging account and put `--model` last.
+For a live conversion, have the [CLI signed in](../sla/product-contract.md#calling-a-capability-needs-no-endpoint)
+and put `--model` last.
 Do this only when the person has asked for model work. Each `ask` starts at most one
 new model run. A pending result gives the ordered IDs to append on the next invocation.
 Keep the file, calls and rules unchanged. A completed sequence prepares the candidate.
@@ -91,7 +92,7 @@ node --import ./tools/frontend-kernel/register.mjs --test --test-name-pattern="a
 
 For a retired file, use [model.mjs](../../tools/frontend-kernel/writing/model.mjs).
 These commands read retained staging outputs and regenerate the SEJ in memory. They
-require a staging session and leave the checkout unchanged. Pin the writing revision
+require the CLI's session and leave the checkout unchanged. Pin the writing revision
 when replaying an older exported-function conversion.
 
 ```sh

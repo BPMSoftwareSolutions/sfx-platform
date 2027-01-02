@@ -291,7 +291,7 @@ Run `node tools/verification/attempt-log.mjs 2026-12` to check a UTC month. Omit
 the current one. The report counts starts, open attempts and terminal states without printing subject
 names. Missing history and inconsistent pairs produce a nonzero exit.
 
-Use the signed-in staging workspace for the history and repair reads. The history command takes a fixed
+The history and repair reads use the [CLI's session](../../sla/product-contract.md#calling-a-capability-needs-no-endpoint). The history command takes a fixed
 cutoff, reads all pages for the five selected commands in the user's scope and reports the availability of
 requests and worker attempts separately. Add `--keep` to retain a new compressed metadata snapshot under
 `docs/verification/gain/history/`. The comparison commands below leave the original reports intact.

@@ -200,6 +200,8 @@ A separate one-step read-only plan under agent
    `1949d56a-b03c-4388-883e-b4e9737d9293` also returned the recording.
 
 [Open the retained flight on staging](https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net/circuit/estate?screen=flight&flight=e0d68dc9-6490-4d50-97b0-b7581dd4b9d3&flightTab=monitor).
+That address says where the web app ran then.
+[Calling a capability](sla/product-contract.md#calling-a-capability-needs-no-endpoint) needs no endpoint.
 
 Actual source-desktop inspection verified the pre-run state, retained execution,
 fullscreen and replay back to zero executions before admission. The deployed

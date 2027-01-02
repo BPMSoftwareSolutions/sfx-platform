@@ -469,7 +469,7 @@ identities, so the three stay distinguishable.
 | The renderer workload | Secret Manager, for its own copy of that credential and nothing else | Workload Identity Federation for GKE. No key exists. | Nowhere |
 | Delivery workflow | Artifact Registry, GKE, Cloud Monitoring and the environment's resources | Workload Identity Federation with GitHub's OIDC token. No key exists. | Nowhere |
 | Delivery workflow | The API host, for the acceptance step and the metric export | The machine credential the installed CLI supports | A GitHub environment secret |
-| SFX platform | The API host only | The `sfx login` session | The operating system's protected store |
+| SFX platform | The API host only | Each client's own user session | The operating system's protected store |
 
 Rules:
 

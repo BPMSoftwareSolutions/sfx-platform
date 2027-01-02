@@ -58,7 +58,7 @@ set the bounds shared by both clients.
 
 ## Reproducible checks
 
-Run from the platform root with the staging session selected.
+Run from the platform root with the [CLI signed in](../sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 ```powershell
 node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/verify-inspection.mjs

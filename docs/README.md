@@ -7,6 +7,9 @@ or [Transform Agent repair and evidence](transform-agent/README.md).
 **Every tool is a [deterministic SEJ project in Project code](sla/product-contract.md#every-tool-is-an-sej-project-in-project-code).**
 A script may only check. No step, hand-off, fixture value, saved project or declaration may depend on one.
 
+**[Calling a capability needs no endpoint](sla/product-contract.md#calling-a-capability-needs-no-endpoint).** Call it by
+name. The CLI's sign-in asks for no URL and the desktop's does, and neither is the repair for a capability that fails.
+
 For repairs, start with [canonical Gherkin in Project code](sla/product-contract.md#canonical-gherkin-starts-every-repair).
 For interrupted transformations, see [deterministic checkpoints](sla/product-contract.md#deterministic-transform-checkpoints)
 and [how to prove a repair and resume](sla/authoring-sla.md#repair-and-resumption-evidence).

@@ -503,6 +503,38 @@ Vocabulary:
   the declaration is next revised.
 - Do not use *kernel host*, *execution runtime* or *host runtime*.
 
+### Calling a capability needs no endpoint
+
+The owner, 2027-01-02: “I had already signed in and can run capabilities through the estate without specifying an
+endpoint.” Needing a different endpoint is “not the architecture.”
+
+The two clients sign in differently. The owner, 2027-01-02: “The desktop actually prompts for a URL, whereas the CLI
+doesn't. Don't conflate the two.”
+
+| | The CLI | The desktop |
+| --- | --- | --- |
+| Signing in | `sfx login` asks for a username and a password. It asks for no URL. | The sign-in sheet asks for the workspace's URL, a username and a password. |
+| Session | Its own. `sfx-api whoami` says whether there is one. | Its own, except on Windows, where it uses the CLI's session store. |
+| Calling a capability | By name, with no endpoint. | By name, with no endpoint. |
+
+- **Sign in, then name the capability.** From the CLI: `sfx-api capability observe <capability> --input <input> --json`.
+  The estate resolves the declaration, its providers and its credentials.
+- **Where the API host runs is a deployment setting.** Deployment guides, measurements and dated evidence may record an
+  address, as where something ran. It is never an input to a capability or a choice made to get one to work.
+- **A failure is repaired where it is.** Never answer one by passing `--endpoint`, setting `SFX_API_ENDPOINT`, changing
+  the desktop's URL, calling another host or asking the person to sign in somewhere else. Name the capability, the run
+  and the first step that failed, compare it with a run that worked, and repair that cause.
+- **Ask for a CLI sign-in only when there is no CLI session.** `sfx-api whoami`, with no endpoint, answers that. A
+  `LOGIN_REQUIRED` that came from naming another endpoint says nothing about the session the person has.
+- **A missing credential is stored, never routed around.** When a credential reference doesn't resolve, the person who
+  holds the value stores it with `store-credential`.
+- **Before calling the command line or the sign-in broken, run a capability known to work:**
+  `sfx-api capability observe resolve-equity-market-price-evidence --input MSFT --json`.
+
+The [record of 2 January](../maintenance/mongodb-invocation-2027-01-02.md#what-stops-the-staging-run) shows what breaking
+this rule cost: three requests for a sign-in nobody needed, while the real causes were a missing credential reference and
+a refused capability.
+
 <a id="reads-and-runs"></a>
 
 ### Capability invocation and execution characteristics

@@ -81,6 +81,10 @@ the username, principal, Azure headers or ordinary session.
    back from an ordinary user token. From this checkout, the equivalent command
    starts with `node tools/sfx-api/sfx-api.mjs authorize-enrollment`.
 
+   > **Kept as written in October 2026; do not run it.** Today's client refuses this command with
+   > `ENROLLMENT_NOT_DECLARED`. Its `--endpoint` belonged to that release.
+   > [Running a capability needs no endpoint](sla/product-contract.md#calling-a-capability-needs-no-endpoint).
+
 4. Choose **Check authorization**. The host admits that specific browser session
    for ten minutes, bounded by session expiry. Request IDs are consumed once.
    The admission is kept in bounded server memory and disappears on restart,

@@ -2,6 +2,9 @@
 
 > **Dated record.** It describes what was observed or decided on its date, not current behavior.
 > The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+> The two hosts compared here say where each request ran then.
+> [Calling a capability](../sla/product-contract.md#calling-a-capability-needs-no-endpoint) never means
+> choosing between them. That is separate from the URL the desktop's sign-in asks for.
 
 ## Signed-in run and Estate cutover
 

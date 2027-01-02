@@ -37,6 +37,16 @@ architecturally is that when we declare a capability, it must be purely managed 
   canonical Gherkin, run on the same fixtures and compared case by case. Neither becomes the authority by having
   run; a divergence is repaired in the Gherkin. The twins stay outside the estate.
 
+**[Calling a capability needs no endpoint](docs/sla/product-contract.md#calling-a-capability-needs-no-endpoint).**
+The owner, 2027-01-02: “I had already signed in and can run capabilities through the estate without specifying an endpoint.”
+- Call a capability by name: `sfx-api capability observe <capability> --input <input> --json`. The estate resolves the rest.
+- Never pass `--endpoint`, switch hosts or ask the person to sign in elsewhere to make something work. Repair the failure
+  where it is, starting from its run and the first step that failed.
+- The CLI and the desktop sign in differently. `sfx login` asks for no URL; the desktop's sign-in sheet asks for the
+  workspace's URL. Never describe one as the other, or read one's session from the other.
+- Ask for a CLI sign-in only when `sfx-api whoami`, with no endpoint, says there is no session.
+- An address in a deployment guide, measurement or dated record says where something ran. It is never an instruction.
+
 Every repair starts with [canonical Gherkin in Project code](docs/sla/product-contract.md#canonical-gherkin-starts-every-repair).
 Open the owning scenario and preserve the failing case before editing the implementation.
 Build reusable repair providers as SEJ projects there. Keep [every Transform checkpoint
@@ -119,7 +129,8 @@ The product has five architecture components, and no others:
 - **Identity database:** owns identity, runs and evidence. It keeps a project's documents by digest,
   through the catalogue command `project-store`.
 - **SFX platform:** the consumer. This repository holds the browser, desktop, CLI and installers.
-- **API host:** sfx-api, remote on Azure staging.
+- **API host:** sfx-api, on staging. Where it is deployed is never
+  [a caller's choice](docs/sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 - **Runtime kernel:** the SDA (scenario-driven architecture) kernel, on an Azure image. Its conformant
   languages are Node, Python, C# and Java.
 

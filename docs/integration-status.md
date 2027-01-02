@@ -307,13 +307,12 @@ a build step. Reader revision 39 refuses its TypeScript with `INVALID_SYNTAX`. W
 erased by Node, the reader writes it whole with 0 holes, and 10 of 11 cases match the original
 in Chromium. The eleventh, an `onclick` attribute, is the adapter's deliberate refusal.
 
-Three items wait for the owner:
+Two items wait for the owner:
 
 - admitting the TypeScript parser plugin as a dependency of reader revision 40, which can't be
   qualified until it is admitted;
 - the preview's isolation, since the page adapter must not run a project's code in a
-  same-origin frame;
-- a staging CLI session.
+  same-origin frame.
 
 **Close when** revision 40 is active and reads the repository's `.ts` files with no holes, a page
 project runs in the Project IDE preview of both clients with its presses traced, parity and

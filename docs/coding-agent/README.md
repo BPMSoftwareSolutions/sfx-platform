@@ -126,7 +126,7 @@ All 66 declared fixtures matched. Another candidate has the same generation numb
   The repair belongs in the declared realization. Admit the parser and grammar by digest, load them
   in memory and prove the invoice reading against the revised mapping. Do not install anything in a run.
 
-Run [the read checks](verify-catalogue.mjs) against the selected staging session. Pass the current
+Run [the read checks](verify-catalogue.mjs) with the [CLI signed in](../sla/product-contract.md#calling-a-capability-needs-no-endpoint). Pass the current
 activation run with `--activation`, a pinned conversation with `--pin`, a project and its conversation
 with `--project` and `--conversation`, a source reading run with `--program` and a claim with `--claim`. Missing commands keep the exit
 status nonzero. Generation 46 serves 12 of the 18 named coding commands. Authoring, verification,

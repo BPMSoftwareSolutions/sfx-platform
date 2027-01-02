@@ -186,9 +186,9 @@ cd desktop && npm run verify:ontology
 
 ### Live check
 
-A change to reads, ranking or drawing is not done until it has run against the API host the `sfx login`
-session selects, in both clients, with GET reads only but for **Run checks**, which starts runs and keeps a review in the person's own run history. In the web app, that means the deployed
-sidefx-web-staging, signed in with that session as the gateway's session cookie. In the desktop, use
+A change to reads, ranking or drawing is not done until it has run live in both clients,
+with GET reads only but for **Run checks**, which starts runs and keeps a review in the person's own run history. In the web app, that means the deployed
+sidefx-web-staging, signed in with the `sfx login` session as the gateway's session cookie. In the desktop, use
 the session the desktop holds.
 
 1. Open the screens: **Ontology** from the desktop's rail, or from Explorer's header on the web. Time

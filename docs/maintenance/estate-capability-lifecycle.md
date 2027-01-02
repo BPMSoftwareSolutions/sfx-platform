@@ -201,7 +201,10 @@ submission can test refusal but cannot prove a populated request.
 
 **Repeat the original caller's action.** Use the same entry point, principal,
 input form and relevant state. For a CLI caller, the [installed CLI](../../clients/api/README.md)
-can submit an approved, isolated test case. For a parent capability, run the
+can submit an approved, isolated test case by naming the capability:
+`sfx-api capability observe <capability> --input <input> --json`.
+[The call needs no endpoint](../sla/product-contract.md#calling-a-capability-needs-no-endpoint),
+so a failure is never answered by trying another host. For a parent capability, run the
 parent and follow the child result back to it. Inspect four independent facts.
 
 - **Result.** The caller received the expected terminal outcome and fields. An

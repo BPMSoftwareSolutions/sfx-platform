@@ -72,9 +72,12 @@ to leave the next engineer enough evidence to resume safely.
 Open the [staging Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer)
 to sign in, open a capability, and observe a run. The browser gateway owns the session
 cookie and sends workspace reads and run operations to the [GCP staging API](https://api-staging.sidefx.io/sfx/v1/session).
-The browser stays on Azure. Desktop and CLI users with an existing Azure workspace
-can select GCP with `sfx-api login --endpoint https://api-staging.sidefx.io`.
-Sessions belong to their origin. Verify the selected account with `sfx-api whoami`.
+The browser stays on Azure.
+
+The CLI and the desktop sign in differently. `sfx login` asks only for a username and
+password; check its session with `sfx-api whoami`. The desktop's sign-in sheet also asks
+for the workspace's URL. Once signed in to either, call a capability by name.
+[That call needs no endpoint](docs/sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 The web release builds and deploys a frontend image on the existing Azure plan. Desktop
 packages have a separate release. The old staging API slot is stopped. Desktop and the CLI use the independently hosted API. [Frontend release and signed-in browser evidence](docs/frontend-release.md)

@@ -506,7 +506,8 @@ docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: sce
 ### Catalogue preparation and admission
 
 For the retained replay leave `SFX_FRONTEND_READING` unset. Use
-`node tools/frontend-kernel/catalogue.mjs prepare` with the installed CLI's staging session to
+`node tools/frontend-kernel/catalogue.mjs prepare` with the installed
+[CLI's session](../../sla/product-contract.md#calling-a-capability-needs-no-endpoint) to
 compare the current Node authority with its retained predecessor. This requires Git commit
 `c9659083b4293666e7102d267c125a095b7d37e0` in this checkout's history. It writes the proposed
 dependency, proposed authority and `reader-fixtures.json` under ignored `artifacts/frontend-kernel/`.
@@ -543,7 +544,7 @@ be declared and proven before activation. The [adoption record](../../frontend-k
 tracks the outstanding declarations.
 
 **Preflight the parser's success fixtures.** Run this from the checkout with the program and rules
-you want to check, with the staging session selected. It reads the active catalogue, provider
+you want to check, with the installed CLI signed in. It reads the active catalogue, provider
 inspection and selected declarations. It admits no run.
 
 ```powershell

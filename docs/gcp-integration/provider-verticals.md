@@ -182,7 +182,8 @@ Rules, whichever is chosen:
 **First experiment.** Submit a report, change a compatible backend release, interrupt the client's
 observation connection and reconnect. The consumer still finds the original request, its actual
 execution lineage and its result. Nothing is reinterpreted under a newer capability revision. The
-consumer-side check needs no client change, because the installed CLI already accepts `--endpoint`.
+consumer-side check uses the installed CLI and calls the capability by name. Where the API is published
+is a deployment setting, [not part of the call](../sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 **Taken up when** there is a concrete managed-API requirement that the current boundary does not
 meet, which is case B, and the API host decides to take it.

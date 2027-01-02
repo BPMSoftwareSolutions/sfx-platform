@@ -148,7 +148,7 @@ it was running or whether it was still executing. Keep this wait separate from m
 activation time.
 
 Repeat the [retained timing check](../../tools/live-circuit/activation-timing.mjs)
-with a signed-in staging CLI session. It uses published GETs and admits no run.
+with your existing CLI session from `sfx login`. It uses published GETs and admits no run.
 
 ```powershell
 node tools/live-circuit/activation-timing.mjs f521c26d-94b7-d025-0bf8-4d3ee947e8c6 9649cd42-4928-1392-5dc1-6fbc75d9685a

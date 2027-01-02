@@ -4,9 +4,13 @@ These Markdown sources preserve the implementation guidance used by SideFX front
 They belong in Git with their supporting contracts, so a fresh checkout does not depend
 on a chat, a local plugin cache or an ignored design ZIP.
 
-**One rule covers every skill below.** A tool that does a step of the work is a
+**Two rules cover every skill below.** A tool that does a step of the work is a
 [deterministic SEJ project in Project code](../sla/product-contract.md#every-tool-is-an-sej-project-in-project-code), made by rule from
 its canonical Gherkin. A script may only check.
+
+A capability is called by name, and [the call needs no
+endpoint](../sla/product-contract.md#calling-a-capability-needs-no-endpoint). No step of any
+skill picks a host or asks for another sign-in to make a capability work.
 
 | Skill | Use |
 | --- | --- |

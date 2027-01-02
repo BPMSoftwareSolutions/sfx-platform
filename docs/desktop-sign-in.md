@@ -15,12 +15,19 @@ see [desktop setup](../desktop/README.md). The separate Windows review build is
 Launch that executable directly to inspect the packaged version. This review build
 does not replace the installed app or publish a release.
 
+Signing in to the desktop asks for three things: the workspace's URL (**Workspace API**), a username and a password.
+This differs from the [CLI](cli-login-client.md), which asks for no URL.
+
 The desktop restores the actual configured endpoint from `SFX_API_ENDPOINT`, the
-selected user-session profile, or the installed API configuration. With no valid
-configuration, the sheet's **Workspace API** is empty. The app opens Explorer at its address with the sheet over
+selected user-session profile, or the installed API configuration, and shows it in **Workspace API**. With none of
+them, the field shows the client's default address. When the configured address is not valid, the field is empty.
+The app opens Explorer at its address with the sheet over
 it. **Change** edits the workspace; enter the HTTPS API address supplied by the workspace administrator, then the
 credentials. The app refuses an address that is not HTTPS. Choosing an address is local validation, not a
 connectivity test.
+
+The URL belongs to signing in. Once signed in, run a capability by name. When one fails, repair it where it is;
+[changing the URL is never the fix](sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 **Continue with local drafts**, on the sheet, opens Providers. Providers and Build need no session, so their
 authoring and import work without one. Protected transport stays closed. Use **File → Change workspace**, or

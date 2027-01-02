@@ -100,8 +100,11 @@ was asked of the network. The provider had no request to work on, which is what 
 `SFX_HOSTED_BROWSER`. The browser itself answers at its address. It had been asleep, and took 44 seconds to wake.
 
 The reference was sealed earlier that day, in run `44608984-4315-4aa2-c2d6-b9a8b750f5bd`, which ended `CREDENTIAL_STORED`. The run history
-doesn't say which host kept it. [Two hosts share that history](mongodb-invocation-2027-01-02.md#which-host), and each has its own sealed
-store.
+doesn't say which store kept it. The stores are [separate and reconciled by hand](mongodb-invocation-2027-01-02.md#what-stops-the-staging-run).
+
+> If the store that answered doesn't hold the reference, the person who holds the value stores it there with `store-credential`.
+> Calling another host or signing in elsewhere is never the repair:
+> [calling a capability needs no endpoint](../sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 **The walk also doesn't say why it failed.** Its `why` is empty when the browser can't be reached, and the provider gives no code when the
 vault opens nothing. Both need a reason a person can act on.

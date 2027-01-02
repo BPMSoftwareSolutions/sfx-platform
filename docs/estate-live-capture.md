@@ -71,7 +71,7 @@ inspector inside Estate. The same harness runs against the native desktop frame.
 This proves the invocation and provider binding; the retained transport does not
 claim to contain a network-level MCP trace.
 
-After signing in with the desktop/CLI user session, run
+After signing in to the CLI with `sfx login`, run
 `node desktop/test/estate-objective-live.mjs --live` for this real acceptance.
 It submits one objective and writes the run identity, assertions and screenshots
 under `desktop/.test-output/estate-live`. Set `SFX_DESKTOP_EXECUTABLE` to test a

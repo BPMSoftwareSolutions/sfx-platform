@@ -177,6 +177,9 @@ The installed CLI answered `SESSION_EXPIRED`. Reading the active catalogue, pref
 releasing revision 40 all need the owner to sign in with `sfx login`. Publishing and activating also need the
 owner's press in the API catalogue page.
 
+> That was the CLI's session on 20 December. Ask for that sign-in only when `sfx-api whoami` says there is no session.
+> [Calling a capability needs no endpoint](../sla/product-contract.md#calling-a-capability-needs-no-endpoint).
+
 ## The plan, once decided
 
 ### Reader revision 40: TypeScript, read the way Node strips it

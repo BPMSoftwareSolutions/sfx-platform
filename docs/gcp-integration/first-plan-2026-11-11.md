@@ -5,7 +5,8 @@
 > provisioned or qualified. It is kept because the current plan defers, and does not discard, several
 > of its designs: the estate-run OpenTofu and Helm route, the Google identity for exchanges, the
 > Kubernetes-level readiness assessment, and the credential and disclosure rules that go with them.
-> Its phase numbers and its ordering no longer apply.
+> Its phase numbers and its ordering no longer apply. Nor does its step to sign in to the CLI with
+> `--endpoint`: calling a capability from the CLI [needs no endpoint](../sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 **Status when written:** proposal, 2026-11-11. Nothing in it is declared, provisioned or qualified yet.
 [`docs/sla/`](../sla/README.md) governs; where this document disagrees, correct this document.

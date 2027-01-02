@@ -871,7 +871,7 @@ Check an invalid edit
 separately for isolation, a useful message and absence of payload text.
 Reopening alone provides no evidence that either fixture passed.
 
-With the staging CLI signed in, run
+With the [CLI signed in](../../sla/product-contract.md#calling-a-capability-needs-no-endpoint), run
 `node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/page/project-ux.mjs`.
 It reads the visible project list and edit history, checks the saved Build files in memory and follows
 source links without admitting runs or writes. Also open each project in the signed-in client.

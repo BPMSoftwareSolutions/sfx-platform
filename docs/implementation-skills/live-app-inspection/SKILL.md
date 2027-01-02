@@ -21,7 +21,9 @@ revision and dirty paths, preserving concurrent changes. Use
 Select the actual running SideFX app by its observed app/window identity. If it is not
 running, use the documented launcher for the intended installed or source version.
 Identify the endpoint and build in use. Do not assume a running installed app uses the
-current checkout or that localhost implies local backend services.
+current checkout or that localhost implies local backend services. The desktop's sign-in
+asks for a URL, and the app shows the address it is on. Record what you see. Never change
+it to [make a capability work](../../sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 Load and navigate the app. Inspect the relevant desktop workspace and web surface.
 Old screenshots, source code and design mockups alone do not establish current behavior.

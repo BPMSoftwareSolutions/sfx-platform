@@ -130,6 +130,8 @@ The two new files are kept at once. Your own file stays unsaved until you press 
 nothing. In Java, the library that reads the answer is named first, and one press adds it to `pom.xml`.
 
 **Your application says where the API is and who is calling,** in two settings: `SFX_API_ENDPOINT` and `SFX_API_TOKEN`.
+The first is a deployment setting of your application. It isn't a choice of host for each call, and
+[a failed call is never fixed by changing it](../sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 Each call reads the capability's contract first. If its revision has changed since you chose it, the call stops before
 anything is sent. Running your application makes a real call each time.
 
