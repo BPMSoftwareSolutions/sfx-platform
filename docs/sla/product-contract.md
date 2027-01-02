@@ -227,7 +227,7 @@ question.
 **Walk A Page is the first case and is not yet conformant** (`docs/maintenance/walk-a-page-2027-01-01.md`). Its
 `walked` step resolves to a host provider whose body, `live-circuit/circuit/kernel/js/walking.js`, holds rules
 and not only primitives: what counts as offered, which names a control answers to and in what order they are
-tried, whether a step did what it was asked, and two refusals written as strings. Those belong in
+tried, and whether a step did what it was asked. Those belong in
 `walk-a-page.feature` as scenarios with named outcomes. The browser itself belongs in a declared dependency
 and port whose operations are a control found, pressed, typed into, read and photographed, and a wait.
 

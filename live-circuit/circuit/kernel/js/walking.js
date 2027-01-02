@@ -153,6 +153,9 @@ const textOf = (el) => {
   return String(copy.textContent ?? '');
 };
 
+/** Whether the screen shows a field as holding a password. @param {any} el */
+const isPassword = (el) => /^password$/i.test(String(el.type ?? ''));
+
 /** What a walked page offers a person, for whoever is making the walk: the page's own reading of itself.
  * The desktop asks the walked page for this across its bridge, so one rule answers in both. @param {Document} page */
 export const walkOffering = (page) => offering(page);
@@ -187,7 +190,14 @@ export function walkStep(page, press) {
     }
   } else if (does === 'fill') {
     const el = controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t') ?? controlSaid(page, name);
-    if (el) { step.text = typeInto(el, String(press.text ?? '')); step.offered = true; }
+    if (el) {
+      const held = typeInto(el, String(press.text ?? ''));
+      step.offered = true;
+      // What is typed into a password field is a secret the moment it is typed, and a walk's answer is read by agents and
+      // models. So the page says only what the field is and whether it holds what was asked; the text itself goes nowhere.
+      if (isPassword(el)) { step.kind = 'password'; step.done = held === String(press.text ?? ''); return step; }
+      step.text = held;
+    }
   } else if (does === 'read') {
     // The file a read names is the one the screen offers, found as a fill finds its field: its whole text
     // comes back as the screen holds it. Nothing of the person's disk is reached, and nothing is kept.
@@ -196,7 +206,7 @@ export function walkStep(page, press) {
     // agents and models among them. It is never read back. What kind of field it is, is a fact of the page; that a
     // walk never reads this kind back is the capability's rule, named in walk-a-page.feature, so the host says the
     // fact and the circuit says the refusal.
-    if (el && /^password$/i.test(String(el.type ?? ''))) step.kind = 'password';
+    if (el && isPassword(el)) step.kind = 'password';
     else if (el) { step.text = textOf(el); step.offered = true; }
   } else {
     // A page cannot picture another page: that wants a window whoever opened it can photograph. The page says only

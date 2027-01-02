@@ -1988,8 +1988,8 @@ page cannot take a picture of another page…”* into `step.says`, which the re
 `answer.shown` in the feature's own rules decides both reasons. Proven by run: a read of the masked field
 comes back `offered: false, kind: "password"`, and the walk stops.
 
-**What is red, and why that is right.** Declaring an obligation before its evidence exists leaves the checks
-red, which is the honest state and not a defect:
+**What was red, and why that was right.** Declaring an obligation before its evidence exists leaves the checks
+red, which is the honest state and not a defect. It was closed the same day, [below](#the-evidence-recorded-2-january-2027):
 
 | Check | State |
 | --- | --- |
@@ -2002,10 +2002,69 @@ red, which is the honest state and not a defect:
 desktop's own window, which photographs, so the refusal never fires there. It comes from Live preview in the
 app, which is where the project's fixtures belong anyway.
 
+#### The evidence, recorded (2 January 2027)
+
+Nothing in that table is red now. Each missing value came from a run: the capability's own circuit on the
+frontend kernel, with the real `walk` host answering in this checkout's web page. That page holds no
+workspace data, so Project code could be walked without reading back anybody's projects.
+
+| Check | Was | Is |
+| --- | --- | --- |
+| `declaration.test.mjs` | 25 of 28 | 31 of 31 |
+| `circuits.test.mjs` | 35 of 36 | 36 of 36; 23 cases hold and no scenario is unproven |
+| `walk.test.mjs` | 1 pass, 36 s | 1 pass, 22 s, with two more walks: each now has a tab of its own |
+
+- **Recorded for the first time:** *A name the page does not carry*, where `Inspect` is what a control says
+  and `view:inspect` is its name, and *A password never read back*, on the vault's own form.
+- **Recorded again:** *A picture the page cannot take*, from a page, with its reason. *Three presses on
+  Project code* and *A control on the wrong screen* had been written with the feature and never walked.
+  They named no `does` or `done`, which the contract requires.
+- **Brought up to date:** the checks of the two walks on the web. Their recorded answers are unchanged.
+  The only differences were fields added since, each holding null.
+
+**A password the walk typed came back in its answer.** Typed into the vault's masked field, a made-up value
+was returned as the text of that step. A walk's answer is read by agents and models, and nothing they see
+holds a secret's value. The page now says only that the field is a password and whether it holds what was
+typed. `@scenario:password-not-shown` holds it, and the host's own check looks for the typed text in the
+whole answer.
+
+**`read-file` says what the walk does.** It reads the whole text of any control the walk names, so the
+scenario now says *a named control*, and a read with no name is refused with *A read needs the control's
+name.* `step-not-made` promises the reason where the walk has one.
+
+The estate still holds the revision before these changes. Its declaration here is written from the feature
+and waits to be declared.
+
 **Still in code, and still to move:** what counts as offered, which of several names a control answers to, and
 the walk's own loop with its stop at the first step not made. Each needs the circuit to see the screen's
 controls as facts and choose among them, which the port cannot hand it: the port answers one opaque `walk`.
 That is the next declaration — the port's operations become the browser's primitives.
+
+#### How the walk's loop can be declared
+
+Read from the kernels' source on 2 January 2027, before any of it is built.
+
+- **A circuit can't call itself.** The estate refuses it with `ESTATE_COMPOSITION_CYCLE`, and a project's
+  own runner refuses it too.
+- **An item of a `for-each` never sees the item before it.** So *stop after a step that failed* can't be
+  read from an earlier answer.
+- **A `for-each` can call a capability for each item.** `keep-public-file` does this today through
+  `generic-capability-invocation.v1`, and a feature writes it as `each(list, "field", limit)`.
+
+So the loop is `walk-a-page` calling one capability for each step. That capability reads the screen's
+controls, chooses one by the feature's rules, acts, waits and reads the screen again. **A step that was not
+made closes the page**, which leaves a later step nothing to press. Stopping is then a rule of the circuit.
+
+The browser follows [the MongoDB store](mongodb-document-store-2026-12-30.md): the estate declares the
+library and the port, and opens a sealed connection to something the operator runs. Here that is a browser
+which answers over the network. Nothing starts inside the runtime kernel, and its image doesn't change.
+
+| Needed | Whose |
+| --- | --- |
+| A hosted browser, and its connection sealed under a reference | The operator's. None exists yet |
+| A dependency and port whose operations are open, list, press, type, read, photograph and close | To be declared |
+| The one-step capability, and `walk-a-page` calling it for each step | To be declared, Gherkin first |
+| In the page, the same one-step circuit answered by the page's own browser | To be built: Live preview sends a capability call to the estate today |
 
 ### Where it leaves the feature
 
