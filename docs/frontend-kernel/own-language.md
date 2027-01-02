@@ -13,6 +13,8 @@ what the estate already does, without learning SideFX first.
 | Edit it | Type in the file. What you type stays on this device, marked unsaved, through a reload and every change of file or window. |
 | Save it | Press **Save**, or Ctrl+S (Cmd+S on a Mac). Only what you save is kept in the project. |
 | Find it again | It stands under *In your own language* in your projects, with its language beside it. |
+| See what a file says | Open it. Its namespace or package, everything it brings in and what the project depends on are read by the words of its own language, and an edit you haven't saved is read as it stands. |
+| Go to where a name is defined | Follow it. You land on the file of the project that defines it, at the line it stands on. Nothing nothing defines is guessed: you're told it can't be resolved. |
 | Find a capability | Press **Capability finder** and type what you need in plain words. Press a match to see what it takes, how it ends and what it calls. |
 | Call it from your code | Press **Choose** on the match. You see every line before it's written. **Insert** writes them, and **Undo** takes them back. |
 
@@ -27,7 +29,7 @@ says what each one is.
 | To do this | This has to be served | By |
 | --- | --- | --- |
 | Open a repository of yours here. A GitHub repository opens in Transform today | `open-native-project` | API catalogue |
-| Read a file's namespace, imports and dependencies with its language's own service | `resolve-language-service` | sfx-platform |
+| Have the estate read your files, instead of the page's own kernel | `resolve-language-service`, already written and proven as [one circuit](../../live-circuit/circuit/agent/js/resolve-language-service.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature). The page reads through it today on the frontend kernel; the need reports unserved until the estate declares it, because the experience contract kinds it a backend capability | estate |
 | Build your code | `build-native-project` | sfx-platform |
 | Ask for one live run and approve it | `admit-capability-run`, over the admission that exists today (`POST /runs`) | sfx-platform |
 | Turn a rule in your code into a capability, or compare one that exists with your rule | `read-native-rule`, then `compare-native-results` | API catalogue |
@@ -111,19 +113,27 @@ Each scene has one canonical feature, and each step of the scene is one of its s
 | How it is drawn | [`js/native-draw.js`](../../live-circuit/circuit/agent/js/native-draw.js) |
 | A project of the engineer's own: made, opened and kept | [`js/native-project.js`](../../live-circuit/circuit/agent/js/native-project.js) |
 | What the finder reads | [`js/native-search.js`](../../live-circuit/circuit/agent/js/native-search.js) |
+| What a file says, read by its language's own words | [`resolve-language-service.v1.feature`](../../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature), the circuit [`js/resolve-language-service.sej.json`](../../live-circuit/circuit/agent/js/resolve-language-service.sej.json) written from it |
 | Words, keys and languages | [`native.json`](../../live-circuit/circuit/agent/frontend/data/resolution/native.json) |
 | Each language's first files and how a call is written in it | [`native/`](../../live-circuit/circuit/agent/frontend/data/resolution/native/) |
 
-A new language is a template, a binding and a row in `native.json`. No code changes. Every control answers to a fixed name:
+A new language is a template, a binding and a row in `native.json` — including the `service` row the language service reads a file by:
+the word a namespace is declared with, the words an import and a definition begin with, whether its imports are quoted, and the block its
+manifest keeps its dependencies in. No code changes. Every control answers to a fixed name:
 `data-t="nat:…"` for a press and `data-form="nat-…"` for a field. People, keys and the page walker all use the same ones.
 
 ## Check it
 
 ~~~sh
 node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/native-project.test.mjs
+node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/circuits.test.mjs
+node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/page/consumer-fixtures.test.mjs
 ~~~
 
-This holds what the workspace must never do, and makes, types in, saves and reopens a project in each language. It finds a
+The first holds what the workspace must never do, and makes, types in, saves and reopens a project in each language. The second runs
+the language service's nine fixtures on the frontend kernel, one for each of Java, C#, Node and Python, an unsaved edit, two names
+followed, a name nothing defines and a file the project lacks. The third reads a file of the design's own Java, C#, Node and Python
+projects through the page itself, holding the request it hands the service and the reading it takes back to their flow contracts. It finds a
 capability and calls it in each one. The nine
 scenes replay with the others in `resolution.test.mjs`, from kept evidence that no client is served. **A replay proves the
 screens and the rules. It doesn't prove a provider.** Of everything the scenes show, only the `place-order` circuit's runs

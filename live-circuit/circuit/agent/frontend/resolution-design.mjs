@@ -198,6 +198,11 @@ function nativeOf(languages) {
   };
   const painted = (/** @type {any} */ f, /** @type {string} */ where) => { if (!languages[f.language]) throw new Error(`${where} is painted as ${f.language}, which no language profile is`); };
   const N = doc('native', 'data/native.json');
+  // What the language service is handed to read a file by is served in words of its own: the page reads each language's row from the document
+  // Project code serves, so a check reads it from there too. What the scenes replay of a language is still the design's.
+  const served = read('data/native.json');
+  hold('native-words', served, 'the served data/native.json');
+  const rows = Object.fromEntries(Object.entries(N.languages).map(([id, row]) => [id, { .../** @type {any} */ (row), service: served.languages[id].service }]));
   for (const id of N.colours) doc('native-colour', `data/native/${id}.json`);
   const projects = Object.fromEntries(doc('native-projects', N.projects).projects.map((/** @type {any} */ p) => [p.id, { ...p, files: Object.fromEntries(p.files.map((/** @type {any} */ f) => {
     const at = `data/native/projects/${p.id}/${f.path}`;
@@ -217,7 +222,7 @@ function nativeOf(languages) {
   hold('feature-spec', spec, rule.feature);
   for (const e of index.entries) if (!index.sources.some((/** @type {any} */ x) => x.id === e.source)) throw new Error(`${N.index} ${e.identity} is from ${e.source}, which is no source`);
   if (!projects[rule.project]?.files[rule.path]?.text.includes(rule.method)) throw new Error(`${N.rule} reads ${rule.method}, which ${rule.project} doesn't hold`);
-  return { ...N, projects, templates: byLanguage('native-template', 'templates'), bindings: byLanguage('native-binding', 'bindings'), index, rule: { ...rule, spec }, walk, recording };
+  return { ...N, languages: rows, projects, templates: byLanguage('native-template', 'templates'), bindings: byLanguage('native-binding', 'bindings'), index, rule: { ...rule, spec }, walk, recording };
 }
 
 /** The design's binding rules as the generator reads them: each pattern that finds a line is what the line starts and ends with. @param {any} kept */

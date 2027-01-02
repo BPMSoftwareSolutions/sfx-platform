@@ -1,0 +1,76 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A language is a row of words, never code: the word a namespace is declared with, the words an import begins with, the words a definition begins with, and the block its manifest keeps its dependencies in. The file is read as it stands, with the edit nobody saved yet. Nothing is written, and the answer names every file it read by one digest.",
+ "feature": "frontend/data/interface/resolve-language-service.v1.feature",
+ "service": {
+  "id": "resolve-language-service",
+  "title": "Read a file by its own language",
+  "consumer": "An engineer",
+  "goal": "I see what it declares, what it brings in and what my project depends on, and I can go to where a name is defined.",
+  "surface": "The file open in a project of the engineer’s own language, in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Language service.",
+    "by": [
+     "resolve-language-service"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It reads the files it is handed and answers what they say. It writes nothing, calls nothing and starts no run."
+ },
+ "consumers": [
+  {
+   "id": "resolve-language-service",
+   "word": "Language service",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "resolve-language-service-request.v1"
+   ],
+   "produces": [
+    "source-context-reading.v1"
+   ],
+   "serves": [
+    "read-file",
+    "own-namespace",
+    "unsaved-edit",
+    "by-digest",
+    "leave-files",
+    "follow-name",
+    "unresolved-name",
+    "unread-file"
+   ],
+   "given": [
+    "a file of the project is open",
+    "the language has no word a file declares its namespace with",
+    "the file holds an import the engineer typed and hasn’t saved",
+    "the project holds more than one file",
+    "the files are read",
+    "a name in the file is defined in another file of the project",
+    "no file of the project defines the name",
+    "the file asked for is in no project of mine"
+   ],
+   "when": [
+    "the file open is read",
+    "the name is followed"
+   ],
+   "then": [
+    "Say whether the project holds the file asked for, and whether a name is being followed.",
+    "Read the namespace the file declares and everything it brings in, by the words its language uses.",
+    "Read what the manifest declares the project depends on, inside the block its language keeps them in.",
+    "Follow the name to the file and the line that define it.",
+    "Name what was read, with every file it read by one digest."
+   ],
+   "never": [
+    "change a file",
+    "guess a symbol nothing defines",
+    "read a file the project doesn’t hold"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

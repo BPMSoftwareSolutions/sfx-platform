@@ -54,6 +54,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Build every project I changed](../live-circuit/circuit/agent/frontend/data/interface/build-projects.v1.feature)
 - [Write the typed call a project needs](../live-circuit/circuit/agent/frontend/data/interface/generate-capability-binding.v1.feature)
 - [Find a capability by what I need](../live-circuit/circuit/agent/frontend/data/interface/find-capability.v1.feature)
+- [Read a file by its own language](../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature)
 
 ## Conversion and preview
 

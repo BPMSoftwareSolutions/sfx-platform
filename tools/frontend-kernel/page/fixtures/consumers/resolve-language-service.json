@@ -1,0 +1,118 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "resolve-language-service",
+  "about": "The language service on a file of a project written in the engineer's own language (live-circuit/circuit/agent/js/resolve-language-service.sej.json, from frontend/data/interface/resolve-language-service.v1.feature): the page opens a project, writes the native-project-request.v1 the service takes and takes its native-source-context.v1 reading back (native.js natDocs). A language is a row of words, never code (frontend/data/resolution/native.json, each language's `service`), so one circuit reads all four. Each change plays the scene through another beat, opens another project, patches a file, reads another file or follows a name. It ends on the scene's success where the file was read, else on the service's own status with the code it carries.",
+  "fixtures": [
+    {
+      "id": "service-base",
+      "label": "The Java file the engineer opened is read: its package, its imports and what the project depends on",
+      "clause": "/then/0",
+      "scene": "start",
+      "subject": "service",
+      "change": {},
+      "expect": "OPENED"
+    },
+    {
+      "id": "service-python",
+      "label": "A Python file of a project the engineer made is read by Python's own words",
+      "clause": "/then/0",
+      "scene": "start",
+      "subject": "service",
+      "change": { "beat": "create-project" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "service-node",
+      "label": "A Node file is read by Node's own words, its imports quoted",
+      "clause": "/then/0",
+      "scene": "start",
+      "subject": "service",
+      "change": { "beat": "switch-language" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "service-csharp",
+      "label": "A C# file of another project the workspace holds is read by C#'s own words",
+      "clause": "/then/0",
+      "scene": "start",
+      "subject": "service",
+      "change": { "project": "back-office" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "service-another-file",
+      "label": "Another file of the same project is read on its own terms, and brings in nothing",
+      "clause": "/then/0",
+      "scene": "start",
+      "subject": "service",
+      "change": { "open": "src/main/java/com/example/checkout/Cart.java" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "service-no-file",
+      "label": "A file the project doesn't hold is named, and why it went unread",
+      "clause": "/then/0",
+      "scene": "start",
+      "subject": "service",
+      "change": { "open": "src/main/java/com/example/checkout/Absent.java" },
+      "expect": "UNREAD",
+      "reason": "FILE_NOT_IN_PROJECT"
+    },
+    {
+      "id": "service-follow",
+      "label": "A name another file of the project defines is followed to that file and the line it stands on",
+      "clause": "/then/1",
+      "scene": "start",
+      "subject": "service",
+      "change": { "follow": "Cart" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "service-follow-client",
+      "label": "The typed call is followed to the client the binder wrote for the capability",
+      "clause": "/then/1",
+      "scene": "integrate",
+      "subject": "service",
+      "change": { "beat": "follow-definition", "follow": "PlaceOrder" },
+      "expect": "BOUND"
+    },
+    {
+      "id": "service-digest",
+      "label": "The answer names every file it read by one digest: the same project's source, whichever of its files is read",
+      "clause": "/then/2",
+      "scene": "start",
+      "subject": "service",
+      "change": { "open": "src/main/java/com/example/checkout/PackingRule.java" },
+      "expect": "OPENED",
+      "same": "/files"
+    },
+    {
+      "id": "service-edited",
+      "label": "An edit nobody saved is read as it stands, and the digest of the project's source moves with it",
+      "clause": "/then/2",
+      "scene": "start",
+      "subject": "service",
+      "change": { "beat": "edit-source" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "service-writes-nothing",
+      "label": "A file added to the project is read, and every file of the project stands after as it did before",
+      "clause": "/never/0",
+      "scene": "start",
+      "subject": "service",
+      "change": { "files": { "src/main/java/com/example/checkout/Sticker.java": "package com.example.checkout;\n\npublic class Sticker {\n}\n" } },
+      "expect": "OPENED"
+    },
+    {
+      "id": "service-unresolved",
+      "label": "A name no file of the project defines is refused by name, and no file is guessed",
+      "clause": "/never/1",
+      "scene": "start",
+      "subject": "service",
+      "change": { "follow": "PlaceOrderClient" },
+      "expect": "UNRESOLVED",
+      "reason": "NAME_NOT_DEFINED"
+    }
+  ]
+}

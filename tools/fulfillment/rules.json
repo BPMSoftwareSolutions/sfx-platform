@@ -91,6 +91,14 @@
       "injects": ["design-state"],
       "says": "The binder has no command yet, so none of its fixtures runs (consumer-bases.mjs, bindingOf).",
       "crosses": []
+    },
+    "service": {
+      "injects": ["design-state"],
+      "says": "The language service on a file of one of the design's own native projects, the page writing the request it takes and taking its reading back (consumer-bases.mjs, serviceOf).",
+      "crosses": [
+        ["native-project-js", "native-project-request.v1", "resolve-language-service"],
+        ["resolve-language-service", "native-source-context.v1", "native-project-js"]
+      ]
     }
   },
   "plans": {

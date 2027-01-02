@@ -1,0 +1,105 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/source-context-reading.v1.json",
+ "title": "Read a file by its own language: what it came to",
+ "description": "A language is a row of words, never code: the word a namespace is declared with, the words an import begins with, the words a definition begins with, and the block its manifest keeps its dependencies in. The file is read as it stands, with the edit nobody saved yet. Nothing is written, and the answer names every file it read by one digest.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "language",
+  "files",
+  "file",
+  "definition",
+  "namespace",
+  "imports",
+  "dependencies",
+  "symbol",
+  "line",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "source-context-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "READ",
+    "FOLLOWED",
+    "UNRESOLVED",
+    "UNREAD"
+   ]
+  },
+  "project": {
+   "type": "string",
+   "maxLength": 80
+  },
+  "language": {
+   "type": "string",
+   "maxLength": 40
+  },
+  "files": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300
+  },
+  "definition": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300
+  },
+  "namespace": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "imports": {
+   "type": "array",
+   "maxItems": 2000,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   }
+  },
+  "dependencies": {
+   "type": "array",
+   "maxItems": 2000,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   }
+  },
+  "symbol": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120
+  },
+  "line": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[A-Z][A-Z_]*$",
+   "maxLength": 80
+  }
+ }
+}

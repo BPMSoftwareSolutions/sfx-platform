@@ -1,0 +1,2398 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/resolve-language-service.sej.json",
+  "feature": "agent/frontend/data/interface/resolve-language-service.v1.feature",
+  "module": {
+    "sources": {
+      "resolve-language-service": {
+        "id": "resolve-language-service",
+        "intent": "A language is a row of words, never code: the word a namespace is declared with, the words an import begins with, the words a definition begins with, and the block its manifest keeps its dependencies in. The file is read as it stands, with the edit nobody saved yet. Nothing is written, and the answe",
+        "given": [
+          {
+            "name": "project",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,80}$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}$"
+            }
+          },
+          {
+            "name": "namespace",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "manifest",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "file",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "symbol",
+            "type": "string, null",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,119}$"
+            }
+          },
+          {
+            "name": "files",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "text"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "rules",
+            "type": "object",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "namespace",
+                "imports",
+                "quoted",
+                "defines",
+                "manifest"
+              ],
+              "properties": {
+                "namespace": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 40
+                },
+                "imports": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "quoted": {
+                  "type": "boolean"
+                },
+                "defines": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "manifest": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "opens",
+                    "closes",
+                    "begins"
+                  ],
+                  "properties": {
+                    "opens": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "closes": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "begins": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "held",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "here": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "path": "files"
+                  },
+                  "as": "f",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "f",
+                      "path": "path"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "file"
+                    }
+                  }
+                },
+                "book": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "path": "files"
+                  },
+                  "as": "f",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "f",
+                      "path": "path"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "manifest"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "holds": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "here",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "asks": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "symbol"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "FOLLOW"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "READ"
+                    }
+                  },
+                  "text": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "here",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "here",
+                      "path": "text"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": ""
+                    }
+                  },
+                  "manifest": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "book",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "book",
+                      "path": "text"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": ""
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "read",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "rows": {
+                  "op": "map",
+                  "from": {
+                    "op": "matches-all",
+                    "value": {
+                      "op": "path",
+                      "path": "held.text"
+                    },
+                    "pattern": "[^\n]*\n|[^\n]+$"
+                  },
+                  "as": "m",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "i": {
+                        "op": "path",
+                        "from": "mIndex",
+                        "path": ""
+                      },
+                      "t": {
+                        "op": "trim",
+                        "value": {
+                          "op": "path",
+                          "from": "m",
+                          "path": "match"
+                        }
+                      }
+                    }
+                  }
+                },
+                "word": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "rules.namespace"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "path": "rules.namespace"
+                        },
+                        {
+                          "op": "literal",
+                          "value": " "
+                        }
+                      ]
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "declared": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "rules.namespace"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "from": "rows",
+                      "path": ""
+                    },
+                    "as": "r",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "slice",
+                        "value": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "t"
+                        },
+                        "from": {
+                          "op": "literal",
+                          "value": 0
+                        },
+                        "to": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "word",
+                            "path": ""
+                          }
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "word",
+                        "path": ""
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "said": {
+                  "op": "flat-map",
+                  "from": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "from": "declared",
+                      "path": ""
+                    },
+                    "from": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "to": {
+                      "op": "literal",
+                      "value": 1
+                    }
+                  },
+                  "as": "d",
+                  "value": {
+                    "op": "map",
+                    "from": {
+                      "op": "slice",
+                      "value": {
+                        "op": "matches-all",
+                        "value": {
+                          "op": "trim",
+                          "value": {
+                            "op": "slice",
+                            "value": {
+                              "op": "path",
+                              "from": "d",
+                              "path": "t"
+                            },
+                            "from": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "word",
+                                "path": ""
+                              }
+                            },
+                            "to": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "d",
+                                "path": "t"
+                              }
+                            }
+                          }
+                        },
+                        "pattern": "[A-Za-z0-9_@./-]+"
+                      },
+                      "from": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "to": {
+                        "op": "literal",
+                        "value": 1
+                      }
+                    },
+                    "as": "m",
+                    "value": {
+                      "op": "path",
+                      "from": "m",
+                      "path": "match"
+                    }
+                  }
+                },
+                "brought": {
+                  "op": "flat-map",
+                  "from": {
+                    "op": "path",
+                    "path": "rules.imports"
+                  },
+                  "as": "w",
+                  "value": {
+                    "op": "map",
+                    "from": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "from": "rows",
+                        "path": ""
+                      },
+                      "as": "r",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "slice",
+                          "value": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "t"
+                          },
+                          "from": {
+                            "op": "literal",
+                            "value": 0
+                          },
+                          "to": {
+                            "op": "add",
+                            "left": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "w",
+                                "path": ""
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 1
+                            }
+                          }
+                        },
+                        "right": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "path",
+                                "from": "w",
+                                "path": ""
+                              },
+                              {
+                                "op": "literal",
+                                "value": " "
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "as": "r",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "t": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "t"
+                        },
+                        "rest": {
+                          "op": "trim",
+                          "value": {
+                            "op": "slice",
+                            "value": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "t"
+                            },
+                            "from": {
+                              "op": "add",
+                              "left": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "from": "w",
+                                  "path": ""
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 1
+                              }
+                            },
+                            "to": {
+                              "op": "length",
+                              "value": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "t"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "quoted": {
+                  "op": "flat-map",
+                  "from": {
+                    "op": "path",
+                    "from": "brought",
+                    "path": ""
+                  },
+                  "as": "b",
+                  "value": {
+                    "op": "map",
+                    "from": {
+                      "op": "slice",
+                      "value": {
+                        "op": "matches-all",
+                        "value": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "t"
+                        },
+                        "pattern": "['\"][^'\"]+['\"]"
+                      },
+                      "from": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "to": {
+                        "op": "literal",
+                        "value": 1
+                      }
+                    },
+                    "as": "q",
+                    "value": {
+                      "op": "slice",
+                      "value": {
+                        "op": "path",
+                        "from": "q",
+                        "path": "match"
+                      },
+                      "from": {
+                        "op": "literal",
+                        "value": 1
+                      },
+                      "to": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "q",
+                            "path": "match"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "plain": {
+                  "op": "flat-map",
+                  "from": {
+                    "op": "path",
+                    "from": "brought",
+                    "path": ""
+                  },
+                  "as": "b",
+                  "value": {
+                    "op": "map",
+                    "from": {
+                      "op": "slice",
+                      "value": {
+                        "op": "matches-all",
+                        "value": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "rest"
+                        },
+                        "pattern": "[A-Za-z0-9_@./-]+"
+                      },
+                      "from": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "to": {
+                        "op": "literal",
+                        "value": 1
+                      }
+                    },
+                    "as": "p",
+                    "value": {
+                      "op": "path",
+                      "from": "p",
+                      "path": "match"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "namespace": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "said",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "said",
+                      "path": "0"
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "namespace"
+                    }
+                  },
+                  "imports": {
+                    "op": "unique",
+                    "value": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "rules.quoted"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      },
+                      "then": {
+                        "op": "path",
+                        "from": "quoted",
+                        "path": ""
+                      },
+                      "else": {
+                        "op": "path",
+                        "from": "plain",
+                        "path": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "needs",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "rows": {
+                  "op": "map",
+                  "from": {
+                    "op": "matches-all",
+                    "value": {
+                      "op": "path",
+                      "path": "held.manifest"
+                    },
+                    "pattern": "[^\n]*\n|[^\n]+$"
+                  },
+                  "as": "m",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "i": {
+                        "op": "path",
+                        "from": "mIndex",
+                        "path": ""
+                      },
+                      "t": {
+                        "op": "trim",
+                        "value": {
+                          "op": "path",
+                          "from": "m",
+                          "path": "match"
+                        }
+                      }
+                    }
+                  }
+                },
+                "opened": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "t"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "rules.manifest.opens"
+                    }
+                  }
+                },
+                "above": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "opened",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "from": "opened",
+                    "path": "i"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": -1
+                  }
+                },
+                "shut": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "t"
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "rules.manifest.closes"
+                      }
+                    },
+                    "then": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "i"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "above",
+                        "path": ""
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "below": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "shut",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "from": "shut",
+                    "path": "i"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": -1
+                  }
+                },
+                "inside": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "above",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": -1
+                      }
+                    },
+                    "then": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "below",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "above",
+                        "path": ""
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "then": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "from": "rows",
+                      "path": ""
+                    },
+                    "as": "r",
+                    "where": {
+                      "op": "if",
+                      "when": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "i"
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "above",
+                          "path": ""
+                        }
+                      },
+                      "then": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "path",
+                          "from": "below",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "i"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "named": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "inside",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "slice",
+                      "value": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "t"
+                      },
+                      "from": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "to": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "rules.manifest.begins"
+                        }
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "rules.manifest.begins"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "dependencies": {
+                    "op": "unique",
+                    "value": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "path",
+                        "from": "named",
+                        "path": ""
+                      },
+                      "as": "r",
+                      "value": {
+                        "op": "map",
+                        "from": {
+                          "op": "slice",
+                          "value": {
+                            "op": "matches-all",
+                            "value": {
+                              "op": "slice",
+                              "value": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "t"
+                              },
+                              "from": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "path": "rules.manifest.begins"
+                                }
+                              },
+                              "to": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "from": "r",
+                                  "path": "t"
+                                }
+                              }
+                            },
+                            "pattern": "[A-Za-z0-9_@./-]+"
+                          },
+                          "from": {
+                            "op": "literal",
+                            "value": 0
+                          },
+                          "to": {
+                            "op": "literal",
+                            "value": 1
+                          }
+                        },
+                        "as": "m",
+                        "value": {
+                          "op": "path",
+                          "from": "m",
+                          "path": "match"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "found",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "name": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "symbol"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "symbol"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "hits": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "held.asks"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "FOLLOW"
+                    }
+                  },
+                  "then": {
+                    "op": "flat-map",
+                    "from": {
+                      "op": "path",
+                      "path": "files"
+                    },
+                    "as": "g",
+                    "value": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "map",
+                        "from": {
+                          "op": "matches-all",
+                          "value": {
+                            "op": "path",
+                            "from": "g",
+                            "path": "text"
+                          },
+                          "pattern": "[^\n]*\n|[^\n]+$"
+                        },
+                        "as": "ln",
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "i": {
+                              "op": "path",
+                              "from": "lnIndex",
+                              "path": ""
+                            },
+                            "toks": {
+                              "op": "map",
+                              "from": {
+                                "op": "matches-all",
+                                "value": {
+                                  "op": "trim",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "ln",
+                                    "path": "match"
+                                  }
+                                },
+                                "pattern": "[^ \t]+"
+                              },
+                              "as": "tk",
+                              "value": {
+                                "op": "path",
+                                "from": "tk",
+                                "path": "match"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "as": "row",
+                      "value": {
+                        "op": "map",
+                        "from": {
+                          "op": "filter",
+                          "from": {
+                            "op": "map",
+                            "from": {
+                              "op": "path",
+                              "from": "row",
+                              "path": "toks"
+                            },
+                            "as": "one",
+                            "value": {
+                              "op": "object",
+                              "fields": {
+                                "word": {
+                                  "op": "join",
+                                  "value": {
+                                    "op": "map",
+                                    "from": {
+                                      "op": "slice",
+                                      "value": {
+                                        "op": "matches-all",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "one",
+                                          "path": ""
+                                        },
+                                        "pattern": "[A-Za-z_][A-Za-z0-9_]*"
+                                      },
+                                      "from": {
+                                        "op": "literal",
+                                        "value": 0
+                                      },
+                                      "to": {
+                                        "op": "literal",
+                                        "value": 1
+                                      }
+                                    },
+                                    "as": "x",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "x",
+                                      "path": "match"
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "op": "join",
+                                  "value": {
+                                    "op": "map",
+                                    "from": {
+                                      "op": "slice",
+                                      "value": {
+                                        "op": "path",
+                                        "from": "row",
+                                        "path": "toks"
+                                      },
+                                      "from": {
+                                        "op": "add",
+                                        "left": {
+                                          "op": "path",
+                                          "from": "oneIndex",
+                                          "path": ""
+                                        },
+                                        "right": {
+                                          "op": "literal",
+                                          "value": 1
+                                        }
+                                      },
+                                      "to": {
+                                        "op": "add",
+                                        "left": {
+                                          "op": "path",
+                                          "from": "oneIndex",
+                                          "path": ""
+                                        },
+                                        "right": {
+                                          "op": "literal",
+                                          "value": 2
+                                        }
+                                      }
+                                    },
+                                    "as": "nx",
+                                    "value": {
+                                      "op": "join",
+                                      "value": {
+                                        "op": "map",
+                                        "from": {
+                                          "op": "slice",
+                                          "value": {
+                                            "op": "matches-all",
+                                            "value": {
+                                              "op": "path",
+                                              "from": "nx",
+                                              "path": ""
+                                            },
+                                            "pattern": "[A-Za-z_][A-Za-z0-9_]*"
+                                          },
+                                          "from": {
+                                            "op": "literal",
+                                            "value": 0
+                                          },
+                                          "to": {
+                                            "op": "literal",
+                                            "value": 1
+                                          }
+                                        },
+                                        "as": "y",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "y",
+                                          "path": "match"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "as": "hit",
+                          "where": {
+                            "op": "if",
+                            "when": {
+                              "op": "includes",
+                              "in": {
+                                "op": "path",
+                                "path": "rules.defines"
+                              },
+                              "value": {
+                                "op": "path",
+                                "from": "hit",
+                                "path": "word"
+                              }
+                            },
+                            "then": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "hit",
+                                "path": "next"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "name",
+                                "path": ""
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          }
+                        },
+                        "as": "hit",
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "path": {
+                              "op": "path",
+                              "from": "g",
+                              "path": "path"
+                            },
+                            "line": {
+                              "op": "path",
+                              "from": "row",
+                              "path": "i"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "path": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "hits",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "hits",
+                      "path": "0.path"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "line": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "hits",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "hits",
+                      "path": "0.line"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "digest": {
+                  "op": "join",
+                  "value": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "sha256:"
+                      },
+                      {
+                        "op": "sha256",
+                        "value": {
+                          "op": "json-canonical",
+                          "value": {
+                            "op": "map",
+                            "from": {
+                              "op": "path",
+                              "path": "files"
+                            },
+                            "as": "g",
+                            "value": {
+                              "op": "object",
+                              "fields": {
+                                "path": {
+                                  "op": "path",
+                                  "from": "g",
+                                  "path": "path"
+                                },
+                                "digest": {
+                                  "op": "join",
+                                  "value": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "literal",
+                                        "value": "sha256:"
+                                      },
+                                      {
+                                        "op": "sha256",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "g",
+                                          "path": "text"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "held.holds"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "UNREAD"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "held.asks"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "FOLLOW"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "found.path"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "FOLLOWED"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "UNRESOLVED"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "READ"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "source-context-reading.v1"
+                  },
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "project": {
+                    "op": "path",
+                    "path": "project"
+                  },
+                  "language": {
+                    "op": "path",
+                    "path": "language"
+                  },
+                  "files": {
+                    "op": "path",
+                    "from": "digest",
+                    "path": ""
+                  },
+                  "file": {
+                    "op": "path",
+                    "path": "file"
+                  },
+                  "definition": {
+                    "op": "path",
+                    "path": "found.path"
+                  },
+                  "namespace": {
+                    "op": "path",
+                    "path": "read.namespace"
+                  },
+                  "imports": {
+                    "op": "path",
+                    "path": "read.imports"
+                  },
+                  "dependencies": {
+                    "op": "path",
+                    "path": "needs.dependencies"
+                  },
+                  "symbol": {
+                    "op": "path",
+                    "path": "symbol"
+                  },
+                  "line": {
+                    "op": "path",
+                    "path": "found.line"
+                  },
+                  "code": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "UNREAD"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "FILE_NOT_IN_PROJECT"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "UNRESOLVED"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "NAME_NOT_DEFINED"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "READ",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "READ"
+              }
+            }
+          },
+          {
+            "id": "FOLLOWED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "FOLLOWED"
+              }
+            }
+          },
+          {
+            "id": "UNRESOLVED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNRESOLVED"
+              }
+            }
+          },
+          {
+            "id": "UNREAD",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ended.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNREAD"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "A Java file",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "namespace": "com.example.checkout",
+              "manifest": "pom.xml",
+              "file": "src/main/java/com/example/checkout/Checkout.java",
+              "symbol": null,
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>checkout</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.release>21</maven.compiler.release>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter</artifactId>\n      <version>3.4.1</version>\n    </dependency>\n    <dependency>\n      <groupId>com.fasterxml.jackson.core</groupId>\n      <artifactId>jackson-databind</artifactId>\n      <version>2.18.2</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Checkout.java",
+                  "text": "package com.example.checkout;\n\nimport com.example.checkout.capabilities.PlaceOrder;\n\npublic class Checkout {\n    public record Message(String text) {}\n\n    public String handle(Message message) {\n        // Call a capability here.\n        return \"Nothing was done.\";\n    }\n}\n"
+                }
+              ],
+              "rules": {
+                "namespace": "package",
+                "imports": [
+                  "import"
+                ],
+                "quoted": false,
+                "defines": [
+                  "class",
+                  "interface",
+                  "record",
+                  "enum"
+                ],
+                "manifest": {
+                  "opens": "<dependencies>",
+                  "closes": "</dependencies>",
+                  "begins": "<artifactId>"
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READ",
+              "check": {
+                "status": "READ",
+                "file": "src/main/java/com/example/checkout/Checkout.java",
+                "definition": null,
+                "namespace": "com.example.checkout",
+                "imports": [
+                  "com.example.checkout.capabilities.PlaceOrder"
+                ],
+                "dependencies": [
+                  "spring-boot-starter",
+                  "jackson-databind"
+                ],
+                "files": "sha256:6ddc4c24ae2dbe0b7e3fdd4ef9b86a2768268cf78ebb685ae5c90d84118581fb",
+                "code": null
+              }
+            }
+          },
+          {
+            "label": "A C# file",
+            "given": {
+              "project": "checkout",
+              "language": "csharp",
+              "namespace": "Checkout",
+              "manifest": "Checkout.csproj",
+              "file": "CheckoutService.cs",
+              "symbol": null,
+              "files": [
+                {
+                  "path": "Checkout.csproj",
+                  "text": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net8.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"System.Text.Json\" Version=\"9.0.0\" />\n  </ItemGroup>\n</Project>\n"
+                },
+                {
+                  "path": "CheckoutService.cs",
+                  "text": "using Checkout.Capabilities;\nnamespace Checkout;\n\npublic record Message(string Text);\n\npublic sealed class CheckoutService()\n{\n    public string Handle(Message message)\n    {\n        // Call a capability here.\n        return \"Nothing was done.\";\n    }\n}\n"
+                }
+              ],
+              "rules": {
+                "namespace": "namespace",
+                "imports": [
+                  "using"
+                ],
+                "quoted": false,
+                "defines": [
+                  "class",
+                  "interface",
+                  "record",
+                  "struct",
+                  "enum"
+                ],
+                "manifest": {
+                  "opens": "<ItemGroup>",
+                  "closes": "</ItemGroup>",
+                  "begins": "<PackageReference Include=\""
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READ",
+              "check": {
+                "status": "READ",
+                "namespace": "Checkout",
+                "imports": [
+                  "Checkout.Capabilities"
+                ],
+                "dependencies": [
+                  "System.Text.Json"
+                ],
+                "code": null
+              }
+            }
+          },
+          {
+            "label": "A Node file",
+            "given": {
+              "project": "counter",
+              "language": "node",
+              "namespace": "counter",
+              "manifest": "package.json",
+              "file": "src/counter.js",
+              "symbol": null,
+              "files": [
+                {
+                  "path": "package.json",
+                  "text": "{\n  \"name\": \"counter\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@sidefx/client\": \"^1.0.0\"\n  }\n}\n"
+                },
+                {
+                  "path": "src/counter.js",
+                  "text": "import { placeOrder } from './capabilities/place-order.js';\n\n/** Handle a message. */\nexport async function handle(message) {\n  // Call a capability here.\n  return 'Nothing was done.';\n}\n"
+                }
+              ],
+              "rules": {
+                "namespace": null,
+                "imports": [
+                  "import"
+                ],
+                "quoted": true,
+                "defines": [
+                  "function",
+                  "class",
+                  "const"
+                ],
+                "manifest": {
+                  "opens": "\"dependencies\": {",
+                  "closes": "}",
+                  "begins": "\""
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READ",
+              "check": {
+                "status": "READ",
+                "namespace": "counter",
+                "imports": [
+                  "./capabilities/place-order.js"
+                ],
+                "dependencies": [
+                  "@sidefx/client"
+                ],
+                "code": null
+              }
+            }
+          },
+          {
+            "label": "A Python file",
+            "given": {
+              "project": "counter",
+              "language": "python",
+              "namespace": "counter",
+              "manifest": "pyproject.toml",
+              "file": "src/counter/main.py",
+              "symbol": null,
+              "files": [
+                {
+                  "path": "pyproject.toml",
+                  "text": "[project]\nname = \"counter\"\nversion = \"1.0.0\"\nrequires-python = \">=3.12\"\ndependencies = [\n  \"fastapi>=0.115\",\n]\n"
+                },
+                {
+                  "path": "src/counter/main.py",
+                  "text": "\"\"\"What happens to a message.\"\"\"\nfrom dataclasses import dataclass\n\nfrom counter.capabilities import place_order\n\n\n@dataclass(frozen=True)\nclass Message:\n    text: str\n\n\ndef handle(message: Message) -> str:\n    # Call a capability here.\n    return \"Nothing was done.\"\n"
+                }
+              ],
+              "rules": {
+                "namespace": null,
+                "imports": [
+                  "import",
+                  "from"
+                ],
+                "quoted": false,
+                "defines": [
+                  "def",
+                  "class"
+                ],
+                "manifest": {
+                  "opens": "dependencies = [",
+                  "closes": "]",
+                  "begins": "\""
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READ",
+              "check": {
+                "status": "READ",
+                "namespace": "counter",
+                "imports": [
+                  "dataclasses",
+                  "counter.capabilities"
+                ],
+                "dependencies": [
+                  "fastapi"
+                ],
+                "code": null
+              }
+            }
+          },
+          {
+            "label": "An edit nobody saved",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "namespace": "com.example.checkout",
+              "manifest": "pom.xml",
+              "file": "src/main/java/com/example/checkout/Checkout.java",
+              "symbol": null,
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>checkout</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.release>21</maven.compiler.release>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter</artifactId>\n      <version>3.4.1</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Checkout.java",
+                  "text": "package com.example.checkout;\n\nimport com.example.checkout.capabilities.PlaceOrder;\n\npublic class Checkout {\n    public record Message(String text) {}\n\n    public String handle(Message message) {\n        // Call a capability here.\n        return \"Nothing was done.\";\n    }\n}\n"
+                }
+              ],
+              "rules": {
+                "namespace": "package",
+                "imports": [
+                  "import"
+                ],
+                "quoted": false,
+                "defines": [
+                  "class",
+                  "interface",
+                  "record",
+                  "enum"
+                ],
+                "manifest": {
+                  "opens": "<dependencies>",
+                  "closes": "</dependencies>",
+                  "begins": "<artifactId>"
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READ",
+              "check": {
+                "status": "READ",
+                "imports": [
+                  "com.example.checkout.capabilities.PlaceOrder"
+                ],
+                "code": null
+              }
+            }
+          },
+          {
+            "label": "A name a class defines",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "namespace": "com.example.checkout",
+              "manifest": "pom.xml",
+              "file": "src/main/java/com/example/checkout/Checkout.java",
+              "symbol": "Checkout",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>checkout</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.release>21</maven.compiler.release>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter</artifactId>\n      <version>3.4.1</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Checkout.java",
+                  "text": "package com.example.checkout;\n\npublic class Checkout {\n    public record Message(String text) {}\n\n    public String handle(Message message) {\n        // Call a capability here.\n        return \"Nothing was done.\";\n    }\n}\n"
+                }
+              ],
+              "rules": {
+                "namespace": "package",
+                "imports": [
+                  "import"
+                ],
+                "quoted": false,
+                "defines": [
+                  "class",
+                  "interface",
+                  "record",
+                  "enum"
+                ],
+                "manifest": {
+                  "opens": "<dependencies>",
+                  "closes": "</dependencies>",
+                  "begins": "<artifactId>"
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "FOLLOWED",
+              "check": {
+                "status": "FOLLOWED",
+                "symbol": "Checkout",
+                "file": "src/main/java/com/example/checkout/Checkout.java",
+                "definition": "src/main/java/com/example/checkout/Checkout.java",
+                "line": 2,
+                "code": null
+              }
+            }
+          },
+          {
+            "label": "A name another file defines",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "namespace": "com.example.checkout",
+              "manifest": "pom.xml",
+              "file": "src/main/java/com/example/checkout/Checkout.java",
+              "symbol": "Cart",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>checkout</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.release>21</maven.compiler.release>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter</artifactId>\n      <version>3.4.1</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Checkout.java",
+                  "text": "package com.example.checkout;\n\npublic class Checkout {\n    public record Message(String text) {}\n\n    public String handle(Message message) {\n        // Call a capability here.\n        return \"Nothing was done.\";\n    }\n}\n"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "text": "package com.example.checkout;\n\n/** What is in the basket. */\npublic class Cart {\n}\n"
+                }
+              ],
+              "rules": {
+                "namespace": "package",
+                "imports": [
+                  "import"
+                ],
+                "quoted": false,
+                "defines": [
+                  "class",
+                  "interface",
+                  "record",
+                  "enum"
+                ],
+                "manifest": {
+                  "opens": "<dependencies>",
+                  "closes": "</dependencies>",
+                  "begins": "<artifactId>"
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "FOLLOWED",
+              "check": {
+                "status": "FOLLOWED",
+                "symbol": "Cart",
+                "file": "src/main/java/com/example/checkout/Checkout.java",
+                "definition": "src/main/java/com/example/checkout/Cart.java",
+                "line": 3,
+                "code": null
+              }
+            }
+          },
+          {
+            "label": "A name nothing defines",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "namespace": "com.example.checkout",
+              "manifest": "pom.xml",
+              "file": "src/main/java/com/example/checkout/Checkout.java",
+              "symbol": "PlaceOrderClient",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>checkout</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.release>21</maven.compiler.release>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter</artifactId>\n      <version>3.4.1</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Checkout.java",
+                  "text": "package com.example.checkout;\n\npublic class Checkout {\n    public record Message(String text) {}\n\n    public String handle(Message message) {\n        // Call a capability here.\n        return \"Nothing was done.\";\n    }\n}\n"
+                }
+              ],
+              "rules": {
+                "namespace": "package",
+                "imports": [
+                  "import"
+                ],
+                "quoted": false,
+                "defines": [
+                  "class",
+                  "interface",
+                  "record",
+                  "enum"
+                ],
+                "manifest": {
+                  "opens": "<dependencies>",
+                  "closes": "</dependencies>",
+                  "begins": "<artifactId>"
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNRESOLVED",
+              "check": {
+                "status": "UNRESOLVED",
+                "symbol": "PlaceOrderClient",
+                "definition": null,
+                "line": null,
+                "code": "NAME_NOT_DEFINED"
+              }
+            }
+          },
+          {
+            "label": "A file the project lacks",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "namespace": "com.example.checkout",
+              "manifest": "pom.xml",
+              "file": "src/main/java/com/example/checkout/Missing.java",
+              "symbol": null,
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>checkout</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <maven.compiler.release>21</maven.compiler.release>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter</artifactId>\n      <version>3.4.1</version>\n    </dependency>\n  </dependencies>\n</project>\n"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Checkout.java",
+                  "text": "package com.example.checkout;\n\npublic class Checkout {\n    public record Message(String text) {}\n\n    public String handle(Message message) {\n        // Call a capability here.\n        return \"Nothing was done.\";\n    }\n}\n"
+                }
+              ],
+              "rules": {
+                "namespace": "package",
+                "imports": [
+                  "import"
+                ],
+                "quoted": false,
+                "defines": [
+                  "class",
+                  "interface",
+                  "record",
+                  "enum"
+                ],
+                "manifest": {
+                  "opens": "<dependencies>",
+                  "closes": "</dependencies>",
+                  "begins": "<artifactId>"
+                }
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNREAD",
+              "check": {
+                "status": "UNREAD",
+                "file": "src/main/java/com/example/checkout/Missing.java",
+                "code": "FILE_NOT_IN_PROJECT"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "project",
+            "language",
+            "files",
+            "file",
+            "definition",
+            "namespace",
+            "imports",
+            "dependencies",
+            "symbol",
+            "line",
+            "code"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "source-context-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "READ",
+                "FOLLOWED",
+                "UNRESOLVED",
+                "UNREAD"
+              ]
+            },
+            "project": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "language": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "files": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "definition": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 300
+            },
+            "namespace": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "imports": {
+              "type": "array",
+              "maxItems": 2000,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "dependencies": {
+              "type": "array",
+              "maxItems": 2000,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "symbol": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 120
+            },
+            "line": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Z][A-Z_]*$",
+              "maxLength": 80
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "resolve-language-service": {
+          "says": "resolveLanguageService",
+          "source": "resolve-language-service",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "resolveLanguageService",
+      "out": {
+        "resolveLanguageService": "resolve-language-service"
+      },
+      "construct": [
+        {
+          "port": "resolve-language-service",
+          "type": "function",
+          "params": [
+            {
+              "name": "project",
+              "mode": "value"
+            },
+            {
+              "name": "language",
+              "mode": "value"
+            },
+            {
+              "name": "namespace",
+              "mode": "value"
+            },
+            {
+              "name": "manifest",
+              "mode": "value"
+            },
+            {
+              "name": "file",
+              "mode": "value"
+            },
+            {
+              "name": "symbol",
+              "mode": "value"
+            },
+            {
+              "name": "files",
+              "mode": "value"
+            },
+            {
+              "name": "rules",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

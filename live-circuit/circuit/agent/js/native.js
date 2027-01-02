@@ -33,8 +33,9 @@ import { reservedIn, specificationOf } from './syntax.js';
 import { runOf, projectData, buildKernels } from './build.js';
 import { walkStart, walkPress, walkType, walkData, walkDocs, walkField, walkFrames, noticed } from './native-walk.js';
 
-/** The binding generator. It calls no provider, so it answers at once. */
+/** The binding generator and the language service. Neither calls a provider, so each answers at once. */
 const { generateCapabilityBinding } = await openSej('agent/js/generate-capability-binding.sej.json');
+const { resolveLanguageService } = await openSej('agent/js/resolve-language-service.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -77,14 +78,26 @@ export const unsavedOf = (D, n) => [...new Set([...Object.keys(n.docs), ...Objec
 const entryKey = (/** @type {any} */ P) => `${P.id}/${P.entry}`;
 const manifestKey = (/** @type {any} */ P) => `${P.id}/${P.manifest}`;
 
+// @capability:open-native-project.v1 @scenario:read-context @scenario:switch-language @capability:integrate-capability.v1 @scenario:follow-definition @scenario:follow-source
+/**
+ * What the language service answers of one file of a project: its namespace, everything it brings in and what the project depends on, or, where
+ * a name is given, the file and the line that define it. Every rule is the circuit's, and every word of the language its own row's
+ * (data/resolution/native.json `service`). @param {any} D @param {any} n @param {string} project @param {string} file @param {string | null} symbol
+ */
+export function sourceContext(D, n, project, file, symbol = null) {
+  const P = projectsOf(D, n)[project];
+  if (!P) return null;
+  const files = filesOf(D, n, project).map((path) => ({ path, text: /** @type {any} */ (fileOf(D, n, `${project}/${path}`)).text }));
+  return resolveLanguageService(project, P.language, P.namespace, P.manifest, file, symbol, files, D.native.languages[P.language].service);
+}
 // @capability:open-native-project.v1 @scenario:read-context @scenario:switch-language
-/** What the language service reads of a file: its namespace, its imports and what its project depends on. @param {any} D @param {any} n @param {string | null} key */
+/** What the language service reads of the file in front: as the workspace shows it, with the project's own name and the language's word for itself.
+ * @param {any} D @param {any} n @param {string | null} key */
 export function editorContext(D, n, key) {
   const f = key ? fileOf(D, n, key) : null, P = f ? projectsOf(D, n)[f.project] : null;
   if (!f || !P) return null;
-  const L = D.native.languages[P.language], all = (/** @type {string} */ re, /** @type {string} */ text) => [...text.matchAll(new RegExp(re, 'gm'))].map((m) => m[1]);
-  const manifest = fileOf(D, n, manifestKey(P));
-  return { project: P.name, language: D.language.profiles[P.language].language, file: f.path, namespace: (L.namespace ? all(L.namespace, f.text)[0] : null) ?? P.namespace, imports: all(L.imports, f.text), manifest: P.manifest, dependencies: all(L.dependencies, manifest?.text ?? '') };
+  const read = sourceContext(D, n, f.project, f.path);
+  return { project: P.name, language: D.language.profiles[P.language].language, file: read.file, namespace: read.namespace, imports: read.imports, manifest: P.manifest, dependencies: read.dependencies, files: read.files };
 }
 
 /** The names a project's files are written with, each one its language takes: never a word the language keeps, nor the type its first file
@@ -600,10 +613,9 @@ export const natPath = (s) => s.nat.front ?? '';
 /** Every document the journey answers at the state, each held to its flow contract. @param {any} D @param {any} s @returns {Record<string, any>} */
 export function natDocs(D, s) {
   const n = s.nat, N = D.native, C = N.contracts, P = projectsOf(D, n), here = n.project ? P[n.project] : null, c = here ? editorContext(D, n, n.front?.startsWith('~') ? entryKey(here) : n.front) : null, out = /** @type {Record<string, any>} */ ({});
-  const files = (/** @type {string} */ p) => sha256(canonical(filesOf(D, n, p).map((f) => [f, sha256(/** @type {any} */ (fileOf(D, n, `${p}/${f}`)).text)])));
   if (here && c) {
     out.projectRequest = { contractId: C.projectRequest, project: here.id, language: here.language };
-    out.context = { contractId: C.context, project: here.id, language: here.language, files: files(here.id), file: c.file, namespace: c.namespace, imports: c.imports, dependencies: c.dependencies };
+    out.context = { contractId: C.context, project: here.id, language: here.language, files: c.files, file: c.file, namespace: c.namespace, imports: c.imports, dependencies: c.dependencies };
   }
   const f = searchOf(D, n), e = entryOf(D, n, n.sel);
   if (here && f) {

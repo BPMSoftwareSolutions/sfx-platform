@@ -1,0 +1,153 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/resolve-language-service-request.v1.json",
+ "title": "Read a file by its own language: what is asked",
+ "description": "What is given when the file open is read, or a name in it is followed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "language",
+  "namespace",
+  "manifest",
+  "file",
+  "symbol",
+  "files",
+  "rules"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "resolve-language-service-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project read, by its id."
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "The language its source is written in."
+  },
+  "namespace": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The namespace the project declares, which stands where its files declare none."
+  },
+  "manifest": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The file that declares what the project depends on, by its path."
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The file to read, by its path in the project."
+  },
+  "symbol": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,119}$",
+   "description": "The name to follow to where it is defined. Nothing where the file itself is read."
+  },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 2000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "Every file of the project as it stands, the edits nobody saved included: its path and its text."
+  },
+  "rules": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "namespace",
+    "imports",
+    "quoted",
+    "defines",
+    "manifest"
+   ],
+   "properties": {
+    "namespace": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 40
+    },
+    "imports": {
+     "type": "array",
+     "maxItems": 8,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     }
+    },
+    "quoted": {
+     "type": "boolean"
+    },
+    "defines": {
+     "type": "array",
+     "maxItems": 12,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     }
+    },
+    "manifest": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "opens",
+      "closes",
+      "begins"
+     ],
+     "properties": {
+      "opens": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      "closes": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      "begins": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      }
+     }
+    }
+   },
+   "description": "That language’s own words: its namespace, its imports, its definitions and where its manifest keeps them."
+  }
+ }
+}

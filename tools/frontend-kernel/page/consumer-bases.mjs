@@ -52,6 +52,9 @@ import BUILD_MANIFEST from '../../../live-circuit/circuit/agent/frontend/contrac
 import { commandsOf as assemblerCommands, designRequest } from '../../../docs/coding-agent/assemble-software/command.mjs';
 import { runCommand, runLeaf } from '../../../docs/coding-agent/verify-circuit-coverage/leaf.mjs';
 import { program as gherkinLeaf } from '../../../docs/coding-agent/compile-gherkin/parse.mjs';
+import { fileOf as nativeFile, filesOf as nativeFiles, natDocs, natPress, projectsOf as nativeProjects, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
+import NATIVE_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-request.v1.schema.json' with { type: 'json' };
+import NATIVE_CONTEXT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-source-context.v1.schema.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 // The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
@@ -791,9 +794,60 @@ async function bindingOf() {
   throw Error('BINDER_UNWRITTEN');
 }
 
+// ------------------------------------------------------------------ The engineer's own language
+
+const NATIVE = { request: inlined(NATIVE_REQUEST), context: inlined(NATIVE_CONTEXT) };
+
+/**
+ * The language service as the workspace asks it (resolve-language-service): the scene played through `beat` (its first, else), the project's
+ * own files patched by path as `files` says (text adds or replaces one, null removes it), the file `open` names read instead of the one the
+ * workspace shows, and the name `follow` followed. The page's own module writes the request the service takes and takes its reading back
+ * (native.js natDocs, projectRequest and context), and both are held to their flow contracts, so a case that changes nothing crosses each
+ * handoff with native-project-js's own product. The reading itself is held to native-source-context.v1 wherever the service read the file.
+ * It ends on the scene's success where it did, else on the service's own status, with the code it carries.
+ */
+async function serviceOf({ scene, change }) {
+  const beats = beatsOf(D.scenes[scene]), i = change.beat ? beats.findIndex(b => b.id === change.beat) : 0;
+  if (i < 0) throw Error('NOT_FOUND: BEAT');
+  let s = seek(D, scene, i + 1);
+  if (change.project) s = natPress(D, s, 'open:' + change.project);
+  const project = s.nat.project;
+  if (change.project && project !== change.project) throw Error('NOT_FOUND: PROJECT');
+  if (change.files) {
+    const P = nativeProjects(D, s.nat)[project], files = { ...P.files };
+    for (const [at, text] of Object.entries(change.files)) { if (text === null) delete files[at]; else files[at] = { ...(files[at] ?? { language: P.language, role: null }), text }; }
+    s = { ...s, nat: { ...s.nat, made: { ...s.nat.made, [project]: { ...P, files } } } };
+  }
+  const docs = natDocs(D, s);
+  if (!docs.projectRequest || !docs.context) throw Error('NO_PROJECT_OPEN');
+  for (const [k, doc] of /** @type {[keyof typeof NATIVE, any][]} */ ([['request', docs.projectRequest], ['context', docs.context]])) {
+    const broken = problems(NATIVE[k], doc);
+    if (broken.length) throw Error(`NATIVE_${k === 'request' ? 'REQUEST' : 'CONTEXT'}_INVALID: ` + broken.join(', '));
+  }
+  const texts = (/** @type {any} */ x) => canonical(nativeFiles(D, x.nat, project).map((/** @type {string} */ f) => [f, /** @type {any} */ (nativeFile(D, x.nat, `${project}/${f}`)).text]));
+  const held = texts(s);
+  const read = sourceContext(D, s.nat, project, change.open ?? docs.context.file, change.follow ?? null);
+  if (!read) throw Error('NO_PROJECT_OPEN');
+  // It reads what it is handed and writes nothing: every file of the project stands as it did.
+  if (texts(s) !== held) throw Error('FILE_CHANGED');
+  // What the workspace takes back is the service's own reading, never a second one of its own.
+  if (!change.open && !change.follow && canonical(docs.context) !== canonical({ ...docs.context, ...Object.fromEntries(['file', 'namespace', 'imports', 'dependencies', 'files'].map((k) => [k, read[k]])) })) throw Error('CONTEXT_NOT_THE_SERVICE_S');
+  const ends = D.experience.features.find((/** @type {any} */ f) => f.scene === scene).feature.outcomes.find((/** @type {any} */ o) => o.classification === 'success').id;
+  // A name followed is followed to a line of a file the project holds, which names it: never to a guess.
+  if (read.status === 'FOLLOWED') {
+    const at = /** @type {any} */ (nativeFile(D, s.nat, `${project}/${read.definition}`));
+    if (!at || !at.text.split('\n')[read.line]?.includes(change.follow)) throw Error('DEFINITION_UNHELD');
+  }
+  if (!['READ', 'FOLLOWED'].includes(read.status)) return { answer: { ...read, reason: read.code } };
+  const { status: _s, symbol: _y, definition: _d, line: _l, code: _c, contractId: _i, ...rest } = read;
+  const broken = problems(NATIVE.context, { ...rest, contractId: NATIVE_CONTEXT.properties.contractId.const });
+  if (broken.length) throw Error('NATIVE_CONTEXT_INVALID: ' + broken.join(', '));
+  return { answer: { ...read, status: ends, reason: null } };
+}
+
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
 export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
-  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf };
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

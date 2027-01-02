@@ -73,9 +73,24 @@
  },
  "languages": {
   "java": {
-   "namespace": "^package ([\\w.]+);$",
-   "imports": "^import ([\\w.]+);$",
-   "dependencies": "<dependency>\\s*<groupId>[^<]+</groupId>\\s*<artifactId>([^<]+)</artifactId>",
+   "service": {
+    "namespace": "package",
+    "imports": [
+     "import"
+    ],
+    "quoted": false,
+    "defines": [
+     "class",
+     "interface",
+     "record",
+     "enum"
+    ],
+    "manifest": {
+     "opens": "<dependencies>",
+     "closes": "</dependencies>",
+     "begins": "<artifactId>"
+    }
+   },
    "names": "camel",
    "made": {
     "namespace": "com.example.{package}",
@@ -85,9 +100,25 @@
    }
   },
   "csharp": {
-   "namespace": "^namespace ([\\w.]+);$",
-   "imports": "^using ([\\w.]+);$",
-   "dependencies": "<PackageReference Include=\"([^\"]+)\"",
+   "service": {
+    "namespace": "namespace",
+    "imports": [
+     "using"
+    ],
+    "quoted": false,
+    "defines": [
+     "class",
+     "interface",
+     "record",
+     "struct",
+     "enum"
+    ],
+    "manifest": {
+     "opens": "<ItemGroup>",
+     "closes": "</ItemGroup>",
+     "begins": "<PackageReference Include=\""
+    }
+   },
    "names": "camel",
    "made": {
     "namespace": "{Type}",
@@ -97,9 +128,23 @@
    }
   },
   "node": {
-   "namespace": null,
-   "imports": "^import .*from '([^']+)';$",
-   "dependencies": "^    \"([^\"]+)\": ",
+   "service": {
+    "namespace": null,
+    "imports": [
+     "import"
+    ],
+    "quoted": true,
+    "defines": [
+     "function",
+     "class",
+     "const"
+    ],
+    "manifest": {
+     "opens": "\"dependencies\": {",
+     "closes": "}",
+     "begins": "\""
+    }
+   },
    "names": "camel",
    "made": {
     "namespace": "{name}",
@@ -109,9 +154,23 @@
    }
   },
   "python": {
-   "namespace": null,
-   "imports": "^(?:from|import) ([\\w.]+)",
-   "dependencies": "^  \"([\\w-]+)",
+   "service": {
+    "namespace": null,
+    "imports": [
+     "import",
+     "from"
+    ],
+    "quoted": false,
+    "defines": [
+     "def",
+     "class"
+    ],
+    "manifest": {
+     "opens": "dependencies = [",
+     "closes": "]",
+     "begins": "\""
+    }
+   },
    "names": "snake",
    "made": {
     "namespace": "{package}",

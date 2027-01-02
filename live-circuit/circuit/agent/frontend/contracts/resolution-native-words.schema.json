@@ -523,37 +523,80 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "namespace",
-    "imports",
-    "dependencies",
+    "service",
     "names",
     "made"
    ],
    "properties": {
-    "namespace": {
-     "oneOf": [
-      {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 400,
-       "format": "regex"
+    "service": {
+     "description": "What the language service is handed to read a file of this language: the word a file declares its namespace with, or nothing where the language has none; the words an import begins with; whether what is brought in stands in quotes; the words a definition begins with; and the block its manifest keeps its dependencies in.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "namespace",
+      "imports",
+      "quoted",
+      "defines",
+      "manifest"
+     ],
+     "properties": {
+      "namespace": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 40
       },
-      {
-       "type": "null"
+      "imports": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 8,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+       }
+      },
+      "quoted": {
+       "type": "boolean"
+      },
+      "defines": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 12,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+       }
+      },
+      "manifest": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "opens",
+        "closes",
+        "begins"
+       ],
+       "properties": {
+        "opens": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        },
+        "closes": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        },
+        "begins": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        }
+       }
       }
-     ]
-    },
-    "imports": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 400,
-     "format": "regex"
-    },
-    "dependencies": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 400,
-     "format": "regex"
+     }
     },
     "names": {
      "enum": [
