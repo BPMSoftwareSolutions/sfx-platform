@@ -1,0 +1,215 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "The staging browser walk-a-page reaches over HTTPS. Only the gate is public: it checks the password, refuses WebSockets and forwards WebDriver requests. The password is made by Azure during the deployment, so deploying again replaces it and the new connection must be sealed again."
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "name": {
+      "type": "string",
+      "defaultValue": "sidefx-browser-staging"
+    },
+    "passwordA": {
+      "type": "securestring",
+      "defaultValue": "[newGuid()]"
+    },
+    "passwordB": {
+      "type": "securestring",
+      "defaultValue": "[newGuid()]"
+    }
+  },
+  "variables": {
+    "user": "sidefx",
+    "environment": "[concat(parameters('name'), '-env')]",
+    "gate": "server {\n  listen 8080;\n  server_tokens off;\n  client_max_body_size 8m;\n  location / {\n    if ($http_authorization != \"Basic __BASIC__\") { return 401; }\n    if ($http_upgrade) { return 403; }\n    if ($uri !~ \"^/(status|session|session/.+)$\") { return 404; }\n    if ($uri ~ \"/se(/|$)\") { return 404; }\n    proxy_pass http://127.0.0.1:4444;\n    proxy_http_version 1.1;\n    proxy_set_header Connection \"\";\n    proxy_set_header Upgrade \"\";\n    proxy_connect_timeout 5s;\n    proxy_read_timeout 230s;\n  }\n}\n"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.App/managedEnvironments",
+      "apiVersion": "2025-07-01",
+      "name": "[variables('environment')]",
+      "location": "[parameters('location')]",
+      "tags": {
+        "application": "SideFX",
+        "environment": "staging",
+        "purpose": "hosted browser for walk-a-page"
+      },
+      "properties": {
+        "workloadProfiles": [
+          {
+            "name": "Consumption",
+            "workloadProfileType": "Consumption"
+          }
+        ],
+        "zoneRedundant": false
+      }
+    },
+    {
+      "type": "Microsoft.App/containerApps",
+      "apiVersion": "2025-07-01",
+      "name": "[parameters('name')]",
+      "location": "[parameters('location')]",
+      "tags": {
+        "application": "SideFX",
+        "environment": "staging",
+        "purpose": "hosted browser for walk-a-page"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.App/managedEnvironments', variables('environment'))]"
+      ],
+      "properties": {
+        "environmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('environment'))]",
+        "workloadProfileName": "Consumption",
+        "configuration": {
+          "activeRevisionsMode": "Single",
+          "ingress": {
+            "external": true,
+            "targetPort": 8080,
+            "transport": "http",
+            "allowInsecure": false
+          },
+          "secrets": [
+            {
+              "name": "password",
+              "value": "[replace(concat(parameters('passwordA'), parameters('passwordB')), '-', '')]"
+            },
+            {
+              "name": "connection",
+              "value": "[concat('https://', variables('user'), ':', replace(concat(parameters('passwordA'), parameters('passwordB')), '-', ''), '@', parameters('name'), '.', reference(resourceId('Microsoft.App/managedEnvironments', variables('environment')), '2025-07-01').defaultDomain)]"
+            },
+            {
+              "name": "gate",
+              "value": "[replace(variables('gate'), '__BASIC__', base64(concat(variables('user'), ':', replace(concat(parameters('passwordA'), parameters('passwordB')), '-', ''))))]"
+            }
+          ]
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "gate",
+              "image": "nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+              "resources": {
+                "cpu": 0.25,
+                "memory": "0.5Gi"
+              },
+              "volumeMounts": [
+                {
+                  "volumeName": "gate",
+                  "mountPath": "/etc/nginx/conf.d"
+                }
+              ],
+              "probes": [
+                {
+                  "type": "Readiness",
+                  "tcpSocket": {
+                    "port": 8080
+                  },
+                  "periodSeconds": 5
+                }
+              ]
+            },
+            {
+              "name": "browser",
+              "image": "selenium/standalone-chromium@sha256:d0e779c70b1a656007100111274aebef9e40075a24bb6c138de2025de092e1b3",
+              "resources": {
+                "cpu": 1.0,
+                "memory": "2Gi"
+              },
+              "env": [
+                {
+                  "name": "SE_ROUTER_USERNAME",
+                  "value": "[variables('user')]"
+                },
+                {
+                  "name": "SE_ROUTER_PASSWORD",
+                  "secretRef": "password"
+                },
+                {
+                  "name": "SE_START_VNC",
+                  "value": "false"
+                },
+                {
+                  "name": "SE_START_NO_VNC",
+                  "value": "false"
+                },
+                {
+                  "name": "SE_OPTS",
+                  "value": "--enable-cdp false --enable-bidi false"
+                },
+                {
+                  "name": "SE_NODE_MAX_SESSIONS",
+                  "value": "1"
+                },
+                {
+                  "name": "SE_NODE_SESSION_TIMEOUT",
+                  "value": "120"
+                },
+                {
+                  "name": "SE_SESSION_REQUEST_TIMEOUT",
+                  "value": "200"
+                }
+              ],
+              "probes": [
+                {
+                  "type": "Startup",
+                  "httpGet": {
+                    "path": "/readyz",
+                    "port": 4444
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 10,
+                  "failureThreshold": 10
+                },
+                {
+                  "type": "Readiness",
+                  "httpGet": {
+                    "path": "/readyz",
+                    "port": 4444
+                  },
+                  "periodSeconds": 5
+                }
+              ]
+            }
+          ],
+          "volumes": [
+            {
+              "name": "gate",
+              "storageType": "Secret",
+              "secrets": [
+                {
+                  "secretRef": "gate",
+                  "path": "default.conf"
+                }
+              ]
+            }
+          ],
+          "scale": {
+            "minReplicas": 0,
+            "maxReplicas": 1,
+            "cooldownPeriod": 300,
+            "rules": [
+              {
+                "name": "requests",
+                "http": {
+                  "metadata": {
+                    "concurrentRequests": "50"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "host": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.App/containerApps', parameters('name'))).configuration.ingress.fqdn]"
+    }
+  }
+}

@@ -2061,10 +2061,48 @@ which answers over the network. Nothing starts inside the runtime kernel, and it
 
 | Needed | Whose |
 | --- | --- |
-| A hosted browser, and its connection sealed under a reference | The operator's. None exists yet |
+| A hosted browser | [Running since 2 January 2027](#the-hosted-browser) |
+| Its connection, sealed under a reference | The person's. Not sealed yet |
 | A dependency and port whose operations are open, list, press, type, read, photograph and close | To be declared |
 | The one-step capability, and `walk-a-page` calling it for each step | To be declared, Gherkin first |
 | In the page, the same one-step circuit answered by the page's own browser | To be built: Live preview sends a capability call to the estate today |
+
+#### The hosted browser
+
+Created on 2 January 2027 with the owner's approval. It is Chromium, driven by plain HTTPS requests in the
+WebDriver protocol, so a provider needs no browser library. [One template](../../deploy/hosted-browser/template.json)
+describes all of it.
+
+| What | Where |
+| --- | --- |
+| Address | `sidefx-browser-staging.happysky-82114859.eastus2.azurecontainerapps.io` |
+| Container app and its environment | `sidefx-browser-staging` and `sidefx-browser-staging-env`, in `sidefx_group`, East US 2 |
+| Connection | The container app's secret `connection`: one `https://` address which carries the user and password |
+| Size | One browser session at a time. It stops when idle and starts again on the next request |
+
+It has an environment of its own. The staging web apps share one worker with the production site, and the
+container environment that already existed belongs to another product.
+
+**Only a gate faces the internet.** Tested locally first, the browser's DevTools WebSocket accepted a live
+session's id with no password, and its own switches for that channel hid it without closing it. The gate
+checks the password first, refuses every WebSocket and forwards only session and status requests. The browser checks
+the password again behind it.
+
+**The password was made by Azure during the deployment.** It is in no file, log or answer. Deploying the
+template again replaces it, and the new connection then has to be sealed again.
+
+To seal it, a person copies the secret `connection` from the container app's **Secrets** page in Azure. In the
+API catalogue they open **Security → Add a secret**, give the reference `SFX_HOSTED_BROWSER`, paste the value
+and press **Seal it**. The declared port will name that reference and never the value.
+
+| Checked at the live address | Result |
+| --- | --- |
+| 85 requests with no password, with a wrong one, or asking for a WebSocket | None got in |
+| Open, list, press, type, read, photograph and close | Each did what was asked, on `www.sidefx.io` and on a small form |
+| The password in either container's log | Absent |
+
+Not established yet: that the runtime kernel can reach it, and how it opens a page which needs a sign-in. It
+starts signed out.
 
 ### Where it leaves the feature
 
