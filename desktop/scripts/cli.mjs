@@ -14,6 +14,8 @@ const windows = process.platform === 'win32';
 const help = `SideFX desktop
 
   sfx walk --input <json|@file|->  Walk any page and print what each press showed
+  sfx walk --input <json> --place <directory>
+                                  Walk in a place SideFX is signed in to
   sfx start                       Open SideFX (this checkout, or installed app)
   sfx start --installed           Open the installed app
   sfx start --source --endpoint=http://127.0.0.1:8792
@@ -31,7 +33,9 @@ const help = `SideFX desktop
 
 A walk is the work a person would do in a browser: any address, one of this application's
 or any page on the web, the control that says its screen is up, then the steps to make in
-order. It opens a window of its own, answers as JSON and goes; nothing is kept.
+order. It opens a window of its own, answers as JSON and goes; nothing is kept, so a page of this
+application that asks who you are answers its sign-in screen. Name a place SideFX is already
+signed in to with --place to walk this application as yourself; the app must not be open on it.
   sfx walk --input '{"address":"https://example.com/","ready":"main","presses":["Sign in"]}'
 
 Run these from any directory after registration. Before registration use
@@ -44,6 +48,7 @@ Registration retains existing sfx commands and binds desktop commands to this ch
 
 function fail(message) { throw new Error(message); }
 function isFile(file) { return !!file && fs.existsSync(file) && fs.statSync(file).isFile(); }
+function isDirectory(dir) { return !!dir && fs.existsSync(dir) && fs.statSync(dir).isDirectory(); }
 function pathEntries() { return (process.env.PATH || '').split(path.delimiter).filter(Boolean); }
 function supported(version, major, minor) {
   const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());
@@ -96,8 +101,9 @@ function installedExecutable() {
 async function walk(args) {
   if (args.length === 1 && ['-h', '--help'].includes(args[0])) { console.log(help); return 0; }
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
-    input: { type: 'string' }, installed: { type: 'boolean' }, source: { type: 'boolean' }, json: { type: 'boolean' } } });
-  if (positionals.length || (values.installed && values.source)) fail('Use sfx walk --input <json|@file.json|-> [--installed | --source].');
+    input: { type: 'string' }, installed: { type: 'boolean' }, source: { type: 'boolean' }, json: { type: 'boolean' },
+    place: { type: 'string' } } });
+  if (positionals.length || (values.installed && values.source)) fail('Use sfx walk --input <json|@file.json|-> [--place <directory>] [--installed | --source].');
   if (values.input === undefined) fail('Use sfx walk --input <json|@file.json|->: the walk reads its request as JSON.');
   let text = values.input;
   if (text === '-') text = fs.readFileSync(0, 'utf8');
@@ -111,11 +117,16 @@ async function walk(args) {
   const useSource = !values.installed && isFile(source);
   const executable = useSource ? source : !values.source && installedExecutable();
   if (!executable) fail('The desktop runtime is missing. Run sfx desktop install, then sfx desktop setup, then sfx walk.');
-  // A walk keeps nothing, so it is given a place of its own that goes with it. The person's own sign-in is not in
-  // there: the app reads the saved sfx session, so a page of this application is walked as the person it signed in as.
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-walk-'));
+  // A walk keeps nothing, so it is given a place of its own that is removed with it. No sign-in is in that place: the
+  // app keeps its session where it runs, so a walk of this application's own pages is made by nobody, and a page that
+  // asks who you are answers with its sign-in screen. To walk this application as yourself, name a place that is
+  // already signed in with --place: it is used as it stands and left as it stands, and the app must not be open on it.
+  const spot = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-walk-'));
+  const named = values.place === undefined ? null : path.resolve(values.place);
+  if (named && !isDirectory(named)) { fs.rmSync(spot, { recursive: true, force: true }); fail('No such place: ' + named); }
+  const profile = named ?? spot;
   // The app is a window program, which has no console of its own on Windows, so it writes the walk's answer here.
-  const answerFile = path.join(profile, 'walk.json');
+  const answerFile = path.join(spot, 'walk.json');
   const env = { ...process.env, SFX_DESKTOP_WALK: Buffer.from(JSON.stringify(asked), 'utf8').toString('base64'),
     SFX_DESKTOP_WALK_OUT: answerFile, SFX_DESKTOP_USER_DATA: profile };
   delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env.SFX_DESKTOP_ARGV_B64;
@@ -124,7 +135,7 @@ async function walk(args) {
     if (!isFile(answerFile)) fail('WALK_NOT_ANSWERED: the app ended without answering. It exited ' + code + '.');
     process.stdout.write(fs.readFileSync(answerFile, 'utf8').trimEnd() + '\n');
     return code;
-  } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+  } finally { fs.rmSync(spot, { recursive: true, force: true }); }
 }
 
 async function start(args) {

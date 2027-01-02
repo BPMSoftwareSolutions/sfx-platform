@@ -38,6 +38,8 @@ else { fs.writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ args: proc
   assert.match(run(['walk', '--input', '{}']).stderr, /Name the page to walk/);
   assert.match(run(['walk', '--input', '{"address":"https://example.test/"}']).stderr, /Name the control that says the screen is up/);
   assert.match(run(['walk', '--input', '@no-such-file.json']).stderr, /No such file/);
+  // A walk of this application's own pages is made by nobody unless a signed-in place is named, and that place must exist.
+  assert.match(run(['walk', '--input', '{"address":"/circuit/agent","ready":"main"}', '--place', 'no-such-place']).stderr, /No such place/);
   assert.match(run(['walk', '--input', '{"address":"https://example.test/","ready":"main"}', '--source']).stderr, /runtime is missing/);
   assert.notEqual(run(['start', '--source', '--installed']).status, 0);
   assert.notEqual(run(['start', '--no-sandbox']).status, 0);

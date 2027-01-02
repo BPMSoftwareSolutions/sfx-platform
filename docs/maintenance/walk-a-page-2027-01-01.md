@@ -1701,6 +1701,28 @@ understood:
 A request that is not JSON, or that names no address or no ready control, is refused in plain words
 before any app is started (`desktop/test/cli.mjs`).
 
+#### Whose walk it is
+
+A walk keeps nothing, which means it is nobody. The app keeps its session in the place it runs in, and
+a walk is given a place of its own that is removed with it, so a page of this application that asks who
+you are answers with its sign-in screen. Walked at `/circuit/estate-foundry`, the answer is
+`ready: true` and `ranIn: "mine"`, and the words it reads back are *"Choose your workspace · Connect
+SideFX to your estate · Sign in"*. That is correct for an outside page and wrong for the engineer's own
+application, so a walk can now be given a place that is already signed in:
+
+```
+.\sfx walk --place <directory> --input '{"address":"/circuit/agent","ready":"main"}'
+```
+
+The place is used as it stands and left as it stands — the walk's answer is still written in a throwaway
+of its own, never into the place — and the app must not be open on it, because two of them cannot hold
+one place at once. A place that is not there is refused by name before any app is started.
+
+The comment this corrects said the opposite: that the app reads the saved `sfx` session, so a page of
+this application is walked as the person it signed in as. It does not. `sfx login` keeps the command
+line's session under `%LOCALAPPDATA%\sfx`; the app keeps its own, encrypted, under `sessions` in the
+place it runs in (`desktop/src/session.mjs`). Neither reads the other's.
+
 #### What a press promises, and what it does not
 
 Asked five times for the same walk of Yahoo Finance — fill the ticker field, press **Search** — four
