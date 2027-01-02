@@ -1843,6 +1843,41 @@ nothing about selectors, so `ready` now finds its control the way a press finds 
 where one is given, and otherwise the name the application gave it or the words it says. Selector first,
 so every recorded case — `main`, `[data-t="act:new-project"]` — answers exactly as before.
 
+#### The same `ready`, answered twice: one rule, and the names a control answers to
+
+Covering that in the kernel's own test found two more of the same defect, both because one rule had been
+written in two places.
+
+**The host that opens its own window never got the fix.** The walk a client makes asks `walkUp`; the walk a
+page makes — `hosts.js`, the `walk` host opening a window beside itself — ran
+`live()?.querySelector(q.ready)` of its own. It already imported `walkUp` and did not use it. So one `ready`
+answered two ways depending on which browser made the walk, which is the thing the provider exists to make
+one of. The finder is now `upOn` in `walking.js`, read afresh each attempt by both, and `walkUp` is
+`waitFor(() => upOn(page, ready))` — nothing else. Editing `hosts.js` cost the 27-file re-pin, and
+`parity.mjs` proved against the digest that was pinned, which is the evidence rather than the pin.
+
+**A control says more than one thing.** `ready: "Inspect"` then still answered not-ready on the screen whose
+tab reads Inspect, because `says()` returns `aria-label` first and the console's tabs carry a sentence there:
+
+```html
+<button data-t="view:inspect" title="The original code, its circuit and its SEJ as one selection: a line finds
+  its part, a part finds its lines, and every form says who wrote it."
+  aria-label="The original code, its circuit and its SEJ as one selection: …">
+  <svg class="ic" aria-hidden="true"><use href="#i-inspect"></use></svg><span>Inspect</span>
+</button>
+```
+
+The word the person reads is in the `span`; the `aria-label` is a description, not a name, and "inspect" is
+not even a substring of it, so no pass matched. `aria-label` first is still right for reporting — an
+icon-only control has no words at all — so `says()` is unchanged and `namesOf` was added beside it: the
+names a control answers to, the one it primarily says and then the words on it and its title. Exact, then
+begins-with, then holds, over all of them. A field keeps its old reading, because the text inside a field is
+the person's own and never the field's name.
+
+Both are proved by `live-circuit/circuit/kernel/walk.test.mjs` in a real page of this checkout's web image,
+which is the only thing that exercises a host's body: the recorded cases prove the capability's rules and can
+say nothing about the host that answers it.
+
 #### Our own app, walked, signed in
 
 ```json

@@ -19,7 +19,7 @@
  *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer, walk }
  */
 import { sha256, canonical } from '../../sej/js/declaration.js';
-import { walkOffering, walkStep, walkUp, waitFor } from './walking.js';
+import { walkOffering, walkStep, upOn, waitFor } from './walking.js';
 import K from '../data/kernel.json' with { type: 'json' };
 
 /** An independent region for an exported part of a view. @param {string} tag */
@@ -355,7 +355,9 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
         if (!page) return nothing('WALK_PAGE_NOT_REACHED');
         await rest(settle);
         // Nothing is pressed before the control that says the screen is up is there, so no press lands on the wrong page.
-        const up = await waitFor(() => live()?.querySelector(q.ready), settle * 4);
+        // Read afresh each time, and named the way every other control in a walk is named: the same rule the client
+        // applies to a window of its own, so one `ready` answers the same in either browser.
+        const up = await waitFor(() => { const now = live(); return now ? upOn(now, q.ready) : null; }, settle * 4);
         if (!up) return { answered: true, ready: false, at: at(), opened: walkOffering(live() ?? page), steps: [], code: null, ranIn: wants };
         const opened = walkOffering(live()), steps = [];
         for (const press of q.presses ?? []) {

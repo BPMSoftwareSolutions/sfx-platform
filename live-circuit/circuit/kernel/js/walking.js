@@ -75,9 +75,21 @@ const says = (el) => {
   return trimmed(el.textContent) || trimmed(el.getAttribute?.('title'));
 };
 
+/** Every name a control answers to, as a person reads it. A control may say more than one thing: this application's
+ * own tabs draw a word and carry a sentence about it, so the control that shows "Inspect" says "The original code, its
+ * circuit and its SEJ as one selection…" and nothing a person reads on it. A walk names it by any of them, so naming
+ * a control the words it shows is never the wrong name. Reported under the first: the one it primarily says.
+ * @param {any} el */
+const namesOf = (el) => {
+  const names = [says(el)];
+  // A field is called what it asks for, never the text inside it — that is the person's own, not the field's name.
+  if (!/^(input|textarea|select)$/i.test(el.tagName)) names.push(trimmed(el.textContent), trimmed(el.getAttribute?.('title')));
+  return [...new Set(names.filter(Boolean))];
+};
+
 /** The control a walk named, on a page that does not name its controls itself. An engineer may name one exactly, with
  * a CSS selector — a name beginning with `#`, `.` or `[` is read as one — and otherwise names it the way a person
- * reads the screen: what the control says, exactly, then what it begins with, then what it holds. The first the screen
+ * reads the screen: a name the control says, exactly, then one it begins with, then one it holds. The first the screen
  * offers is the one, so a walk presses what a person looking for that name would press.
  * @param {Document|any} page @param {string} name */
 const controlSaying = (page, name) => {
@@ -87,9 +99,9 @@ const controlSaying = (page, name) => {
     try { return [...page.querySelectorAll(wanted)].filter(offers)[0] ?? null; } catch { return null; }
   }
   const lower = wanted.toLowerCase();
-  const here = speaking(page).map(el => [el, says(el).toLowerCase()]);
-  for (const match of [([, t]) => t === lower, ([, t]) => t.startsWith(lower), ([, t]) => t.includes(lower)]) {
-    const found = here.find(match);
+  const here = speaking(page).map(el => [el, namesOf(el).map(n => n.toLowerCase())]);
+  for (const match of [(/** @type {string} */ n) => n === lower, (n) => n.startsWith(lower), (n) => n.includes(lower)]) {
+    const found = here.find(([, names]) => names.some(match));
     if (found) return found[0];
   }
   return null;
@@ -182,9 +194,10 @@ export function walkStep(page, press) {
   return step;
 }
 
-/** The control that says the screen is up, waited for. Nothing is pressed before it is there, so no press lands on the
- * wrong page. @param {Document} page @param {string} ready @param {number} within */
-export const walkUp = (page, ready, within) => waitFor(() => {
+/** The control that says the screen is up, on the page as it stands. One rule, wherever a walk happens: the host that
+ * opens a window of its own and the client that opens one beside it both ask this and nothing else.
+ * @param {Document} page @param {string} ready */
+export const upOn = (page, ready) => {
   // The control that says the screen is up is named the way every other control in a walk is named: a CSS selector
   // where one is given, and otherwise the name the application gave it or the words it says. Naming it only as a
   // selector made a good control name `NOT_READY` with nothing pressed — "release:show" is not a selector, and
@@ -192,4 +205,8 @@ export const walkUp = (page, ready, within) => waitFor(() => {
   let el = null;
   try { el = page.querySelector(ready); } catch { /* Not a selector, so it is a control's own name. */ }
   return el ?? controlOf(page, ready, 'data-t') ?? controlOf(page, ready, 'data-form') ?? controlSaying(page, ready);
-}, within).then((el) => !!el);
+};
+
+/** The control that says the screen is up, waited for. Nothing is pressed before it is there, so no press lands on the
+ * wrong page. @param {Document} page @param {string} ready @param {number} within */
+export const walkUp = (page, ready, within) => waitFor(() => upOn(page, ready), within).then((el) => !!el);

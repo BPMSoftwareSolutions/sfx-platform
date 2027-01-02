@@ -30,6 +30,17 @@ test('the walk host opens a page, waits for its screen, makes each step and read
     { control: 'view:inspect', does: 'press', offered: true, done: true });
   assert.ok(walked.steps[0].controls.length > 0, 'the controls the screen then offered came back');
 
+  // The control that says the screen is up is named the way every other control in a walk is named. A selector is one
+  // way to name it and was once the only way, which answered NOT_READY for a good control name on a screen that was up.
+  const byName = await walk(web.page, { address: '/circuit/estate-foundry', ready: 'view:estate', presses: ['view:inspect'], settle: 2 });
+  assert.equal(byName.ready, true, 'the name the application gave the control says the screen is up');
+  assert.equal(byName.steps[0].done, true, 'and the walk goes on from there');
+  const bySaying = await walk(web.page, { address: '/circuit/estate-foundry', ready: 'Inspect', presses: [], settle: 2 });
+  assert.equal(bySaying.ready, true, 'so do the words a control says');
+  const byNothing = await walk(web.page, { address: '/circuit/estate-foundry', ready: 'no-such-control', presses: ['view:inspect'], settle: 1 });
+  assert.equal(byNothing.ready, false, 'a control that is not there still says the screen never came up');
+  assert.deepEqual(byNothing.steps, [], 'and nothing is pressed');
+
   // A page may only read a page of its own origin, so a page that is not this application's is walked from outside the
   // page, by a client that opens its own windows. Asked for here, the answer is that no browser that could do it was had.
   const outside = await walk(web.page, { address: 'https://www.sidefx.io/', ready: 'main', presses: ['See the system'], settle: 2 });
