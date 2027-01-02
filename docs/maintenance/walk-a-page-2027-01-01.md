@@ -1669,6 +1669,13 @@ the rule admits it and the walk step is reached, and staging answers `NO_BROWSER
 there drives a browser — [the walk port's own difference](#the-walk-port-cant-walk-a-page), named
 earlier and unchanged.
 
+One thing to know before reading the port: `sfx-application-walk-port.v1`'s own declared story still
+says *"Open a page of the application at its own address…"*, quoted twice earlier in this record. That
+is accurate about the port and says nothing about the capability. The port cannot walk any page at
+all — it has no browser, which is the difference named above — so its story is narrower for a reason
+that has nothing to do with which addresses Walk A Page admits, and it is a catalogue object, changed
+through the catalogue and not from here.
+
 ### Where it leaves the feature
 
 Twenty cases hold on the kernel and the circuits check names no scenario unproven. Every check this
