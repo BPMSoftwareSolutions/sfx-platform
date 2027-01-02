@@ -6,10 +6,10 @@
 
 This describes the original website-only deployment path in design spec §§8.4–8.7.
 Its September baseline, publication checks and workflow are retained below.
-For **current automatic sidefx/staging deployment**, use
-[Automatic Live Circuit staging releases](automatic-staging-deployment.md).
-The composite image includes the Live Circuit, SDA Kernel API, retrieval,
-identity and persistent vault. Runtime changes on `main` trigger its build,
+Automatic sidefx/staging deployment then moved to
+[Automatic Live Circuit staging releases](automatic-staging-deployment.md), since retired.
+The composite image included the Live Circuit, SDA Kernel API, retrieval,
+identity and persistent vault. Runtime changes on `main` triggered its build,
 deployment, real acceptance checks and automatic rollback on failed gates.
 
 The website-only deployment job was removed on 2026-10-05, and its

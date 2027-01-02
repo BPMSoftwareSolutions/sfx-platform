@@ -113,15 +113,16 @@ Three faults were seen through that session. Each is repaired where it is, never
 
 | Fault | Seen on | Cause |
 | --- | --- | --- |
-| The MongoDB credential doesn't resolve: `DECLARED_PROVIDER_TARGET_MISSING:entry` | `open-project-version` (`6f8e1651`, `bfeed07d`) and `keep-project-version` (`dce18064`), at the step that opens it | `SFX_PROJECT_STORE_MONGODB` is not in the credential store this session reaches |
+| The MongoDB credential doesn't resolve: `DECLARED_PROVIDER_TARGET_MISSING:entry` | `open-project-version` (`6f8e1651`, `bfeed07d`) and `keep-project-version` (`dce18064`), at the step that opens it | `SFX_PROJECT_STORE_MONGODB` is missing from the credential store that answered |
 | `HOST_TARGET_AUTHORITY_UNAVAILABLE` (X14), before any run starts | `author-provider`, 13 of 13. Other calls met it now and then and passed when repeated | not established |
 | `Maximum impersonation nesting level exceeded (limit 32)` | the first MSFT call (`0b974ed7`) | probably a database connection reused without a reset; not confirmed |
 
 **The credential.** The same capabilities answered `KEPT` from the web app that day, as late as 17:11 (`1aea89c6`). The
 identity database shows that the reference was stored twice, on 30 December (`5fa99491`, `d1591327`), both times from there.
-The stores are separate and reconciled by hand, so the reference never reached this one. In the same failing run, the same
-provider had just opened `SFX_IDENTITY_DATABASE`. The sign-in, the provider and the rule all work, and the entry is missing.
-A declared reference has to resolve the same way wherever the estate runs, and here it doesn't.
+It was never stored where the command line's runs read it. In the same failing run, the same provider had just opened
+`SFX_IDENTITY_DATABASE`. The sign-in, the provider and the rule all work, and the entry is missing.
+The repair is to store it: the person who holds the value does that with `store-credential`. Calling from the web app
+instead, or signing in elsewhere, is not the repair.
 
 **X14.** The provider review was refused again in under a second just after the host came back from a restart, so stale
 connections don't explain it.

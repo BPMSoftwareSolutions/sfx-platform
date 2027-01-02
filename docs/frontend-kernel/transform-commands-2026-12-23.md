@@ -44,7 +44,7 @@ nothing until all six commands below are selected and the selected `propose-proj
 the missing commands.
 
 The catalogue read is generation 102, `sha256:e025ae74…`. It comes from the read-only check on 2026-12-22 and the index
-read on 2026-12-23. After `sfx login`, run
+read on 2026-12-23. With the CLI signed in, run
 `node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/page/transformation-catalogue.mjs` to read it
 again.
 

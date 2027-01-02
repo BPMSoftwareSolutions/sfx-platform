@@ -82,6 +82,9 @@ declaration detail; a declared provider view mounts in that level. Details load
 on demand; Back/Forward and URL reload preserve the level. Changing level or
 look does not reset a running replay.
 
+> **Historical.** The next two paragraphs describe the composite host. Don't start a local host or look for another
+> one to run a capability: [the call needs no endpoint](../../docs/sla/product-contract.md#calling-a-capability-needs-no-endpoint).
+
 For the hosted demo, start with the [sidefx/staging deployment guide](../../docs/live-circuit-staging-deployment.md).
 It identifies the canonical platform runbook, deployed services, vault and API
 boundaries, database versus image releases, live/replay acceptance and rollback.

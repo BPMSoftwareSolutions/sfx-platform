@@ -80,7 +80,7 @@ for the workspace's URL. Once signed in to either, call a capability by name.
 [That call needs no endpoint](docs/sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 
 The web release builds and deploys a frontend image on the existing Azure plan. Desktop
-packages have a separate release. The old staging API slot is stopped. Desktop and the CLI use the independently hosted API. [Frontend release and signed-in browser evidence](docs/frontend-release.md)
+packages have a separate release. Where the API host runs is a deployment setting, and no caller chooses it. [Frontend release and signed-in browser evidence](docs/frontend-release.md)
 
 The installed CLI and shared browser/desktop API client modules live in
 [`clients/api`](clients/api/README.md). API hosting and deployment belong to
@@ -247,7 +247,7 @@ server session.
 
 ### Login, restore, expiry and sign-out
 
-1. **Select a workspace.** Remote endpoints require HTTPS and reject embedded
+1. **Select a workspace, on the desktop.** Its sign-in asks for the URL. Remote endpoints require HTTPS and reject embedded
    credentials, query strings and fragments. Explicit local development can opt
    into one exact `http://localhost:<port>` or `http://127.0.0.1:<port>` origin via
    `--endpoint`; it does not enable arbitrary HTTP workspaces.
@@ -289,7 +289,7 @@ accounts/workspaces and explicit sign-out clear private UI context; see the
 | Symptom | Action and meaning |
 | --- | --- |
 | `SECURE_SESSION_STORE_UNAVAILABLE` | Unlock/configure the OS store and retry. On Windows, use the owning Windows account and profile. On macOS, check Keychain access. On Linux, check the desktop secret-service session. The app does not downgrade to plaintext. |
-| `SESSION_EXPIRED`, `SESSION_REJECTED` or `SESSION_SCOPE_INVALID` | Sign in again to the intended workspace; do not edit identity metadata to bypass the check. Scope mismatch can reflect corrupted or mismatched profile/credential data. |
+| `SESSION_EXPIRED`, `SESSION_REJECTED` or `SESSION_SCOPE_INVALID` | Sign in again in the client that reported it. This never repairs a failing capability. Do not edit identity metadata to bypass the check. Scope mismatch can reflect corrupted or mismatched profile/credential data. |
 | `IDENTITY_UNAVAILABLE` | Restore connectivity and explicitly retry verification. This is not proof that the saved credential is invalid. |
 | `LOGIN_OPERATION_IN_PROGRESS` | Wait for the owning operation. For a stale file lock after a crash, first confirm no login/logout process still owns that endpoint, then remove only its `.lock` file. |
 | Remote revocation unconfirmed | Local removal is not evidence of server revocation. Follow the workspace's session-revocation process if the remaining session must be invalidated immediately. |

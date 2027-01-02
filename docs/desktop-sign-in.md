@@ -16,7 +16,8 @@ Launch that executable directly to inspect the packaged version. This review bui
 does not replace the installed app or publish a release.
 
 Signing in to the desktop asks for three things: the workspace's URL (**Workspace API**), a username and a password.
-This differs from the [CLI](cli-login-client.md), which asks for no URL.
+This differs from the [CLI](cli-login-client.md), which asks for no URL. Older records that say the desktop was
+signed in "through the `sfx login` session" describe a test arrangement. Only on Windows do the two share a store.
 
 The desktop restores the actual configured endpoint from `SFX_API_ENDPOINT`, the
 selected user-session profile, or the installed API configuration, and shows it in **Workspace API**. With none of

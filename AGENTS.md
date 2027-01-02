@@ -133,7 +133,7 @@ The product has five architecture components, and no others:
 - **SFX platform:** the consumer. This repository holds the browser, desktop, CLI and installers.
 - **API host:** sfx-api, on staging. Where it is deployed is never
   [a caller's choice](docs/sla/product-contract.md#calling-a-capability-needs-no-endpoint).
-- **Runtime kernel:** the SDA (scenario-driven architecture) kernel, on an Azure image. Its conformant
+- **Runtime kernel:** the SDA (scenario-driven architecture) kernel, in the API host's image. Its conformant
   languages are Node, Python, C# and Java.
 
 Declaration selects language, up to the profile schema boundary. A library is a dependency the

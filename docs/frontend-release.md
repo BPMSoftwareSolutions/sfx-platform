@@ -6,8 +6,6 @@ host cookie, and forwards authorized workspace reads and runs through the same c
 as desktop. The API address is a deployment setting of the gateway,
 [never a caller's choice](sla/product-contract.md#calling-a-capability-needs-no-endpoint).
 Live events stream through as they arrive. Desktop downloads still have their own publisher.
-The legacy API slot is stopped.
-
 The frontend workflow builds and HTTP-tests the image, publishes its digest to ACR on main,
 and deploys just that digest when the staging environment variable `SFX_BROWSER_APP` is set.
 It verifies the revision and protected-page redirect and restores the previous digest on failure.
@@ -68,7 +66,11 @@ packaging, development tools, fixtures and tests.
 
 ## Cutover on November 1, 2026
 
-The legacy staging slot is stopped. The standalone API is the desktop and user CLI default.
+> **Dated record.** It says what ran where on that day. No caller chooses between these addresses:
+> [calling a capability needs no endpoint](sla/product-contract.md#calling-a-capability-needs-no-endpoint). On 2 January 2027 the legacy slot
+> still answers, and [the installed CLI is signed in to it](../clients/api/README.md#the-copy-in-this-repository-picks-another-address).
+
+The legacy staging slot was stopped. The standalone API became the desktop and user CLI default.
 The frontend serves its own same-origin session and workspace views. The shared client adapter sends
 supported requests to the published API. A missing server operation is an explicit refusal.
 
