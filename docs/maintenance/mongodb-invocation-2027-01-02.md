@@ -102,48 +102,39 @@ about twenty seconds. Each provider runs the program its binding declares, throu
 with the estate's driver version. It also runs the declaration the writer writes for the runner, operation by
 operation. Two things are stood in for: who is asking, and the vault.
 
-## Why MongoDB works from one host and not the other
+## What stops the staging run
 
-The same MongoDB capabilities succeed and fail on the same day. The identity database says which host wrote each run.
+A caller signs in once and names a capability. The estate resolves its declaration, its providers and its credentials.
+**Choosing an endpoint is no part of that.** On 2 January `resolve-equity-market-price-evidence` was called that way for
+MSFT, with no endpoint given, and answered `EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED` (`06f60545-434a-4fb1-84e3-ec78f6878ba8`).
+Earlier versions of this record said to sign in to, or call, another host. That was wrong.
 
-| | Works | Fails |
+Three faults were seen through that session. Each is repaired where it is, never by sending the caller elsewhere.
+
+| Fault | Seen on | Cause |
 | --- | --- | --- |
-| Host | `api-staging.sidefx.io`, written as `sfx-api` | `sidefx-staging-fyfhb9gubneqbpaz`, written as `staging-circuit-capture-v1` |
-| Who uses it | The browser and the desktop | An installed command line older than the move |
-| Newest runs | `keep-project-version` answered `KEPT` at 17:11 (`1aea89c6`), and in every listed run that day | `keep-project-version` at 17:16 (`dce18064`), `open-project-version` at 17:17 (`6f8e1651`) and 18:21 (`bfeed07d`) |
-| First step that differs | `found-opened` opens the credential | `found-opened` finds no entry: `DECLARED_PROVIDER_TARGET_MISSING:entry` |
-| `SFX_PROJECT_STORE_MONGODB` stored there | 30 December, runs `5fa99491` and `d1591327` | never; its last credential write was 30 October |
+| The MongoDB credential doesn't resolve: `DECLARED_PROVIDER_TARGET_MISSING:entry` | `open-project-version` (`6f8e1651`, `bfeed07d`) and `keep-project-version` (`dce18064`), at the step that opens it | `SFX_PROJECT_STORE_MONGODB` is not in the credential store this session reaches |
+| `HOST_TARGET_AUTHORITY_UNAVAILABLE` (X14), before any run starts | `author-provider`, 13 of 13. Other calls met it now and then and passed when repeated | not established |
+| `Maximum impersonation nesting level exceeded (limit 32)` | the first MSFT call (`0b974ed7`) | probably a database connection reused without a reset; not confirmed |
 
-**Cause.** Each host keeps its own credential store. The MongoDB reference was stored only through the first. The
-failing step uses the same provider, `sfx-vault-secret-service-reference`, that had just opened
-`SFX_IDENTITY_DATABASE` on that host. So the provider and the caller's sign-in both work there. Only the entry is
-missing. This isn't the 30 December defect, where a fault in the vault handling looked like a missing
-credential: that was in an older provider, and this one is the fix.
+**The credential.** The same capabilities answered `KEPT` from the web app that day, as late as 17:11 (`1aea89c6`). The
+identity database shows that the reference was stored twice, on 30 December (`5fa99491`, `d1591327`), both times from there.
+The stores are separate and reconciled by hand, so the reference never reached this one. In the same failing run, the same
+provider had just opened `SFX_IDENTITY_DATABASE`. The sign-in, the provider and the rule all work, and the entry is missing.
+A declared reference has to resolve the same way wherever the estate runs, and here it doesn't.
 
-**What the comparison leaves open.** Both hosts read one estate, but the working host's runs keep no circuit digest, so
-that the two ran the same declaration isn't shown by digest. The working step, `found-opened`, is inferred from its
-answer, because its trace couldn't be read from the older host. On 1 January the working host also answered
-`open-project-version` with `MONGODB_REQUEST_REFUSED` (`c653d6d6`). There MongoDB itself refused, and why is not established.
+**X14.** The provider review was refused again in under a second just after the host came back from a restart, so stale
+connections don't explain it.
 
-**What breaks.** A declared credential reference should resolve the same way on every host that runs the estate. It
-doesn't, because the stores are separate and are reconciled by hand.
-
-**An earlier version of this record named the failing host wrongly.** It isn't the one kept for rollback on 5 December. It
-is the composite host, recorded as [retired on 1 November](../kernel-target-deployment.md), and it still answers.
-
-Two more reasons to send it no change:
-
-- It refused `author-provider` on all nine admissions with `HOST_TARGET_AUTHORITY_UNAVAILABLE` (X14). Before a run it reads
-  the capability's providers one by one, and one of those reads fails. Which one is not established.
-- Run `f7d65c11-8dc8-48b8-ae47-248f0aa055aa` was admitted as `sql-database-reader` but ran `append-run-trace-chunks`, and
-  that answer came back as the read's own. The five source answers each name their own contract and case.
-
-**The smallest correction** is to make the remaining calls through the host that holds the reference. Nothing new is
-needed: no credential, no store, no provider change.
+**Check each answer.** Run `f7d65c11-8dc8-48b8-ae47-248f0aa055aa` was admitted as `sql-database-reader` but ran
+`append-run-trace-chunks`, and returned that answer. At least 40 of 68,120 kept runs show the same mix-up, mostly with
+the host's own record-keeping. So press one call at a time, check that the answer names its own contract, and read every
+change back.
 
 ## What is left, in order
 
-1. **Use the host that holds the reference.** See [why](#why-mongodb-works-from-one-host-and-not-the-other).
+1. **Repair the first two faults** in [what stops the staging run](#what-stops-the-staging-run): the missing MongoDB
+   reference, and the refusal of `author-provider`.
 2. **Declare the provider.** Review it with `author-provider`, then its library, port, identity and binding, one
    receipt at a time. The binding goes on `run-declared-graph`, which every provider-backed capability uses.
    `author-provider` has not yet been asked about a provider with no credential.
