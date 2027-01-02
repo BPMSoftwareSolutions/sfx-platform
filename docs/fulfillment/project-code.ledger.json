@@ -2,22 +2,8 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "8b2a874af0d05878d8b88304ba7f772899996099",
-  "changed": [
-   "docs/features.md",
-   "live-circuit/circuit/agent/frontend/contracts/interface/native-project-reading.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/contracts/interface/open-project-in-language-request.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.contract.json",
-   "live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.feature",
-   "live-circuit/circuit/agent/js/native.js",
-   "live-circuit/circuit/agent/js/open-project-in-language.sej.json",
-   "live-circuit/circuit/agent/registry.json",
-   "live-circuit/circuit/web-assets.mjs",
-   "tools/frontend-kernel/page/consumer-bases.mjs",
-   "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
-   "tools/frontend-kernel/page/fixtures/consumers/open-native-project.json",
-   "tools/fulfillment/rules.json"
-  ]
+  "commit": "f89fd3faab8de74249d969f68c24840ce41703b9",
+  "changed": []
  },
  "experience": {
   "path": "live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json",

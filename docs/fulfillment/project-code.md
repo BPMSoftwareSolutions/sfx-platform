@@ -2,7 +2,7 @@
 
 Computed by `node tools/fulfillment/fulfillment.mjs project-code` from the experience contract (`live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json`), its write-ups, its contracts, the design replay (`docs/coverage/scenario-resolution.evidence.json`, 148 scenarios held when collected) and the kept results of the suites it ran. The rules are [rules.json](../../tools/fulfillment/rules.json); [the README](README.md) says how a level is reached. Nothing here is typed: change the evidence and run the gate again.
 
-Evidence collected at `8b2a874a` with 13 paths changed in the working tree (`docs/features.md`, `live-circuit/circuit/agent/frontend/contracts/interface/native-project-reading.v1.schema.json`, `live-circuit/circuit/agent/frontend/contracts/interface/open-project-in-language-request.v1.schema.json`, `live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.contract.json`, `live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.feature`, `live-circuit/circuit/agent/js/native.js`, `live-circuit/circuit/agent/js/open-project-in-language.sej.json`, `live-circuit/circuit/agent/registry.json`, `live-circuit/circuit/web-assets.mjs`, `tools/frontend-kernel/page/consumer-bases.mjs`, `tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json`, `tools/frontend-kernel/page/fixtures/consumers/open-native-project.json`, `tools/fulfillment/rules.json`). Suite `consumer-fixtures`: 278 ok, 0 failed, 4 todo.
+Evidence collected at `f89fd3fa`. Suite `consumer-fixtures`: 278 ok, 0 failed, 4 todo.
 
 ## The experience: MISSING
 
