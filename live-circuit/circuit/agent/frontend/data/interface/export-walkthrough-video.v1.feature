@@ -1,0 +1,125 @@
+@capability:export-walkthrough-video.v1
+Feature: Say what a walkthrough's video is written as, and that nothing left the machine
+  As an engineer who has recorded a walkthrough
+  I want the video written at full size with its captions and its chapters as files of their own, each named by digest
+  So that I can watch it, read what it says, and decide myself whether to publish it.
+
+  A video is written at the full size the export names, and no smaller. Its captions and its chapters are files of their own, written only where the recording holds them: captions off writes no caption file, and a file the settings do not write is never there. Each file is named by its own digest. A caption is spoken only from a caption there is: narration with captions off speaks nothing, and a chapter with nothing to say is neither written nor spoken. Exporting sends nothing anywhere: publishing it is the engineer's own act and no part of this.
+    # Stands in: The recording window of Project code, after the engineer has reviewed the chapters and their captions.
+    # Boundary: It decides what the export is, from the recording, the settings and the files written. It writes no file, speaks nothing and sends nothing: the names, digests and sizes are handed to it.
+  # export-walkthrough-video: Video producer. Never upload or publish a file; start a run.
+
+  Background:
+    Given the input export-walkthrough-video-request.v1
+      | field       | type    | what it is                                                                                                   | schema                                                                                                                                                                                                                                                                                                    |
+      | walkthrough | string  | The walkthrough the recording is of, by its id.                                                              | {"type":"string","pattern":"^[a-z][a-z0-9-]{0,79}$"}                                                                                                                                                                                                                                                      |
+      | recording   | string  | The recording it is made from, by digest.                                                                    | {"type":"string","pattern":"^[0-9a-f]{64}$"}                                                                                                                                                                                                                                                              |
+      | chapters    | array   | Each chapter of the recording: its step, the second it starts at, and the caption that is written and spoken. | {"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["id","at","caption"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,79}$"},"at":{"type":"integer","minimum":0},"caption":{"type":"string","maxLength":400}}}}               |
+      | captions    | boolean | Whether the recording holds its captions.                                                                    | {"type":"boolean"}                                                                                                                                                                                                                                                                                        |
+      | narration   | boolean | Whether each caption is spoken.                                                                              | {"type":"boolean"}                                                                                                                                                                                                                                                                                        |
+      | wants       | array   | Each file the export writes, and the setting it needs on. Nothing where it is always written.                 | {"type":"array","minItems":1,"maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["name","when"],"properties":{"name":{"type":"string","minLength":1,"maxLength":120},"when":{"type":["string","null"],"enum":["captions","narration",null]}}}}                                  |
+      | files       | array   | Each file written, by name and by its own digest.                                                            | {"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["name","digest"],"properties":{"name":{"type":"string","minLength":1,"maxLength":120},"digest":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}}                                                              |
+      | width       | integer | The width of a frame, as written.                                                                            | {"type":"integer","minimum":1}                                                                                                                                                                                                                                                                            |
+      | height      | integer | The height of a frame, as written.                                                                           | {"type":"integer","minimum":1}                                                                                                                                                                                                                                                                            |
+      | frame       | object  | The full size the export names.                                                                              | {"type":"object","additionalProperties":false,"required":["width","height"],"properties":{"width":{"type":"integer","minimum":1},"height":{"type":"integer","minimum":1}}}                                                                                                                                 |
+      | seconds     | integer | How long it plays.                                                                                           | {"type":"integer","minimum":0}                                                                                                                                                                                                                                                                            |
+      | uploaded    | boolean | Whether anything was sent anywhere.                                                                          | {"type":"boolean"}                                                                                                                                                                                                                                                                                        |
+    When the recording is written as a video with its captions and its chapters
+    Then it ends at one of its outcomes in walkthrough-video-reading.v1
+      | outcome      | classification | what it means                                                                                                       | decided by                   |
+      | WRITTEN      | success        | Written at full size, with every file these settings write and no other, each by its own digest, and nothing sent.    | made.status is "WRITTEN"     |
+      | UNSPOKEN     | failure        | Narration is on with captions off, so there is nothing to speak from and nothing is spoken.                           | made.status is "UNSPOKEN"    |
+      | UNCAPTIONED  | failure        | A chapter has nothing to say, so it could be neither written nor spoken. The answer names it.                         | made.status is "UNCAPTIONED" |
+      | UNWRITTEN    | failure        | A file these settings write is missing, or one they do not write is there. The answer names it.                       | made.status is "UNWRITTEN"   |
+      | UNSIZED      | failure        | A frame is not the full size the export names.                                                                        | made.status is "UNSIZED"     |
+      | SENT         | failure        | Something was sent somewhere. Exporting never uploads.                                                                | made.status is "SENT"        |
+    And it calls its providers
+      | step    | provider                             | kind   | takes                                  | spec                                 | what it is asked for                                                                                |
+      | asked   | sda-authority-transformation-port.v1 | module | export-walkthrough-video-request.v1    | sda-authority-transformation-port.v1 | Say which files these settings write, which of them is missing, which is there uninvited, and which chapter has nothing to say. |
+      | checked | sda-authority-transformation-port.v1 | module | export-walkthrough-video-request.v1    | sda-authority-transformation-port.v1 | Say how many captions are spoken, and whether a frame is the full size the export names.             |
+      | made    | sda-authority-transformation-port.v1 | module | export-walkthrough-video-request.v1    | sda-authority-transformation-port.v1 | Say what the export is: written, or what stopped it.                                                 |
+      | ended   | sda-authority-transformation-port.v1 | module | export-walkthrough-video-request.v1    | sda-authority-transformation-port.v1 | Answer the video, naming each file by digest and the recording it came from.                         |
+
+  @scenario:export-video @providers:sda-authority-transformation-port.v1
+  Scenario: Write the video with its captions and chapters
+    Given a whole recording with its captions as the engineer left them
+    When the recording is written as a video with its captions and its chapters
+    Then the video is at the full size the export names, its captions and chapters files of their own
+    And each file is named by its own digest, and the answer names the recording it came from
+
+    Examples: the fixtures that prove it
+      | fixture                    |
+      | Packing at the counter     |
+      | Captions off, so no captions file |
+
+  @scenario:speak-from-captions @providers:sda-authority-transformation-port.v1
+  Scenario: Narration with no caption to speak from
+    Given narration is on and the recording holds no captions
+    When the recording is written as a video with its captions and its chapters
+    Then the answer says nothing is spoken, and how many captions it spoke
+
+    Examples: the fixtures that prove it
+      | fixture                           |
+      | Narration with nothing to speak   |
+
+  @scenario:caption-every-chapter @providers:sda-authority-transformation-port.v1
+  Scenario: A chapter with nothing to say
+    Given a chapter whose caption the engineer left empty
+    When the recording is written as a video with its captions and its chapters
+    Then the answer names that chapter, and nothing is written for it
+
+    Examples: the fixtures that prove it
+      | fixture                     |
+      | A chapter with no caption   |
+
+  @scenario:write-each-file @providers:sda-authority-transformation-port.v1
+  Scenario: The files written are the ones these settings write
+    Given a file these settings write that is not there, or one they do not write that is
+    When the recording is written as a video with its captions and its chapters
+    Then the answer names it and says the video was not written
+
+    Examples: the fixtures that prove it
+      | fixture                         |
+      | The caption file was not written |
+      | A caption file nobody asked for  |
+
+  @scenario:write-at-full-size @providers:sda-authority-transformation-port.v1
+  Scenario: A frame smaller than the export names
+    Given frames written at less than the full size
+    When the recording is written as a video with its captions and its chapters
+    Then the answer says it is not the size the export names
+
+    Examples: the fixtures that prove it
+      | fixture           |
+      | Written at 1280   |
+
+  @scenario:send-nothing @providers:sda-authority-transformation-port.v1
+  Scenario: Something was sent somewhere
+    Given a file that left the machine
+    When the recording is written as a video with its captions and its chapters
+    Then the answer says so, and the export is never a publication
+
+    Examples: the fixtures that prove it
+      | fixture           |
+      | It was uploaded   |
+
+    #@rule asked.needs = map(filter(wants,f,if(equals(f.when,"captions"),equals(captions,true),if(equals(f.when,"narration"),equals(narration,true),true))),f,f.name)
+    #@rule asked.names = map(files,f,f.name)
+    #@rule asked.missing = filter(needs,n,equals(includes(names,n),false))
+    #@rule asked.extra = filter(names,n,equals(includes(needs,n),false))
+    #@rule asked.bare = filter(chapters,c,equals(length(trim(c.caption)),0))
+    #@rule asked = {needs:needs,names:names,missing:missing,extra:extra,bare:map(bare,c,c.id),count:length(files),chapters:length(chapters)}
+    #@rule checked.dumb = if(equals(narration,true),equals(captions,false),false)
+    #@rule checked = {spoken:if(equals(narration,true),if(equals(captions,true),length(chapters),0),0),unsized:equals(equals(json-canonical([width,height]),json-canonical([frame.width,frame.height])),false),off:add(length(asked.missing),length(asked.extra)),bare:length(asked.bare),dumb:dumb}
+    #@rule made.status = if(equals(uploaded,true),"SENT",if(equals(checked.unsized,true),"UNSIZED",if(greater-than(checked.bare,0),"UNCAPTIONED",if(equals(checked.dumb,true),"UNSPOKEN",if(greater-than(checked.off,0),"UNWRITTEN","WRITTEN")))))
+    #@rule made = {status:status,holds:equals(status,"WRITTEN")}
+    #@rule ended = {contractId:"walkthrough-video-reading.v1",status:made.status,walkthrough:walkthrough,recording:recording,files:files,width:width,height:height,seconds:seconds,spoken:checked.spoken,chapters:asked.chapters,uploaded:uploaded,holds:made.holds,missing:join(slice(asked.missing,0,1)),extra:join(slice(asked.extra,0,1)),uncaptioned:join(slice(asked.bare,0,1))}
+    #@answer {"type":"object","additionalProperties":false,"required":["contractId","status","walkthrough","recording","files","width","height","seconds","spoken","chapters","uploaded","holds","missing","extra","uncaptioned"],"properties":{"contractId":{"const":"walkthrough-video-reading.v1"},"status":{"enum":["WRITTEN","UNSPOKEN","UNCAPTIONED","UNWRITTEN","UNSIZED","SENT"]},"walkthrough":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,79}$","description":"The walkthrough the recording is of."},"recording":{"type":"string","pattern":"^[0-9a-f]{64}$","description":"The recording it was made from, by digest."},"files":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["name","digest"],"properties":{"name":{"type":"string","minLength":1,"maxLength":120},"digest":{"type":"string","pattern":"^[0-9a-f]{64}$"}}},"description":"Each file written, by name and by its own digest."},"width":{"type":"integer","minimum":1,"description":"The width of a frame, as written."},"height":{"type":"integer","minimum":1,"description":"The height of a frame, as written."},"seconds":{"type":"integer","minimum":0,"description":"How long it plays."},"spoken":{"type":"integer","minimum":0,"description":"How many captions are spoken. None where there are no captions to speak from."},"chapters":{"type":"integer","minimum":0,"description":"How many chapters it covers."},"uploaded":{"type":"boolean","description":"Whether anything was sent anywhere. Exporting never uploads."},"holds":{"type":"boolean","description":"Whether the video is written as these settings write it."},"missing":{"type":"string","maxLength":120,"description":"The first file these settings write that is not there."},"extra":{"type":"string","maxLength":120,"description":"The first file that is there and that these settings do not write."},"uncaptioned":{"type":"string","maxLength":80,"description":"The first chapter with nothing to say."}}}
+    #@case {"label":"Packing at the counter","given":{"walkthrough":"use-packing-at-the-counter","recording":"d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7","chapters":[{"id":"open","at":0,"caption":"Open the Counter project, a Node app."},{"id":"find","at":6,"caption":"Type what you need where the call goes."},{"id":"choose","at":16,"caption":"Choose Checkout’s published packing rule."},{"id":"pin","at":23,"caption":"Pin version 1.0.0, so this project stays on the revision Checkout approved."},{"id":"insert","at":32,"caption":"Preview the binding, add the client library and insert it."},{"id":"build","at":44,"caption":"Build the project."},{"id":"one","at":50,"caption":"One unit goes out on its own."},{"id":"two","at":58,"caption":"Two units go out together."}],"captions":true,"narration":true,"wants":[{"name":"packing-at-the-counter.mp4","when":null},{"name":"packing-at-the-counter.srt","when":"captions"},{"name":"packing-at-the-counter-chapters.txt","when":null}],"files":[{"name":"packing-at-the-counter.mp4","digest":"94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"},{"name":"packing-at-the-counter.srt","digest":"7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"},{"name":"packing-at-the-counter-chapters.txt","digest":"7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"}],"width":1920,"height":1080,"frame":{"width":1920,"height":1080},"seconds":66,"uploaded":false},"outcome":"WRITTEN","check":{"status":"WRITTEN","holds":true,"spoken":8,"chapters":8,"seconds":66,"missing":"","extra":"","uncaptioned":""}}
+    #@case {"label":"Captions off, so no captions file","given":{"walkthrough":"use-packing-at-the-counter","recording":"d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7","chapters":[{"id":"open","at":0,"caption":"Open the Counter project, a Node app."},{"id":"build","at":44,"caption":"Build the project."}],"captions":false,"narration":false,"wants":[{"name":"packing-at-the-counter.mp4","when":null},{"name":"packing-at-the-counter.srt","when":"captions"},{"name":"packing-at-the-counter-chapters.txt","when":null}],"files":[{"name":"packing-at-the-counter.mp4","digest":"94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"},{"name":"packing-at-the-counter-chapters.txt","digest":"7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"}],"width":1920,"height":1080,"frame":{"width":1920,"height":1080},"seconds":66,"uploaded":false},"outcome":"WRITTEN","check":{"status":"WRITTEN","holds":true,"spoken":0,"chapters":2}}
+    #@case {"label":"Narration with nothing to speak","given":{"walkthrough":"use-packing-at-the-counter","recording":"d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7","chapters":[{"id":"open","at":0,"caption":"Open the Counter project, a Node app."},{"id":"build","at":44,"caption":"Build the project."}],"captions":false,"narration":true,"wants":[{"name":"packing-at-the-counter.mp4","when":null},{"name":"packing-at-the-counter.srt","when":"captions"},{"name":"packing-at-the-counter-chapters.txt","when":null}],"files":[{"name":"packing-at-the-counter.mp4","digest":"94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"},{"name":"packing-at-the-counter-chapters.txt","digest":"7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"}],"width":1920,"height":1080,"frame":{"width":1920,"height":1080},"seconds":66,"uploaded":false},"outcome":"UNSPOKEN","check":{"status":"UNSPOKEN","holds":false,"spoken":0}}
+    #@case {"label":"A chapter with no caption","given":{"walkthrough":"use-packing-at-the-counter","recording":"d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7","chapters":[{"id":"open","at":0,"caption":"Open the Counter project, a Node app."},{"id":"build","at":44,"caption":"   "}],"captions":true,"narration":true,"wants":[{"name":"packing-at-the-counter.mp4","when":null},{"name":"packing-at-the-counter.srt","when":"captions"},{"name":"packing-at-the-counter-chapters.txt","when":null}],"files":[{"name":"packing-at-the-counter.mp4","digest":"94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"},{"name":"packing-at-the-counter.srt","digest":"7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"},{"name":"packing-at-the-counter-chapters.txt","digest":"7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"}],"width":1920,"height":1080,"frame":{"width":1920,"height":1080},"seconds":66,"uploaded":false},"outcome":"UNCAPTIONED","check":{"status":"UNCAPTIONED","uncaptioned":"build"}}
+    #@case {"label":"The caption file was not written","given":{"walkthrough":"use-packing-at-the-counter","recording":"d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7","chapters":[{"id":"open","at":0,"caption":"Open the Counter project, a Node app."}],"captions":true,"narration":true,"wants":[{"name":"packing-at-the-counter.mp4","when":null},{"name":"packing-at-the-counter.srt","when":"captions"},{"name":"packing-at-the-counter-chapters.txt","when":null}],"files":[{"name":"packing-at-the-counter.mp4","digest":"94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"},{"name":"packing-at-the-counter-chapters.txt","digest":"7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"}],"width":1920,"height":1080,"frame":{"width":1920,"height":1080},"seconds":66,"uploaded":false},"outcome":"UNWRITTEN","check":{"status":"UNWRITTEN","missing":"packing-at-the-counter.srt","extra":""}}
+    #@case {"label":"A caption file nobody asked for","given":{"walkthrough":"use-packing-at-the-counter","recording":"d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7","chapters":[{"id":"open","at":0,"caption":"Open the Counter project, a Node app."}],"captions":false,"narration":false,"wants":[{"name":"packing-at-the-counter.mp4","when":null},{"name":"packing-at-the-counter.srt","when":"captions"},{"name":"packing-at-the-counter-chapters.txt","when":null}],"files":[{"name":"packing-at-the-counter.mp4","digest":"94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"},{"name":"packing-at-the-counter.srt","digest":"7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"},{"name":"packing-at-the-counter-chapters.txt","digest":"7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"}],"width":1920,"height":1080,"frame":{"width":1920,"height":1080},"seconds":66,"uploaded":false},"outcome":"UNWRITTEN","check":{"status":"UNWRITTEN","missing":"","extra":"packing-at-the-counter.srt"}}
+    #@case {"label":"Written at 1280","given":{"walkthrough":"use-packing-at-the-counter","recording":"d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7","chapters":[{"id":"open","at":0,"caption":"Open the Counter project, a Node app."}],"captions":true,"narration":true,"wants":[{"name":"packing-at-the-counter.mp4","when":null},{"name":"packing-at-the-counter.srt","when":"captions"},{"name":"packing-at-the-counter-chapters.txt","when":null}],"files":[{"name":"packing-at-the-counter.mp4","digest":"94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"},{"name":"packing-at-the-counter.srt","digest":"7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"},{"name":"packing-at-the-counter-chapters.txt","digest":"7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"}],"width":1280,"height":720,"frame":{"width":1920,"height":1080},"seconds":66,"uploaded":false},"outcome":"UNSIZED","check":{"status":"UNSIZED","width":1280,"height":720}}
+    #@case {"label":"It was uploaded","given":{"walkthrough":"use-packing-at-the-counter","recording":"d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7","chapters":[{"id":"open","at":0,"caption":"Open the Counter project, a Node app."}],"captions":true,"narration":true,"wants":[{"name":"packing-at-the-counter.mp4","when":null},{"name":"packing-at-the-counter.srt","when":"captions"},{"name":"packing-at-the-counter-chapters.txt","when":null}],"files":[{"name":"packing-at-the-counter.mp4","digest":"94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"},{"name":"packing-at-the-counter.srt","digest":"7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"},{"name":"packing-at-the-counter-chapters.txt","digest":"7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"}],"width":1920,"height":1080,"frame":{"width":1920,"height":1080},"seconds":66,"uploaded":true},"outcome":"SENT","check":{"status":"SENT","uploaded":true,"holds":false}}

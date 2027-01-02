@@ -2,20 +2,21 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "1024c83257fbb8991bf053dd37f39e056a0610da",
+  "commit": "42d3b3010f7bc1d0bc434b8559883a28b03ef945",
   "changed": [
    "docs/features.md",
-   "live-circuit/circuit/agent/frontend/contracts/interface/compare-native-results-request.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/contracts/interface/native-comparison-reading.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/data/interface/compare-native-results.v1.contract.json",
-   "live-circuit/circuit/agent/frontend/data/interface/compare-native-results.v1.feature",
-   "live-circuit/circuit/agent/js/compare-native-results.sej.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/export-walkthrough-video-request.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/walkthrough-video-reading.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/data/interface/export-walkthrough-video.v1.contract.json",
+   "live-circuit/circuit/agent/frontend/data/interface/export-walkthrough-video.v1.feature",
+   "live-circuit/circuit/agent/js/export-walkthrough-video.sej.json",
+   "live-circuit/circuit/agent/js/native-walk.js",
    "live-circuit/circuit/agent/js/native.js",
    "live-circuit/circuit/agent/registry.json",
    "live-circuit/circuit/web-assets.mjs",
    "tools/frontend-kernel/page/consumer-bases.mjs",
    "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
-   "tools/frontend-kernel/page/fixtures/consumers/compare-native-results.json",
+   "tools/frontend-kernel/page/fixtures/consumers/export-walkthrough-video.json",
    "tools/fulfillment/rules.json"
   ]
  },
@@ -214,6 +215,10 @@
      "sha256": "c39456e3b58a5edbcf418cb3bbfa8ce7f88f8663937fb612049637ce603448fb"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/export-walkthrough-video.json",
+     "sha256": "358d33b11ceaa1b893ebd5c62ede42c254323eb2e6f2c6725737f9edfd4dd715"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/inference-model.json",
      "sha256": "6a6a3d97b86f65dce4963562a78e37a97f20661d3506eaa958c1986d1878331c"
     },
@@ -298,7 +303,7 @@
      "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
     }
    ],
-   "ok": 296,
+   "ok": 302,
    "failed": 0,
    "todo": 4
   }
@@ -604,6 +609,48 @@
    "clause": "/then/1",
    "id": "gherkin-scaffold",
    "result": "todo"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "export-walkthrough-video",
+   "clause": "/never/0",
+   "id": "video-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "export-walkthrough-video",
+   "clause": "/then/0",
+   "id": "video-written",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "export-walkthrough-video",
+   "clause": "/then/1",
+   "id": "video-spoken",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "export-walkthrough-video",
+   "clause": "/then/2",
+   "id": "video-by-digest",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "export-walkthrough-video",
+   "clause": "/never/0",
+   "id": "video-sends-nothing",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "export-walkthrough-video",
+   "clause": "/never/1",
+   "id": "video-no-run",
+   "result": "ok"
   },
   {
    "suite": "consumer-fixtures",

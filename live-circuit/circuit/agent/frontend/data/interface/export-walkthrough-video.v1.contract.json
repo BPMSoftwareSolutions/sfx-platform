@@ -1,0 +1,69 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A video is written at the full size the export names, and no smaller. Its captions and its chapters are files of their own, written only where the recording holds them: captions off writes no caption file, and a file the settings do not write is never there. Each file is named by its own digest. A caption is spoken only from a caption there is: narration with captions off speaks nothing, and a chapter with nothing to say is neither written nor spoken. Exporting sends nothing anywhere: publishing it is the engineer's own act and no part of this.",
+ "feature": "frontend/data/interface/export-walkthrough-video.v1.feature",
+ "service": {
+  "id": "export-walkthrough-video",
+  "title": "Say what a walkthrough's video is written as, and that nothing left the machine",
+  "consumer": "An engineer who has recorded a walkthrough",
+  "goal": "I can watch it, read what it says, and decide myself whether to publish it.",
+  "surface": "The recording window of Project code, after the engineer has reviewed the chapters and their captions.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Video producer.",
+    "by": [
+     "export-walkthrough-video"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It decides what the export is, from the recording, the settings and the files written. It writes no file, speaks nothing and sends nothing: the names, digests and sizes are handed to it."
+ },
+ "consumers": [
+  {
+   "id": "export-walkthrough-video",
+   "word": "Video producer",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "export-walkthrough-video-request.v1"
+   ],
+   "produces": [
+    "walkthrough-video-reading.v1"
+   ],
+   "serves": [
+    "export-video",
+    "speak-from-captions",
+    "caption-every-chapter",
+    "write-each-file",
+    "write-at-full-size",
+    "send-nothing"
+   ],
+   "given": [
+    "a whole recording with its captions as the engineer left them",
+    "narration is on and the recording holds no captions",
+    "a chapter whose caption the engineer left empty",
+    "a file these settings write that is not there, or one they do not write that is",
+    "frames written at less than the full size",
+    "a file that left the machine"
+   ],
+   "when": [
+    "the recording is written as a video with its captions and its chapters"
+   ],
+   "then": [
+    "Say which files these settings write, which of them is missing, which is there uninvited, and which chapter has nothing to say.",
+    "Say how many captions are spoken, and whether a frame is the full size the export names.",
+    "Say what the export is: written, or what stopped it.",
+    "Answer the video, naming each file by digest and the recording it came from."
+   ],
+   "never": [
+    "upload or publish a file",
+    "start a run"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

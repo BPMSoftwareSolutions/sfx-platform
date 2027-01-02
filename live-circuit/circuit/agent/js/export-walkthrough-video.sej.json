@@ -1,0 +1,1638 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/export-walkthrough-video.sej.json",
+  "feature": "agent/frontend/data/interface/export-walkthrough-video.v1.feature",
+  "module": {
+    "sources": {
+      "export-walkthrough-video": {
+        "id": "export-walkthrough-video",
+        "intent": "A video is written at the full size the export names, and no smaller. Its captions and its chapters are files of their own, written only where the recording holds them: captions off writes no caption file, and a file the settings do not write is never there. Each file is named by its own digest. A c",
+        "given": [
+          {
+            "name": "walkthrough",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$"
+            }
+          },
+          {
+            "name": "recording",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "chapters",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "at",
+                  "caption"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                  },
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "caption": {
+                    "type": "string",
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "captions",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "narration",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "wants",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "when"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "when": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "captions",
+                      "narration",
+                      null
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "files",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "digest"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "width",
+            "type": "integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "height",
+            "type": "integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "frame",
+            "type": "object",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "width",
+                "height"
+              ],
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          {
+            "name": "seconds",
+            "type": "integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "uploaded",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "asked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "needs": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "wants"
+                    },
+                    "as": "f",
+                    "where": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "when"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "captions"
+                        }
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "captions"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "f",
+                            "path": "when"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "narration"
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "narration"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": true
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      }
+                    }
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "path",
+                    "from": "f",
+                    "path": "name"
+                  }
+                },
+                "names": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "files"
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "path",
+                    "from": "f",
+                    "path": "name"
+                  }
+                },
+                "missing": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "needs",
+                    "path": ""
+                  },
+                  "as": "n",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "from": "names",
+                        "path": ""
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "n",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "extra": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "names",
+                    "path": ""
+                  },
+                  "as": "n",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "from": "needs",
+                        "path": ""
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "n",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "bare": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "chapters"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "trim",
+                        "value": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "caption"
+                        }
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "needs": {
+                    "op": "path",
+                    "from": "needs",
+                    "path": ""
+                  },
+                  "names": {
+                    "op": "path",
+                    "from": "names",
+                    "path": ""
+                  },
+                  "missing": {
+                    "op": "path",
+                    "from": "missing",
+                    "path": ""
+                  },
+                  "extra": {
+                    "op": "path",
+                    "from": "extra",
+                    "path": ""
+                  },
+                  "bare": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "bare",
+                      "path": ""
+                    },
+                    "as": "c",
+                    "value": {
+                      "op": "path",
+                      "from": "c",
+                      "path": "id"
+                    }
+                  },
+                  "count": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "files"
+                    }
+                  },
+                  "chapters": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "chapters"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "checked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "dumb": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "narration"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "captions"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "spoken": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "narration"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "captions"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      },
+                      "then": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "chapters"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "unsized": {
+                    "op": "equals",
+                    "left": {
+                      "op": "equals",
+                      "left": {
+                        "op": "json-canonical",
+                        "value": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "path",
+                              "path": "width"
+                            },
+                            {
+                              "op": "path",
+                              "path": "height"
+                            }
+                          ]
+                        }
+                      },
+                      "right": {
+                        "op": "json-canonical",
+                        "value": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "path",
+                              "path": "frame.width"
+                            },
+                            {
+                              "op": "path",
+                              "path": "frame.height"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "off": {
+                    "op": "add",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "asked.missing"
+                      }
+                    },
+                    "right": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "asked.extra"
+                      }
+                    }
+                  },
+                  "bare": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.bare"
+                    }
+                  },
+                  "dumb": {
+                    "op": "path",
+                    "from": "dumb",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "uploaded"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "SENT"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "checked.unsized"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "UNSIZED"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "path",
+                          "path": "checked.bare"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "UNCAPTIONED"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "checked.dumb"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": true
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "UNSPOKEN"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "path",
+                              "path": "checked.off"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 0
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "UNWRITTEN"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "WRITTEN"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "holds": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "WRITTEN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "walkthrough-video-reading.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "walkthrough": {
+                  "op": "path",
+                  "path": "walkthrough"
+                },
+                "recording": {
+                  "op": "path",
+                  "path": "recording"
+                },
+                "files": {
+                  "op": "path",
+                  "path": "files"
+                },
+                "width": {
+                  "op": "path",
+                  "path": "width"
+                },
+                "height": {
+                  "op": "path",
+                  "path": "height"
+                },
+                "seconds": {
+                  "op": "path",
+                  "path": "seconds"
+                },
+                "spoken": {
+                  "op": "path",
+                  "path": "checked.spoken"
+                },
+                "chapters": {
+                  "op": "path",
+                  "path": "asked.chapters"
+                },
+                "uploaded": {
+                  "op": "path",
+                  "path": "uploaded"
+                },
+                "holds": {
+                  "op": "path",
+                  "path": "made.holds"
+                },
+                "missing": {
+                  "op": "join",
+                  "value": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.missing"
+                    },
+                    "from": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "to": {
+                      "op": "literal",
+                      "value": 1
+                    }
+                  }
+                },
+                "extra": {
+                  "op": "join",
+                  "value": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.extra"
+                    },
+                    "from": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "to": {
+                      "op": "literal",
+                      "value": 1
+                    }
+                  }
+                },
+                "uncaptioned": {
+                  "op": "join",
+                  "value": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.bare"
+                    },
+                    "from": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "to": {
+                      "op": "literal",
+                      "value": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "WRITTEN",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "WRITTEN"
+              }
+            }
+          },
+          {
+            "id": "UNSPOKEN",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNSPOKEN"
+              }
+            }
+          },
+          {
+            "id": "UNCAPTIONED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNCAPTIONED"
+              }
+            }
+          },
+          {
+            "id": "UNWRITTEN",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNWRITTEN"
+              }
+            }
+          },
+          {
+            "id": "UNSIZED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNSIZED"
+              }
+            }
+          },
+          {
+            "id": "SENT",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "SENT"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Packing at the counter",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "recording": "d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+              "chapters": [
+                {
+                  "id": "open",
+                  "at": 0,
+                  "caption": "Open the Counter project, a Node app."
+                },
+                {
+                  "id": "find",
+                  "at": 6,
+                  "caption": "Type what you need where the call goes."
+                },
+                {
+                  "id": "choose",
+                  "at": 16,
+                  "caption": "Choose Checkout’s published packing rule."
+                },
+                {
+                  "id": "pin",
+                  "at": 23,
+                  "caption": "Pin version 1.0.0, so this project stays on the revision Checkout approved."
+                },
+                {
+                  "id": "insert",
+                  "at": 32,
+                  "caption": "Preview the binding, add the client library and insert it."
+                },
+                {
+                  "id": "build",
+                  "at": 44,
+                  "caption": "Build the project."
+                },
+                {
+                  "id": "one",
+                  "at": 50,
+                  "caption": "One unit goes out on its own."
+                },
+                {
+                  "id": "two",
+                  "at": 58,
+                  "caption": "Two units go out together."
+                }
+              ],
+              "captions": true,
+              "narration": true,
+              "wants": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "when": null
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "when": "captions"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "when": null
+                }
+              ],
+              "files": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "digest": "94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "digest": "7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "digest": "7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+                }
+              ],
+              "width": 1920,
+              "height": 1080,
+              "frame": {
+                "width": 1920,
+                "height": 1080
+              },
+              "seconds": 66,
+              "uploaded": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "WRITTEN",
+              "check": {
+                "status": "WRITTEN",
+                "holds": true,
+                "spoken": 8,
+                "chapters": 8,
+                "seconds": 66,
+                "missing": "",
+                "extra": "",
+                "uncaptioned": ""
+              }
+            }
+          },
+          {
+            "label": "Captions off, so no captions file",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "recording": "d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+              "chapters": [
+                {
+                  "id": "open",
+                  "at": 0,
+                  "caption": "Open the Counter project, a Node app."
+                },
+                {
+                  "id": "build",
+                  "at": 44,
+                  "caption": "Build the project."
+                }
+              ],
+              "captions": false,
+              "narration": false,
+              "wants": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "when": null
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "when": "captions"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "when": null
+                }
+              ],
+              "files": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "digest": "94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "digest": "7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+                }
+              ],
+              "width": 1920,
+              "height": 1080,
+              "frame": {
+                "width": 1920,
+                "height": 1080
+              },
+              "seconds": 66,
+              "uploaded": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "WRITTEN",
+              "check": {
+                "status": "WRITTEN",
+                "holds": true,
+                "spoken": 0,
+                "chapters": 2
+              }
+            }
+          },
+          {
+            "label": "Narration with nothing to speak",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "recording": "d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+              "chapters": [
+                {
+                  "id": "open",
+                  "at": 0,
+                  "caption": "Open the Counter project, a Node app."
+                },
+                {
+                  "id": "build",
+                  "at": 44,
+                  "caption": "Build the project."
+                }
+              ],
+              "captions": false,
+              "narration": true,
+              "wants": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "when": null
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "when": "captions"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "when": null
+                }
+              ],
+              "files": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "digest": "94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "digest": "7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+                }
+              ],
+              "width": 1920,
+              "height": 1080,
+              "frame": {
+                "width": 1920,
+                "height": 1080
+              },
+              "seconds": 66,
+              "uploaded": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNSPOKEN",
+              "check": {
+                "status": "UNSPOKEN",
+                "holds": false,
+                "spoken": 0
+              }
+            }
+          },
+          {
+            "label": "A chapter with no caption",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "recording": "d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+              "chapters": [
+                {
+                  "id": "open",
+                  "at": 0,
+                  "caption": "Open the Counter project, a Node app."
+                },
+                {
+                  "id": "build",
+                  "at": 44,
+                  "caption": "   "
+                }
+              ],
+              "captions": true,
+              "narration": true,
+              "wants": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "when": null
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "when": "captions"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "when": null
+                }
+              ],
+              "files": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "digest": "94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "digest": "7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "digest": "7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+                }
+              ],
+              "width": 1920,
+              "height": 1080,
+              "frame": {
+                "width": 1920,
+                "height": 1080
+              },
+              "seconds": 66,
+              "uploaded": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNCAPTIONED",
+              "check": {
+                "status": "UNCAPTIONED",
+                "uncaptioned": "build"
+              }
+            }
+          },
+          {
+            "label": "The caption file was not written",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "recording": "d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+              "chapters": [
+                {
+                  "id": "open",
+                  "at": 0,
+                  "caption": "Open the Counter project, a Node app."
+                }
+              ],
+              "captions": true,
+              "narration": true,
+              "wants": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "when": null
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "when": "captions"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "when": null
+                }
+              ],
+              "files": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "digest": "94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "digest": "7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+                }
+              ],
+              "width": 1920,
+              "height": 1080,
+              "frame": {
+                "width": 1920,
+                "height": 1080
+              },
+              "seconds": 66,
+              "uploaded": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNWRITTEN",
+              "check": {
+                "status": "UNWRITTEN",
+                "missing": "packing-at-the-counter.srt",
+                "extra": ""
+              }
+            }
+          },
+          {
+            "label": "A caption file nobody asked for",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "recording": "d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+              "chapters": [
+                {
+                  "id": "open",
+                  "at": 0,
+                  "caption": "Open the Counter project, a Node app."
+                }
+              ],
+              "captions": false,
+              "narration": false,
+              "wants": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "when": null
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "when": "captions"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "when": null
+                }
+              ],
+              "files": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "digest": "94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "digest": "7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "digest": "7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+                }
+              ],
+              "width": 1920,
+              "height": 1080,
+              "frame": {
+                "width": 1920,
+                "height": 1080
+              },
+              "seconds": 66,
+              "uploaded": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNWRITTEN",
+              "check": {
+                "status": "UNWRITTEN",
+                "missing": "",
+                "extra": "packing-at-the-counter.srt"
+              }
+            }
+          },
+          {
+            "label": "Written at 1280",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "recording": "d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+              "chapters": [
+                {
+                  "id": "open",
+                  "at": 0,
+                  "caption": "Open the Counter project, a Node app."
+                }
+              ],
+              "captions": true,
+              "narration": true,
+              "wants": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "when": null
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "when": "captions"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "when": null
+                }
+              ],
+              "files": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "digest": "94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "digest": "7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "digest": "7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+                }
+              ],
+              "width": 1280,
+              "height": 720,
+              "frame": {
+                "width": 1920,
+                "height": 1080
+              },
+              "seconds": 66,
+              "uploaded": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNSIZED",
+              "check": {
+                "status": "UNSIZED",
+                "width": 1280,
+                "height": 720
+              }
+            }
+          },
+          {
+            "label": "It was uploaded",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "recording": "d0da1ba93e60a952852574d4169bae4eb3bf507f2d1f99f2a55997c8aa9fa6d7",
+              "chapters": [
+                {
+                  "id": "open",
+                  "at": 0,
+                  "caption": "Open the Counter project, a Node app."
+                }
+              ],
+              "captions": true,
+              "narration": true,
+              "wants": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "when": null
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "when": "captions"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "when": null
+                }
+              ],
+              "files": [
+                {
+                  "name": "packing-at-the-counter.mp4",
+                  "digest": "94d853ab14cb4528b9272578da696a6820bed44149ea075b6d1f6c2b0fed6eb8"
+                },
+                {
+                  "name": "packing-at-the-counter.srt",
+                  "digest": "7878a49cbf7ee2ec971309ce04883cb2b025f015ed147cb2b1ed8969354ba6c8"
+                },
+                {
+                  "name": "packing-at-the-counter-chapters.txt",
+                  "digest": "7aed8480b95e3f7348e1094141a09d3754123fb5500e55819a050aa6e411f4cc"
+                }
+              ],
+              "width": 1920,
+              "height": 1080,
+              "frame": {
+                "width": 1920,
+                "height": 1080
+              },
+              "seconds": 66,
+              "uploaded": true
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "SENT",
+              "check": {
+                "status": "SENT",
+                "uploaded": true,
+                "holds": false
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "walkthrough",
+            "recording",
+            "files",
+            "width",
+            "height",
+            "seconds",
+            "spoken",
+            "chapters",
+            "uploaded",
+            "holds",
+            "missing",
+            "extra",
+            "uncaptioned"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "walkthrough-video-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "WRITTEN",
+                "UNSPOKEN",
+                "UNCAPTIONED",
+                "UNWRITTEN",
+                "UNSIZED",
+                "SENT"
+              ]
+            },
+            "walkthrough": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$",
+              "description": "The walkthrough the recording is of."
+            },
+            "recording": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The recording it was made from, by digest."
+            },
+            "files": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "digest"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              },
+              "description": "Each file written, by name and by its own digest."
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The width of a frame, as written."
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The height of a frame, as written."
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How long it plays."
+            },
+            "spoken": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many captions are spoken. None where there are no captions to speak from."
+            },
+            "chapters": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many chapters it covers."
+            },
+            "uploaded": {
+              "type": "boolean",
+              "description": "Whether anything was sent anywhere. Exporting never uploads."
+            },
+            "holds": {
+              "type": "boolean",
+              "description": "Whether the video is written as these settings write it."
+            },
+            "missing": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The first file these settings write that is not there."
+            },
+            "extra": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The first file that is there and that these settings do not write."
+            },
+            "uncaptioned": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "The first chapter with nothing to say."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "export-walkthrough-video": {
+          "says": "exportWalkthroughVideo",
+          "source": "export-walkthrough-video",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "exportWalkthroughVideo",
+      "out": {
+        "exportWalkthroughVideo": "export-walkthrough-video"
+      },
+      "construct": [
+        {
+          "port": "export-walkthrough-video",
+          "type": "function",
+          "params": [
+            {
+              "name": "walkthrough",
+              "mode": "value"
+            },
+            {
+              "name": "recording",
+              "mode": "value"
+            },
+            {
+              "name": "chapters",
+              "mode": "value"
+            },
+            {
+              "name": "captions",
+              "mode": "value"
+            },
+            {
+              "name": "narration",
+              "mode": "value"
+            },
+            {
+              "name": "wants",
+              "mode": "value"
+            },
+            {
+              "name": "files",
+              "mode": "value"
+            },
+            {
+              "name": "width",
+              "mode": "value"
+            },
+            {
+              "name": "height",
+              "mode": "value"
+            },
+            {
+              "name": "frame",
+              "mode": "value"
+            },
+            {
+              "name": "seconds",
+              "mode": "value"
+            },
+            {
+              "name": "uploaded",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

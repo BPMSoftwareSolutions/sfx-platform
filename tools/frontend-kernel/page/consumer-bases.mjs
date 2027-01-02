@@ -65,6 +65,7 @@ import REC_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/
 import RECORDING from '../../../live-circuit/circuit/agent/frontend/contracts/flow/recording.v1.schema.json' with { type: 'json' };
 import RULE_READING from '../../../live-circuit/circuit/agent/frontend/contracts/flow/rule-reading.v1.schema.json' with { type: 'json' };
 import COMPARISON from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-comparison.v1.schema.json' with { type: 'json' };
+import VIDEO from '../../../live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-video.v1.schema.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 // The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
@@ -857,7 +858,7 @@ async function serviceOf({ scene, change }) {
 
 // ------------------------------------------------------------------ the walkthrough, the live run and the recording
 
-const FLOW = { project: inlined(NATIVE_REQUEST), reading: inlined(RULE_READING), comparison: inlined(COMPARISON), built: inlined(NATIVE_BUILD), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
+const FLOW = { project: inlined(NATIVE_REQUEST), reading: inlined(RULE_READING), comparison: inlined(COMPARISON), built: inlined(NATIVE_BUILD), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST), video: inlined(VIDEO) };
 /** The scene played to a beat, then the presses a change names made through the page's own hooks. @param {string} scene @param {any} change */
 function played(scene, change) {
   const beats = beatsOf(D.scenes[scene]), i = change.beat ? beats.findIndex((/** @type {any} */ b) => b.id === change.beat) : 0;
@@ -1099,12 +1100,43 @@ async function recorderOf({ scene, change }) {
   if (!result) return { answer: { status: says[r.status] ?? 'UNRECORDED', chapters: r.chapters.length, masked: r.masks.length, reason: null } };
   return { answer: { ...result, status: result.status === D.native.outcomes.recorded ? endsAt(scene) : result.status, reason: null } };
 }
+/**
+ * A recording written as a video (export-walkthrough-video, whose rules are export-walkthrough-video.v1): the record scene played to a
+ * beat. What was written is held to walkthrough-video.v1, so an unchanged case crosses its handoff with the recorder's own product. Four
+ * guards earn the labels: every file it names is one these settings write and each is named by its own digest, every frame is the full
+ * size the export names, no value of a field the engineer may not unmask is in any caption it speaks or writes, and nothing was sent
+ * anywhere and no run was started.
+ */
+async function producerOf({ scene, change }) {
+  const s = played(scene, change), r = s.nat.rec, R = D.native.recording;
+  if (!r) throw Error('NO_RECORDING');
+  const docs = natDocs(D, s);
+  if (!docs.video) return { answer: { status: 'UNEXPORTED', files: 0, seconds: 0, reason: null } };
+  holding(docs, [['recording', FLOW.recording, 'RECORDING_INVALID'], ['video', FLOW.video, 'VIDEO_INVALID']]);
+  // Every file it names is one these settings write, each by its own digest, and no file they do not write is there.
+  const wants = R.export.files.filter((/** @type {any} */ f) => !f.when || r[f.when]).map((/** @type {any} */ f) => f.name);
+  const names = docs.video.files.map((/** @type {any} */ f) => f.name);
+  if (canonical([...names].sort()) !== canonical([...wants].sort())) throw Error('ANOTHER_SET_OF_FILES');
+  for (const f of docs.video.files) if (f.digest !== sha256(canonical([f.name, { chapters: r.chapters, captions: r.captions, narration: r.narration, masks: r.masks }]))) throw Error('NOT_ITS_OWN_DIGEST: ' + f.name);
+  // Every frame is the full size the export names, and the video is of the recording that was kept.
+  if (docs.video.width !== R.export.width || docs.video.height !== R.export.height) throw Error('NOT_THE_FULL_SIZE');
+  if (docs.video.recording !== sha256(canonical(docs.recording))) throw Error('ANOTHER_RECORDING');
+  // A caption it speaks or writes holds no value of a field the engineer may not unmask.
+  const said = canonical(docs.recording.chapters.map((/** @type {any} */ c) => c.caption));
+  for (const f of R.fields) if (f.sample && docs.recording.masks.includes(f.id) && said.includes(f.sample)) throw Error('MASKED_VALUE_SPOKEN: ' + f.id);
+  // Exporting sends nothing anywhere and starts no run: publishing it is the engineer's own act and no part of this.
+  if (docs.video.uploaded !== false) throw Error('SENT_SOMEWHERE');
+  if (s.nat.runs.length !== played(scene, { beat: change.beat }).nat.runs.length) throw Error('STARTED_A_RUN');
+  const result = docs.results?.[D.native.contracts.recResult];
+  return { answer: { ...result, status: result.status === D.native.outcomes.recorded ? endsAt(scene) : result.status,
+    files: docs.video.files.length, seconds: docs.video.seconds, reason: null } };
+}
 /** The second a step of the walkthrough starts at: the ones before it, each as long as it plays. @param {number} i */
 const atOf = (i) => D.native.walk.steps.slice(0, i).reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x.seconds, 0);
 
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
 export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
-  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, extractor: extractorOf, comparer: comparerOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, extractor: extractorOf, comparer: comparerOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf, producer: producerOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

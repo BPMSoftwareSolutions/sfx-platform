@@ -217,9 +217,14 @@ export function walkData(D, s) {
       at: at >= 0 ? clock(atOf(D, at)) : '', chapter: at >= 0 ? all[at].word : '', replays: r.replays, files: r.exported?.files.length ?? 0, names: r.exported?.files.map((/** @type {any} */ f) => f.name).join(', ') ?? '', digest: r.exported ? r.exported.digest.slice(7, 17) : '', uploaded: 0 } : null,
   };
 }
+/** What `recording-result.v1` calls a recording whose video was not written. Its own enum's word, never the page's. */
+const UNRECORDED = 'UNRECORDED', WRITTEN = 'WRITTEN';
+/** A digest without its algorithm, as the circuits take it. @param {string} d */
+const bare = (d) => String(d).replace(/^sha256:/, '');
 /** The documents the walkthrough and the recording answer, and what each ends on so far (results, by contract). @param {any} D @param {any} s */
 export function walkDocs(D, s, api) {
   const n = s.nat, C = D.native.contracts, W = D.native.walk, R = D.native.recording, w = n.walk, r = n.rec, results = /** @type {Record<string, any>} */ ({}), out = /** @type {Record<string, any>} */ ({ results }), ref = (/** @type {any} */ x) => ({ contract: x.contractId, digest: sha256(canonical(x)) });
+  let written = null;
   if (w?.mode) {
     out.walkRequest = { contractId: C.walkRequest, project: W.project, walkthrough: W.id, mode: w.mode, approved: w.approved, allows: W.scope.allows, never: W.scope.never };
     const step = nextOf(D, w), last = w.done.at(-1);
@@ -233,8 +238,17 @@ export function walkDocs(D, s, api) {
     if (r.chapters.length) {
       const { contractId: _c, status: _s, says: _y, ...held } = recordingOf(D, s, api);
       out.recording = { contractId: C.recording, ...held };
-      if (r.exported) out.video = { contractId: C.video, recording: sha256(canonical(out.recording)), files: r.exported.files, width: R.export.width, height: R.export.height, seconds: r.exported.seconds, uploaded: false };
-      if (out.video) results[C.recResult] = { status: D.native.outcomes.recorded, project: W.project, recording: ref(out.recording), video: ref(out.video), chapters: r.chapters.length, replays: r.replays, invoked: 0, uploaded: false };
+      // What the video is written as — which files these settings write, each by its own digest, how much is spoken and that nothing was
+      // sent — is the video producer's answer, never the page's own.
+      if (r.exported) {
+        const v = api.exportWalkthroughVideo(W.id, bare(sha256(canonical(out.recording))), out.recording.chapters.map((/** @type {any} */ c) => ({ id: c.id, at: c.at, caption: c.caption })),
+          r.captions, r.narration, R.export.files.map((/** @type {any} */ f) => ({ name: f.name, when: f.when ?? null })),
+          r.exported.files.map((/** @type {any} */ f) => ({ name: f.name, digest: bare(f.digest) })), R.export.width, R.export.height,
+          { width: R.export.width, height: R.export.height }, r.exported.seconds, false);
+        out.video = { contractId: C.video, recording: `sha256:${v.recording}`, files: v.files.map((/** @type {any} */ f) => ({ name: f.name, digest: `sha256:${f.digest}` })), width: v.width, height: v.height, seconds: v.seconds, uploaded: v.uploaded };
+        written = v.status;
+      }
+      if (out.video) results[C.recResult] = { status: written === WRITTEN ? D.native.outcomes.recorded : UNRECORDED, project: W.project, recording: ref(out.recording), video: ref(out.video), chapters: r.chapters.length, replays: r.replays, invoked: 0, uploaded: false };
     }
   }
   return out;

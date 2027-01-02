@@ -44,6 +44,7 @@ const { openProjectInLanguage } = await openSej('agent/js/open-project-in-langua
 const { buildNativeProject } = await openSej('agent/js/build-native-project.sej.json');
 const { readNativeRule } = await openSej('agent/js/read-native-rule.sej.json');
 const { compareNativeResults } = await openSej('agent/js/compare-native-results.sej.json');
+const { exportWalkthroughVideo } = await openSej('agent/js/export-walkthrough-video.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -427,7 +428,7 @@ export function reuseOf(D, n) {
 // ------------------------------------------------------------------ the presses
 
 /** The workspace's own hooks, as the walkthrough presses them: the ones a person uses, never another path. */
-const HOOKS = { natPress, natType, natField, natData, walkPage, holdRecording };
+const HOOKS = { natPress, natType, natField, natData, walkPage, holdRecording, exportWalkthroughVideo };
 /** The states a walkthrough's press passes through, each with how long it stands; null where it plays nothing. @param {any} D @param {any} s @param {string} id */
 export const natFrames = (D, s, id) => walkFrames(D, s, id, HOOKS);
 

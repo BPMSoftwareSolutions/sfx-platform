@@ -1,0 +1,61 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "export-walkthrough-video",
+  "about": "A recording written as a video (live-circuit/circuit/agent/js/export-walkthrough-video.sej.json, from frontend/data/interface/export-walkthrough-video.v1.feature): the record scene played to a beat, what was written held to walkthrough-video.v1 (consumer-bases.mjs, producerOf). Four guards earn the labels: every file it names is one these settings write and each is named by its own digest, every frame is the full size the export names, no value of a field the engineer may not unmask is in any caption it speaks or writes, and nothing was sent anywhere and the presses it takes leave the workspace's runs as they stood. A case ends on the scene's success once the video is written, else on UNEXPORTED while nothing has been.",
+  "fixtures": [
+    {
+      "id": "video-base",
+      "label": "Nothing is written and nothing sent while the engineer is still choosing what to capture",
+      "clause": "/never/0",
+      "scene": "record",
+      "subject": "producer",
+      "change": {},
+      "expect": "UNEXPORTED"
+    },
+    {
+      "id": "video-written",
+      "label": "The video is written at full size, its captions and its chapters files of their own",
+      "clause": "/then/0",
+      "scene": "record",
+      "subject": "producer",
+      "change": { "beat": "export-video" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "video-spoken",
+      "label": "Narration speaks only from captions there are, one for every chapter, and none holds a masked value",
+      "clause": "/then/1",
+      "scene": "record",
+      "subject": "producer",
+      "change": { "beat": "record-savings" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "video-by-digest",
+      "label": "Each file is named by its own digest, and the answer names the recording it came from",
+      "clause": "/then/2",
+      "scene": "record",
+      "subject": "producer",
+      "change": { "beat": "export-video" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "video-sends-nothing",
+      "label": "Exporting sends nothing anywhere: publishing it stays the engineer's own act",
+      "clause": "/never/0",
+      "scene": "record",
+      "subject": "producer",
+      "change": { "beat": "record-savings" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "video-no-run",
+      "label": "Writing the video starts no run: the workspace's runs stand as they stood",
+      "clause": "/never/1",
+      "scene": "record",
+      "subject": "producer",
+      "change": { "beat": "export-video" },
+      "expect": "RECORDED"
+    }
+  ]
+}

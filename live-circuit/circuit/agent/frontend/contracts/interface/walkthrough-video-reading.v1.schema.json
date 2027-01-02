@@ -1,0 +1,122 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/walkthrough-video-reading.v1.json",
+ "title": "Say what a walkthrough's video is written as, and that nothing left the machine: what it came to",
+ "description": "A video is written at the full size the export names, and no smaller. Its captions and its chapters are files of their own, written only where the recording holds them: captions off writes no caption file, and a file the settings do not write is never there. Each file is named by its own digest. A caption is spoken only from a caption there is: narration with captions off speaks nothing, and a chapter with nothing to say is neither written nor spoken. Exporting sends nothing anywhere: publishing it is the engineer's own act and no part of this.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "walkthrough",
+  "recording",
+  "files",
+  "width",
+  "height",
+  "seconds",
+  "spoken",
+  "chapters",
+  "uploaded",
+  "holds",
+  "missing",
+  "extra",
+  "uncaptioned"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walkthrough-video-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "WRITTEN",
+    "UNSPOKEN",
+    "UNCAPTIONED",
+    "UNWRITTEN",
+    "UNSIZED",
+    "SENT"
+   ]
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough the recording is of."
+  },
+  "recording": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The recording it was made from, by digest."
+  },
+  "files": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "digest"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   },
+   "description": "Each file written, by name and by its own digest."
+  },
+  "width": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "The width of a frame, as written."
+  },
+  "height": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "The height of a frame, as written."
+  },
+  "seconds": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How long it plays."
+  },
+  "spoken": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many captions are spoken. None where there are no captions to speak from."
+  },
+  "chapters": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many chapters it covers."
+  },
+  "uploaded": {
+   "type": "boolean",
+   "description": "Whether anything was sent anywhere. Exporting never uploads."
+  },
+  "holds": {
+   "type": "boolean",
+   "description": "Whether the video is written as these settings write it."
+  },
+  "missing": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "The first file these settings write that is not there."
+  },
+  "extra": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "The first file that is there and that these settings do not write."
+  },
+  "uncaptioned": {
+   "type": "string",
+   "maxLength": 80,
+   "description": "The first chapter with nothing to say."
+  }
+ }
+}
