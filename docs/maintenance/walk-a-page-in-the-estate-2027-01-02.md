@@ -37,6 +37,10 @@ Each came from a run that showed the old walk was wrong.
 - **An address names a page or nothing.** A hosted browser could have been sent to its own files. The request, the step and the provider
   each refuse anything but a path of this application or a web address.
 - **Where no browser can be had, nothing is listed as pressed.**
+- **An answer about something else makes nothing.** The walk compares each answer with the step it asked for: the same control, the same
+  action, the text a fill typed, and a status that agrees with itself. Otherwise the step asked for is named as not made. The step holds the
+  browser to the same rule, in the order it asked. [#103](https://github.com/BPMSoftwareSolutions/sfx-platform/issues/103) found this by
+  comparing the walk with a second implementation in Node. Until then the walk answered `WALKED` when another control had been pressed.
 
 ## Evidence
 
@@ -44,8 +48,11 @@ Every case holds an answer recorded from a browser: this checkout's web page, or
 
 | Checked | Result |
 | --- | --- |
-| The cases of the two features, on the frontend kernel | 18 of 18 and 24 of 24 hold |
-| The two declarations a release writes, run step by step as the estate runs them, on the same cases | The same answer in all 42 |
+| The cases of the two features, on the frontend kernel | 19 of 19 and 26 of 26 hold |
+| The two declarations a release writes, run step by step as the estate runs them, on the same cases | The same answer in all 45 |
+| Every recorded answer, against the contract of what gave it | All 91 steps and 57 browser answers meet it |
+| The same answers, contradicted one fact at a time | None is counted as made. [The check](../../live-circuit/circuit/kernel/walk.test.mjs) stays in the repository |
+| Live preview in Project code, on staging | Foundry opened, one press, a field filled and read back: `WALKED` |
 | The page's host, in a real page | Nine walks end as their scenarios say. A typed password is nowhere in the answer |
 | The desktop's own windows, through `sfx walk` | Five walks end as their scenarios say, one with a picture |
 | The provider's four cases | 4 of 4 hold |
@@ -55,6 +62,27 @@ Every case holds an answer recorded from a browser: this checkout's web page, or
 [Prepare a capability's declaration](../../live-circuit/circuit/agent/frontend/data/interface/prepare-capability-declaration.feature)
 could release only a circuit that called nothing, or the project store. It now also writes the declaration of a circuit that drives the
 hosted browser, and of one that calls a declared capability once for each item. Each earlier release still comes out with the same digest.
+
+All three were published, then activated, on staging from their Release windows on 2 January 2027.
+
+| Released | State on staging |
+| --- | --- |
+| The provider `sfx-hosted-browser` | Published and bound |
+| `walk-one-step` | Published and activated |
+| `walk-a-page` | Published and activated. It replaced the revision of 1 January, which could only refuse a walk |
+
+To go back, select the earlier revision of `walk-a-page`:
+`sha256:ca11e89ef85b7b1ba8b797ff4b4eac431d5a352b5ef5c85013a5f5700fa0a344`.
+
+### What the release showed
+
+- **The provider's review refused its first source.** The review allows no source that names a password. The code read one from the
+  connection's address by that name. No secret was in it. It now reads the sign-in part of the address whole, and the review passed. The
+  Release window showed only `INCOMPLETE`, never the review's reason.
+- **The first walk failed before it reached a browser.** The estate runs a walk in one language, picked from the providers its own
+  declaration names. `walk-a-page` named none, so it started in C#, and its step's provider is in Python:
+  `PROVIDER_LANGUAGE_UNAVAILABLE`, in run `9289eb0c-94dd-1be8-e196-32c33395f2ee`. A declaration that calls a capability now also names
+  each provider that capability needs, and asks it nothing. The rule is in the release, so every later caller gets it.
 
 ## Not established yet
 

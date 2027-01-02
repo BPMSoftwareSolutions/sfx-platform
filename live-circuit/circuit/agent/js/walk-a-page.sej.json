@@ -856,9 +856,370 @@
                     "items": []
                   }
                 },
+                "due": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "asked.steps"
+                  },
+                  "as": "s",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "does": {
+                        "op": "path",
+                        "from": "s",
+                        "path": "does"
+                      },
+                      "control": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "s",
+                              "path": "name"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "s",
+                          "path": "name"
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "s",
+                          "path": "does"
+                        }
+                      },
+                      "asks": {
+                        "op": "path",
+                        "from": "s",
+                        "path": "text"
+                      },
+                      "saw": {
+                        "op": "find",
+                        "from": {
+                          "op": "map",
+                          "from": {
+                            "op": "path",
+                            "from": "saw",
+                            "path": ""
+                          },
+                          "as": "m",
+                          "value": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "mIndex",
+                                "path": ""
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "sIndex",
+                                "path": ""
+                              }
+                            },
+                            "then": {
+                              "op": "path",
+                              "from": "m",
+                              "path": ""
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": null
+                            }
+                          }
+                        },
+                        "as": "n",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "n",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "proved": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "due",
+                    "path": ""
+                  },
+                  "as": "d",
+                  "value": {
+                    "op": "merge",
+                    "values": [
+                      {
+                        "op": "path",
+                        "from": "d",
+                        "path": ""
+                      },
+                      {
+                        "op": "object",
+                        "fields": {
+                          "proof": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "d",
+                                "path": "saw.done"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": true
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "path",
+                                  "from": "d",
+                                  "path": "does"
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": "fill"
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "d",
+                                    "path": "saw.kind"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "password"
+                                  }
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": true
+                                },
+                                "else": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "d",
+                                    "path": "saw.text"
+                                  },
+                                  "right": {
+                                    "op": "path",
+                                    "from": "d",
+                                    "path": "asks"
+                                  }
+                                }
+                              },
+                              "else": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "d",
+                                    "path": "does"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "read"
+                                  }
+                                },
+                                "then": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "type",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "d",
+                                      "path": "saw.text"
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "string"
+                                  }
+                                },
+                                "else": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "path",
+                                      "from": "d",
+                                      "path": "does"
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": "picture"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "from": "d",
+                                        "path": "saw.picture"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": "string"
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": true
+                                  }
+                                }
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": true
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "held": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "proved",
+                    "path": ""
+                  },
+                  "as": "d",
+                  "value": {
+                    "op": "merge",
+                    "values": [
+                      {
+                        "op": "path",
+                        "from": "d",
+                        "path": ""
+                      },
+                      {
+                        "op": "object",
+                        "fields": {
+                          "same": {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "path",
+                                  "from": "d",
+                                  "path": "saw.does"
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "from": "d",
+                                  "path": "does"
+                                }
+                              },
+                              "then": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "path",
+                                  "from": "d",
+                                  "path": "saw.control"
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "from": "d",
+                                  "path": "control"
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "d",
+                                    "path": "saw.status"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "MADE"
+                                  }
+                                },
+                                "right": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "d",
+                                    "path": "saw.done"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": true
+                                  }
+                                }
+                              },
+                              "then": {
+                                "op": "path",
+                                "from": "d",
+                                "path": "proof"
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
                 "open": {
                   "op": "path",
-                  "from": "saw",
+                  "from": "held",
                   "path": "0"
                 },
                 "came": {
@@ -884,7 +1245,7 @@
                         {
                           "op": "path",
                           "from": "open",
-                          "path": "status"
+                          "path": "saw.status"
                         }
                       ]
                     }
@@ -894,10 +1255,10 @@
                   "op": "filter",
                   "from": {
                     "op": "path",
-                    "from": "saw",
+                    "from": "held",
                     "path": ""
                   },
-                  "as": "s",
+                  "as": "d",
                   "where": {
                     "op": "if",
                     "when": {
@@ -925,34 +1286,56 @@
                       },
                       "value": {
                         "op": "path",
-                        "from": "s",
+                        "from": "d",
                         "path": "does"
                       }
                     },
                     "then": {
-                      "op": "equals",
-                      "left": {
-                        "op": "includes",
-                        "in": {
-                          "op": "array",
-                          "items": [
-                            {
-                              "op": "literal",
-                              "value": "STOPPED"
-                            },
-                            {
-                              "op": "literal",
-                              "value": "NO_BROWSER"
-                            }
-                          ]
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "d",
+                            "path": "saw"
+                          }
                         },
-                        "value": {
-                          "op": "path",
-                          "from": "s",
-                          "path": "status"
+                        "right": {
+                          "op": "literal",
+                          "value": "object"
                         }
                       },
-                      "right": {
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "includes",
+                          "in": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "literal",
+                                "value": "STOPPED"
+                              },
+                              {
+                                "op": "literal",
+                                "value": "NO_BROWSER"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "op": "path",
+                            "from": "d",
+                            "path": "saw.status"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
                         "op": "literal",
                         "value": false
                       }
@@ -970,64 +1353,136 @@
                     "from": "tried",
                     "path": ""
                   },
-                  "as": "s",
+                  "as": "d",
                   "value": {
                     "op": "object",
                     "fields": {
                       "control": {
                         "op": "path",
-                        "from": "s",
+                        "from": "d",
                         "path": "control"
                       },
                       "does": {
                         "op": "path",
-                        "from": "s",
+                        "from": "d",
                         "path": "does"
                       },
                       "offered": {
-                        "op": "path",
-                        "from": "s",
-                        "path": "offered"
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "same"
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "saw.offered"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
                       },
                       "done": {
-                        "op": "path",
-                        "from": "s",
-                        "path": "done"
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "same"
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "saw.done"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
                       },
                       "at": {
                         "op": "path",
-                        "from": "s",
-                        "path": "at"
+                        "from": "d",
+                        "path": "saw.at"
                       },
                       "controls": {
                         "op": "path",
-                        "from": "s",
-                        "path": "controls"
+                        "from": "d",
+                        "path": "saw.controls"
                       },
                       "words": {
                         "op": "path",
-                        "from": "s",
-                        "path": "words"
+                        "from": "d",
+                        "path": "saw.words"
                       },
                       "text": {
-                        "op": "path",
-                        "from": "s",
-                        "path": "text"
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "same"
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "saw.text"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
                       },
                       "picture": {
-                        "op": "path",
-                        "from": "s",
-                        "path": "picture"
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "same"
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "saw.picture"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
                       },
                       "kind": {
-                        "op": "path",
-                        "from": "s",
-                        "path": "kind"
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "same"
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "saw.kind"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
+                        }
                       },
                       "says": {
-                        "op": "path",
-                        "from": "s",
-                        "path": "says"
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "same"
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "saw.says"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "The browser answered for a different step, so this one is not counted as made."
+                        }
                       }
                     }
                   }
@@ -1078,13 +1533,13 @@
                       "from": "tried",
                       "path": ""
                     },
-                    "as": "s",
+                    "as": "d",
                     "where": {
                       "op": "equals",
                       "left": {
                         "op": "path",
-                        "from": "s",
-                        "path": "status"
+                        "from": "d",
+                        "path": "saw.status"
                       },
                       "right": {
                         "op": "literal",
@@ -1117,7 +1572,7 @@
                       "left": {
                         "op": "path",
                         "from": "open",
-                        "path": "status"
+                        "path": "saw.status"
                       },
                       "right": {
                         "op": "literal",
@@ -1142,15 +1597,34 @@
                       "else": {
                         "op": "if",
                         "when": {
-                          "op": "equals",
-                          "left": {
-                            "op": "path",
-                            "from": "open",
-                            "path": "status"
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "open",
+                              "path": "saw.status"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "NOT_MADE"
+                            }
                           },
-                          "right": {
+                          "then": {
                             "op": "literal",
-                            "value": "NOT_MADE"
+                            "value": true
+                          },
+                          "else": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "open",
+                              "path": "same"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": false
+                            }
                           }
                         },
                         "then": {
@@ -1264,7 +1738,7 @@
                     "then": {
                       "op": "path",
                       "from": "open",
-                      "path": "at"
+                      "path": "saw.at"
                     },
                     "else": {
                       "op": "literal",
@@ -1284,12 +1758,12 @@
                         "controls": {
                           "op": "path",
                           "from": "open",
-                          "path": "controls"
+                          "path": "saw.controls"
                         },
                         "words": {
                           "op": "path",
                           "from": "open",
-                          "path": "words"
+                          "path": "saw.words"
                         }
                       }
                     },
@@ -6586,6 +7060,389 @@
                   }
                 ],
                 "notOffered": null
+              }
+            }
+          },
+          {
+            "label": "Read, not pressed",
+            "given": {
+              "address": "/circuit/estate-foundry",
+              "ready": "view:inspect",
+              "presses": [
+                "view:inspect",
+                "view:verify"
+              ],
+              "settle": 1,
+              "browser": "mine"
+            },
+            "answers": {
+              "made": [
+                {
+                  "contractId": "walk-one-step-result.v1",
+                  "status": "MADE",
+                  "does": "open",
+                  "control": "view:inspect",
+                  "offered": true,
+                  "done": true,
+                  "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify",
+                    "connect"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": null,
+                  "code": null
+                },
+                {
+                  "contractId": "walk-one-step-result.v1",
+                  "status": "MADE",
+                  "does": "read",
+                  "control": "view:inspect",
+                  "offered": true,
+                  "done": true,
+                  "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify",
+                    "connect"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                  "text": "Inspect",
+                  "picture": null,
+                  "kind": null,
+                  "says": null,
+                  "code": null
+                },
+                {
+                  "contractId": "walk-one-step-result.v1",
+                  "status": "MADE",
+                  "does": "press",
+                  "control": "view:verify",
+                  "offered": true,
+                  "done": true,
+                  "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Verify Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Original against circuit Open a repository at a specific commit to inspect its retained reconstruction. Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": null,
+                  "code": null
+                },
+                {
+                  "contractId": "walk-one-step-result.v1",
+                  "status": "MADE",
+                  "does": "close",
+                  "control": "close",
+                  "offered": true,
+                  "done": true,
+                  "at": null,
+                  "controls": [],
+                  "words": "",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": null,
+                  "code": null
+                }
+              ]
+            },
+            "expect": {
+              "outcome": "NOT_OFFERED",
+              "check": {
+                "contractId": "walk-a-page-result.v1",
+                "status": "NOT_OFFERED",
+                "why": null,
+                "address": "/circuit/estate-foundry",
+                "ready": "view:inspect",
+                "browser": "mine",
+                "ranIn": "mine",
+                "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                "opened": {
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify",
+                    "connect"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status"
+                },
+                "presses": [
+                  {
+                    "control": "view:inspect",
+                    "does": "press",
+                    "offered": false,
+                    "done": false,
+                    "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                    "controls": [
+                      "view:estate",
+                      "view:work",
+                      "view:repository",
+                      "view:inspect",
+                      "view:modules",
+                      "view:verify",
+                      "connect"
+                    ],
+                    "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                    "text": null,
+                    "picture": null,
+                    "kind": null,
+                    "says": "The browser answered for a different step, so this one is not counted as made."
+                  },
+                  {
+                    "control": "view:verify",
+                    "does": "press",
+                    "offered": true,
+                    "done": true,
+                    "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                    "controls": [
+                      "view:estate",
+                      "view:work",
+                      "view:repository",
+                      "view:inspect",
+                      "view:modules",
+                      "view:verify"
+                    ],
+                    "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Verify Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Original against circuit Open a repository at a specific commit to inspect its retained reconstruction. Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                    "text": null,
+                    "picture": null,
+                    "kind": null,
+                    "says": null
+                  }
+                ],
+                "notOffered": {
+                  "control": "view:inspect",
+                  "does": "press",
+                  "offered": false,
+                  "done": false,
+                  "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify",
+                    "connect"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": "The browser answered for a different step, so this one is not counted as made."
+                }
+              }
+            }
+          },
+          {
+            "label": "Another control pressed in its place",
+            "given": {
+              "address": "/circuit/estate-foundry",
+              "ready": "view:inspect",
+              "presses": [
+                "view:inspect",
+                "view:verify"
+              ],
+              "settle": 1,
+              "browser": "mine"
+            },
+            "answers": {
+              "made": [
+                {
+                  "contractId": "walk-one-step-result.v1",
+                  "status": "MADE",
+                  "does": "open",
+                  "control": "view:inspect",
+                  "offered": true,
+                  "done": true,
+                  "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify",
+                    "connect"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": null,
+                  "code": null
+                },
+                {
+                  "contractId": "walk-one-step-result.v1",
+                  "status": "MADE",
+                  "does": "press",
+                  "control": "view:modules",
+                  "offered": true,
+                  "done": true,
+                  "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Modules Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. From one method to its modules Open a repository at a specific commit to inspect its retained reconstruction. Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": null,
+                  "code": null
+                },
+                {
+                  "contractId": "walk-one-step-result.v1",
+                  "status": "MADE",
+                  "does": "press",
+                  "control": "view:verify",
+                  "offered": true,
+                  "done": true,
+                  "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Verify Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Original against circuit Open a repository at a specific commit to inspect its retained reconstruction. Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": null,
+                  "code": null
+                },
+                {
+                  "contractId": "walk-one-step-result.v1",
+                  "status": "MADE",
+                  "does": "close",
+                  "control": "close",
+                  "offered": true,
+                  "done": true,
+                  "at": null,
+                  "controls": [],
+                  "words": "",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": null,
+                  "code": null
+                }
+              ]
+            },
+            "expect": {
+              "outcome": "NOT_OFFERED",
+              "check": {
+                "contractId": "walk-a-page-result.v1",
+                "status": "NOT_OFFERED",
+                "why": null,
+                "address": "/circuit/estate-foundry",
+                "ready": "view:inspect",
+                "browser": "mine",
+                "ranIn": "mine",
+                "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                "opened": {
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify",
+                    "connect"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status"
+                },
+                "presses": [
+                  {
+                    "control": "view:inspect",
+                    "does": "press",
+                    "offered": false,
+                    "done": false,
+                    "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                    "controls": [
+                      "view:estate",
+                      "view:work",
+                      "view:repository",
+                      "view:inspect",
+                      "view:modules",
+                      "view:verify"
+                    ],
+                    "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Modules Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. From one method to its modules Open a repository at a specific commit to inspect its retained reconstruction. Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                    "text": null,
+                    "picture": null,
+                    "kind": null,
+                    "says": "The browser answered for a different step, so this one is not counted as made."
+                  },
+                  {
+                    "control": "view:verify",
+                    "does": "press",
+                    "offered": true,
+                    "done": true,
+                    "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                    "controls": [
+                      "view:estate",
+                      "view:work",
+                      "view:repository",
+                      "view:inspect",
+                      "view:modules",
+                      "view:verify"
+                    ],
+                    "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Verify Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Original against circuit Open a repository at a specific commit to inspect its retained reconstruction. Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                    "text": null,
+                    "picture": null,
+                    "kind": null,
+                    "says": null
+                  }
+                ],
+                "notOffered": {
+                  "control": "view:inspect",
+                  "does": "press",
+                  "offered": false,
+                  "done": false,
+                  "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                  "controls": [
+                    "view:estate",
+                    "view:work",
+                    "view:repository",
+                    "view:inspect",
+                    "view:modules",
+                    "view:verify"
+                  ],
+                  "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Modules Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. From one method to its modules Open a repository at a specific commit to inspect its retained reconstruction. Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                  "text": null,
+                  "picture": null,
+                  "kind": null,
+                  "says": "The browser answered for a different step, so this one is not counted as made."
+                }
               }
             }
           }

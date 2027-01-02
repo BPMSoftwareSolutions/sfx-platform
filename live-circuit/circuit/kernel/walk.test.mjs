@@ -3,7 +3,10 @@
 // what its press and its typing really do are only exercised in a page. Foundry is the screen that holds nobody's data.
 //   node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/kernel/walk.test.mjs
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { validate } from '../sej/js/schema.js';
+import { fixtureRun } from './js/kernel.js';
 import { webClient } from '../../../tools/coverage/clients.mjs';
 
 /** One walk, asked for from a page of its own, each step made by the page's host. No walk depends on another, so they are made together. */
@@ -50,4 +53,36 @@ test('the browser host opens a page, makes each step the circuit chooses and rea
   assert.deepEqual([typed.status, made(typed)], ['WALKED', ['view:vault', 'act:add', 'secret', 'crumb:catalogue'].map(c => [c, true, true])]);
   assert.ok(!JSON.stringify(typed).includes(TYPED), 'what was typed into a password field is nowhere in the answer');
   assert.deepEqual([picture.status, picture.presses.length, picture.presses[0].picture ?? null], ['NOT_OFFERED', 1, null]);
+});
+
+const source = async (/** @type {string} */ id) => JSON.parse(await readFile(new URL(`../agent/js/${id}.sej.json`, import.meta.url), 'utf8')).module.sources[id];
+
+// A recorded answer shows what a rule does with a true reply. Whether it would also believe a false one only shows once the reply is contradicted.
+test('a walk is never counted as made on an answer that contradicts what was asked', async () => {
+  const [walkSource, stepSource] = await Promise.all(['walk-a-page', 'walk-one-step'].map(source));
+  const ends = (/** @type {any} */ src, /** @type {any} */ c, /** @type {any} */ answers) => fixtureRun(src, { ...c, ...c.expect, answers }, { world: { [src.id]: src } });
+  const lies = {
+    'said not done': (/** @type {any} */ s) => { s.done = false; }, 'status says not made': (/** @type {any} */ s) => { s.status = 'NOT_MADE'; },
+    'another control': (/** @type {any} */ s) => { s.control += ', another'; }, 'another action': (/** @type {any} */ s) => { s.does = s.does === 'read' ? 'press' : 'read'; },
+  };
+  let asked = 0;
+  for (const c of walkSource.examples) {
+    for (const s of c.answers.made ?? []) assert.deepEqual(validate(stepSource.answer, s) ?? [], [], c.label + ': an answer the step could not have given');
+    if (c.expect.outcome !== 'WALKED') continue;
+    for (const [i, press] of ['', ...c.given.presses].entries()) for (const [lie, tell] of Object.entries(lies)) {
+      const answers = structuredClone(c.answers);
+      tell(answers.made[i]);
+      const { outcome, result } = await ends(walkSource, c, answers);
+      // The first step opens the page, so a screen nobody vouches for was never ready.
+      assert.deepEqual([outcome, result.notOffered?.control ?? null], i ? ['NOT_OFFERED', press.name ?? press.does ?? press] : ['NOT_READY', null], `${c.label}, step ${i}, ${lie}`);
+      asked++;
+    }
+  }
+  for (const c of stepSource.examples.filter((/** @type {any} */ e) => e.expect.outcome === 'MADE')) for (const step of ['seen', 'acted']) for (const i of c.answers[step].did.keys()) {
+    const answers = structuredClone(c.answers), { does } = answers[step].did[i];
+    answers[step].did[i] = { does: does === 'press' ? 'type' : 'press' };
+    assert.equal((await ends(stepSource, c, answers)).outcome, 'NOT_MADE', `${c.label}: ${does} answered as ${answers[step].did[i].does}`);
+    asked++;
+  }
+  assert.ok(asked > 100, 'every made step was contradicted');
 });

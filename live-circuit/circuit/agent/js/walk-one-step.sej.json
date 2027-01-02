@@ -1851,24 +1851,156 @@
                     "value": false
                   }
                 },
+                "kept": {
+                  "op": "every",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "object",
+                        "fields": {
+                          "do": {
+                            "op": "path",
+                            "path": "asked.do"
+                          },
+                          "to": {
+                            "op": "path",
+                            "path": "seen"
+                          }
+                        }
+                      },
+                      {
+                        "op": "object",
+                        "fields": {
+                          "do": {
+                            "op": "path",
+                            "path": "chosen.do"
+                          },
+                          "to": {
+                            "op": "path",
+                            "path": "acted"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "filter",
+                          "from": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "to.did"
+                          },
+                          "as": "d",
+                          "where": {
+                            "op": "some",
+                            "from": {
+                              "op": "filter",
+                              "from": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "do"
+                              },
+                              "as": "w",
+                              "where": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "path",
+                                  "from": "wIndex",
+                                  "path": ""
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "from": "dIndex",
+                                  "path": ""
+                                }
+                              }
+                            },
+                            "as": "n",
+                            "where": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "n",
+                                "path": "does"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "d",
+                                "path": "does"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "to.did"
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "to.answered"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "equals",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "to.did"
+                          }
+                        },
+                        "right": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "do"
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
                 "done": {
                   "op": "if",
                   "when": {
-                    "op": "equals",
-                    "left": {
-                      "op": "path",
-                      "path": "does"
-                    },
-                    "right": {
-                      "op": "literal",
-                      "value": "open"
-                    }
+                    "op": "path",
+                    "from": "kept",
+                    "path": ""
                   },
                   "then": {
-                    "op": "path",
-                    "path": "chosen.up"
-                  },
-                  "else": {
                     "op": "if",
                     "when": {
                       "op": "equals",
@@ -1878,23 +2010,12 @@
                       },
                       "right": {
                         "op": "literal",
-                        "value": "press"
+                        "value": "open"
                       }
                     },
                     "then": {
-                      "op": "equals",
-                      "left": {
-                        "op": "type",
-                        "value": {
-                          "op": "path",
-                          "from": "press",
-                          "path": ""
-                        }
-                      },
-                      "right": {
-                        "op": "literal",
-                        "value": "object"
-                      }
+                      "op": "path",
+                      "path": "chosen.up"
                     },
                     "else": {
                       "op": "if",
@@ -1906,13 +2027,23 @@
                         },
                         "right": {
                           "op": "literal",
-                          "value": "fill"
+                          "value": "press"
                         }
                       },
                       "then": {
-                        "op": "path",
-                        "from": "exact",
-                        "path": ""
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "press",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "object"
+                        }
                       },
                       "else": {
                         "op": "if",
@@ -1924,23 +2055,13 @@
                           },
                           "right": {
                             "op": "literal",
-                            "value": "read"
+                            "value": "fill"
                           }
                         },
                         "then": {
-                          "op": "equals",
-                          "left": {
-                            "op": "type",
-                            "value": {
-                              "op": "path",
-                              "from": "told",
-                              "path": ""
-                            }
-                          },
-                          "right": {
-                            "op": "literal",
-                            "value": "object"
-                          }
+                          "op": "path",
+                          "from": "exact",
+                          "path": ""
                         },
                         "else": {
                           "op": "if",
@@ -1952,7 +2073,7 @@
                             },
                             "right": {
                               "op": "literal",
-                              "value": "picture"
+                              "value": "read"
                             }
                           },
                           "then": {
@@ -1961,7 +2082,7 @@
                               "op": "type",
                               "value": {
                                 "op": "path",
-                                "from": "photo",
+                                "from": "told",
                                 "path": ""
                               }
                             },
@@ -1971,12 +2092,45 @@
                             }
                           },
                           "else": {
-                            "op": "literal",
-                            "value": true
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "path": "does"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "picture"
+                              }
+                            },
+                            "then": {
+                              "op": "equals",
+                              "left": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "photo",
+                                  "path": ""
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "object"
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": true
+                            }
                           }
                         }
                       }
                     }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
                   }
                 },
                 "status": {
@@ -2097,6 +2251,11 @@
                   "done": {
                     "op": "path",
                     "from": "done",
+                    "path": ""
+                  },
+                  "kept": {
+                    "op": "path",
+                    "from": "kept",
                     "path": ""
                   },
                   "text": {
@@ -2568,87 +2727,105 @@
                   "else": {
                     "op": "if",
                     "when": {
-                      "op": "if",
-                      "when": {
+                      "op": "equals",
+                      "left": {
                         "op": "path",
-                        "path": "chosen.secret"
+                        "path": "judged.kept"
                       },
-                      "then": {
-                        "op": "equals",
-                        "left": {
-                          "op": "path",
-                          "path": "does"
-                        },
-                        "right": {
-                          "op": "literal",
-                          "value": "read"
-                        }
-                      },
-                      "else": {
+                      "right": {
                         "op": "literal",
                         "value": false
                       }
                     },
                     "then": {
                       "op": "literal",
-                      "value": "A password is the person's own. A walk never reads one back."
+                      "value": "The browser answered for something it was not asked."
                     },
                     "else": {
                       "op": "if",
                       "when": {
-                        "op": "equals",
-                        "left": {
-                          "op": "type",
-                          "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "path": "chosen.secret"
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
                             "op": "path",
-                            "from": "code",
-                            "path": ""
+                            "path": "does"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "read"
                           }
                         },
-                        "right": {
+                        "else": {
                           "op": "literal",
-                          "value": "null"
+                          "value": false
                         }
                       },
                       "then": {
                         "op": "literal",
-                        "value": null
+                        "value": "A password is the person's own. A walk never reads one back."
                       },
                       "else": {
-                        "op": "lookup",
-                        "value": {
-                          "op": "object",
-                          "fields": {
-                            "BROWSER_WINDOW_REFUSED": {
-                              "op": "literal",
-                              "value": "The browser did not let this page open a window."
-                            },
-                            "BROWSER_NO_PICTURE": {
-                              "op": "literal",
-                              "value": "A page cannot take a picture of another page. The person watching sees it instead."
-                            },
-                            "BROWSER_CONTROL_COVERED": {
-                              "op": "literal",
-                              "value": "Something else on the screen covers this control."
-                            },
-                            "BROWSER_CONTROL_NOT_REACHED": {
-                              "op": "literal",
-                              "value": "The browser could not reach this control to press it."
-                            },
-                            "BROWSER_CONTROL_GONE": {
-                              "op": "literal",
-                              "value": "The control left the screen before it could be used."
-                            },
-                            "BROWSER_CLOSED": {
-                              "op": "literal",
-                              "value": "The walk had stopped before this step."
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "code",
+                              "path": ""
                             }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
                           }
                         },
-                        "path": {
-                          "op": "path",
-                          "from": "code",
-                          "path": ""
+                        "then": {
+                          "op": "literal",
+                          "value": null
+                        },
+                        "else": {
+                          "op": "lookup",
+                          "value": {
+                            "op": "object",
+                            "fields": {
+                              "BROWSER_WINDOW_REFUSED": {
+                                "op": "literal",
+                                "value": "The browser did not let this page open a window."
+                              },
+                              "BROWSER_NO_PICTURE": {
+                                "op": "literal",
+                                "value": "A page cannot take a picture of another page. The person watching sees it instead."
+                              },
+                              "BROWSER_CONTROL_COVERED": {
+                                "op": "literal",
+                                "value": "Something else on the screen covers this control."
+                              },
+                              "BROWSER_CONTROL_NOT_REACHED": {
+                                "op": "literal",
+                                "value": "The browser could not reach this control to press it."
+                              },
+                              "BROWSER_CONTROL_GONE": {
+                                "op": "literal",
+                                "value": "The control left the screen before it could be used."
+                              },
+                              "BROWSER_CLOSED": {
+                                "op": "literal",
+                                "value": "The walk had stopped before this step."
+                              }
+                            }
+                          },
+                          "path": {
+                            "op": "path",
+                            "from": "code",
+                            "path": ""
+                          }
                         }
                       }
                     }
@@ -7797,6 +7974,200 @@
                 "kind": null,
                 "says": "A page cannot take a picture of another page. The person watching sees it instead.",
                 "code": "BROWSER_NO_PICTURE"
+              }
+            }
+          },
+          {
+            "label": "A page listed, not closed",
+            "given": {
+              "walk": "walk-other-001",
+              "browser": "mine",
+              "does": "close",
+              "address": null,
+              "name": null,
+              "text": null,
+              "settle": 1
+            },
+            "answers": {
+              "seen": {
+                "answered": true,
+                "code": null,
+                "did": [
+                  {
+                    "does": "list",
+                    "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                    "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                    "controls": [
+                      {
+                        "ref": "e0",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "label": "Back",
+                        "text": "Back⌘ ["
+                      },
+                      {
+                        "ref": "e1",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "label": "Forward",
+                        "text": "Forward⌘ ]"
+                      },
+                      {
+                        "ref": "e2",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "label": "Reload",
+                        "text": "Reload⌘ R"
+                      },
+                      {
+                        "ref": "e3",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "label": "Copy link",
+                        "text": "Copy link"
+                      },
+                      {
+                        "ref": "e4",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "own": "view:estate",
+                        "label": "The organization: a chip for every repository, in lanes by language, each lane with the reading profiles it has, and what the reconstructed ones depend on.",
+                        "text": "Estate",
+                        "title": "The organization: a chip for every repository, in lanes by language, each lane with the reading profiles it has, and what the reconstructed ones depend on."
+                      },
+                      {
+                        "ref": "e5",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "own": "view:work",
+                        "label": "A repository opened to work in, as an engineer works in an IDE: its files, an editor, its own build and tests in a terminal, its problems, and a status line that says what will run and where.",
+                        "text": "Work",
+                        "title": "A repository opened to work in, as an engineer works in an IDE: its files, an editor, its own build and tests in a terminal, its problems, and a status line that says what will run and where."
+                      },
+                      {
+                        "ref": "e6",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "own": "view:repository",
+                        "label": "One repository: every file placed in an area, its ways in, each a circuit, and the capability they share.",
+                        "text": "Repository",
+                        "title": "One repository: every file placed in an area, its ways in, each a circuit, and the capability they share."
+                      },
+                      {
+                        "ref": "e7",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "own": "view:inspect",
+                        "label": "The original code, its circuit and its SEJ as one selection: a line finds its part, a part finds its lines, and every form says who wrote it.",
+                        "text": "Inspect",
+                        "title": "The original code, its circuit and its SEJ as one selection: a line finds its part, a part finds its lines, and every form says who wrote it."
+                      },
+                      {
+                        "ref": "e8",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "own": "view:modules",
+                        "label": "The responsibilities as circuits of their own, composed in order, with each proposal tied on the parts it concerns.",
+                        "text": "Modules",
+                        "title": "The responsibilities as circuits of their own, composed in order, with each proposal tied on the parts it concerns."
+                      },
+                      {
+                        "ref": "e9",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "own": "view:verify",
+                        "label": "Every case over the circuit: what the original did beside what the circuit did, tie by tie, until every case holds and the code can be replaced.",
+                        "text": "Verify",
+                        "title": "Every case over the circuit: what the original did beside what the circuit did, tie by tie, until every case holds and the code can be replaced."
+                      },
+                      {
+                        "ref": "e10",
+                        "of": [
+                          0
+                        ],
+                        "states": [],
+                        "tag": "button",
+                        "own": "connect",
+                        "text": "Connect GitHub"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "acted": {
+                "answered": false,
+                "code": null,
+                "did": []
+              },
+              "ended": {
+                "answered": true,
+                "code": null,
+                "did": [
+                  {
+                    "does": "close"
+                  }
+                ]
+              }
+            },
+            "expect": {
+              "outcome": "NOT_MADE",
+              "check": {
+                "contractId": "walk-one-step-result.v1",
+                "status": "NOT_MADE",
+                "does": "close",
+                "control": "close",
+                "offered": true,
+                "done": false,
+                "at": "https://127.0.0.1:50382/circuit/estate-foundry",
+                "controls": [
+                  "Back",
+                  "Forward",
+                  "Reload",
+                  "Copy link",
+                  "The organization: a chip for every repository, in lanes by language, each lane with the reading profiles it has, and what the reconstructed ones depend on.",
+                  "A repository opened to work in, as an engineer works in an IDE: its files, an editor, its own build and tests in a terminal, its problems, and a status line that says what will run and where.",
+                  "One repository: every file placed in an area, its ways in, each a circuit, and the capability they share.",
+                  "The original code, its circuit and its SEJ as one selection: a line finds its part, a part finds its lines, and every form says who wrote it.",
+                  "The responsibilities as circuits of their own, composed in order, with each proposal tied on the parts it concerns.",
+                  "Every case over the circuit: what the original did beside what the circuit did, tie by tie, until every case holds and the code can be replaced.",
+                  "Connect GitHub"
+                ],
+                "words": "SideFX Search or jump to… ⌘ K Staging Dark Light Agent ⌘ J Explorer Run analysis Coding agent SideFX Foundry Maintenance API catalogue Projects Providers Build Services Workspace Collapse the rail SideFX Foundry Estate Estate Work Repository Inspect Modules Verify Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced. Connect a GitHub account Browse repositories owned by a GitHub user or organization. List public repositories without a token, or use your read grant to include private repositories. Connect GitHub Session verified api-staging.sidefx.io Not followed on this page Web · release — Platform status",
+                "text": null,
+                "picture": null,
+                "kind": null,
+                "says": "The browser answered for something it was not asked.",
+                "code": null
               }
             }
           }
