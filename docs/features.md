@@ -55,6 +55,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Write the typed call a project needs](../live-circuit/circuit/agent/frontend/data/interface/generate-capability-binding.v1.feature)
 - [Find a capability by what I need](../live-circuit/circuit/agent/frontend/data/interface/find-capability.v1.feature)
 - [Read a file by its own language](../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature)
+- [Make one step of a walkthrough on the page itself](../live-circuit/circuit/agent/frontend/data/interface/walk-page.v1.feature)
 
 ## Conversion and preview
 

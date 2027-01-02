@@ -1,0 +1,71 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A step is made through the page's own hooks, in the order the step names them: a control pressed, a field typed into a key at a time, and the control read back before the press that saves. What the screen shows is read after, beside what the step expected. A control that reads back something else stops the step there, its keeping press never made. A step whose hook the screen isn't showing presses nothing at all. Stopped in the middle, the step is put back whole.",
+ "feature": "frontend/data/interface/walk-page.v1.feature",
+ "service": {
+  "id": "walk-page",
+  "title": "Make one step of a walkthrough on the page itself",
+  "consumer": "An engineer watching the agent work",
+  "goal": "I can see the step was really made, and stop it before it saves something I didn't mean.",
+  "surface": "The walkthrough window of Project code, while the agent walks a project of the engineer's own language.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Page walker.",
+    "by": [
+     "walk-page"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It decides what one step did, from the step and what the screen showed. It presses nothing itself, calls no service behind a control, and starts no run."
+ },
+ "consumers": [
+  {
+   "id": "walk-page",
+   "word": "Page walker",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "walk-page-request.v1"
+   ],
+   "produces": [
+    "page-walk-reading.v1"
+   ],
+   "serves": [
+    "watch-step",
+    "read-before-saving",
+    "block-save",
+    "shows-something-else",
+    "hand-back",
+    "hook-not-shown"
+   ],
+   "given": [
+    "the walkthrough agent hands over a step whose hooks the screen is showing",
+    "a step whose last press saves, and a control that says what is about to be saved",
+    "a step whose control reads back something else than it is about to save",
+    "a step whose every action is made",
+    "a step the walkthrough was stopped in the middle of",
+    "a step that names a hook the screen isn't showing"
+   ],
+   "when": [
+    "one step of the walkthrough is made",
+    "the screen shows something else than the step expected"
+   ],
+   "then": [
+    "Read the step apart: the hooks it uses in order, the controls it reads back, and any hook the screen isn't showing.",
+    "Say whether each control read back before a press that saves showed what it had to, and which one didn't.",
+    "Say what the step did, and what the screen showed beside what was expected.",
+    "Answer the one observation of this step, with the hooks it used."
+   ],
+   "never": [
+    "call the service behind a control instead of pressing it",
+    "press a hook the page isn't showing",
+    "save past a control that reads back something else"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

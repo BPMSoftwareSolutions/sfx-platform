@@ -33,9 +33,10 @@ import { reservedIn, specificationOf } from './syntax.js';
 import { runOf, projectData, buildKernels } from './build.js';
 import { walkStart, walkPress, walkType, walkData, walkDocs, walkField, walkFrames, noticed } from './native-walk.js';
 
-/** The binding generator and the language service. Neither calls a provider, so each answers at once. */
+/** The binding generator, the language service and the page walker. None calls a provider, so each answers at once. */
 const { generateCapabilityBinding } = await openSej('agent/js/generate-capability-binding.sej.json');
 const { resolveLanguageService } = await openSej('agent/js/resolve-language-service.sej.json');
+const { walkPage } = await openSej('agent/js/walk-page.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -360,7 +361,7 @@ export function reuseOf(D, n) {
 // ------------------------------------------------------------------ the presses
 
 /** The workspace's own hooks, as the walkthrough presses them: the ones a person uses, never another path. */
-const HOOKS = { natPress, natType, natField, natData };
+const HOOKS = { natPress, natType, natField, natData, walkPage };
 /** The states a walkthrough's press passes through, each with how long it stands; null where it plays nothing. @param {any} D @param {any} s @param {string} id */
 export const natFrames = (D, s, id) => walkFrames(D, s, id, HOOKS);
 
@@ -377,6 +378,18 @@ const NEEDS = /** @type {Record<string, string>} */ ({
   watch: 'walkthrough-agent', 'walk-approve': 'walkthrough-agent', 'walk-step': 'page-walker', 'walk-play': 'page-walker',
   'rec-ask': 'walkthrough-recording', 'rec-start': 'walkthrough-recording', 'rec-continue': 'walkthrough-recording', 'rec-export': 'walkthrough-video',
 });
+/** The presses of the workspace's that the page runs itself: each step of a walkthrough, made as SEJ on the frontend kernel. */
+const RUNS = new Set(['walk-step', 'walk-play']);
+/**
+ * What of the platform's own runtime the page runs for a project of the engineer's own language: each consumer the experience contract kinds as
+ * the platform's that a need of a press the page runs itself names. The page runs walk-page.v1 on node-page for every step of a walkthrough
+ * (js/native-walk.js reading), so what it runs is served. These are what servedOf's `runs` takes. @param {{ needs: any[], experience: any }} o
+ * @returns {string[]}
+ */
+export function nativeRunners({ needs, experience }) {
+  const kinds = new Map(experience.consumers.map((/** @type {any} */ c) => [c.id, c.kind])), ran = new Set([...RUNS].map((cmd) => NEEDS[cmd]));
+  return [...new Set(needs.filter((n) => ran.has(n.id)).flatMap((n) => n.by).filter((/** @type {string} */ id) => kinds.get(id) === 'platform'))];
+}
 /** The need a press of the workspace's waits on in a project, or null for one that runs nothing outside the page: a project already read opens
  * from what the page holds. @param {any} D @param {string} id the target after `nat:` */
 export function natNeedOf(D, id) {
@@ -392,7 +405,7 @@ export function natCounts(key) { const [compared, placed, checked, traced, prove
 export function natPress(D, s, id) {
   const y = pressed(D, s, id);
   // A press of the engineer's may finish the step the walkthrough waits on: taught, or taken over.
-  return y === s || /^(walk|rec|watch)/.test(id) ? y : noticed(D, { ...y, nat: { ...y.nat, lastPress: id } }, { natData });
+  return y === s || /^(walk|rec|watch)/.test(id) ? y : noticed(D, { ...y, nat: { ...y.nat, lastPress: id } }, { natData, walkPage });
 }
 /** @param {any} D @param {any} s @param {string} id @returns {any} */
 function pressed(D, s, id) {

@@ -1,0 +1,91 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/page-walk-reading.v1.json",
+ "title": "Make one step of a walkthrough on the page itself: what it came to",
+ "description": "A step is made through the page's own hooks, in the order the step names them: a control pressed, a field typed into a key at a time, and the control read back before the press that saves. What the screen shows is read after, beside what the step expected. A control that reads back something else stops the step there, its keeping press never made. A step whose hook the screen isn't showing presses nothing at all. Stopped in the middle, the step is put back whole.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "walkthrough",
+  "step",
+  "expected",
+  "observed",
+  "holds",
+  "hooks",
+  "checked",
+  "field",
+  "window",
+  "missing"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "page-walk-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "SHOWN",
+    "DIFFERED",
+    "HELD",
+    "PUT_BACK",
+    "NOT_SHOWN"
+   ]
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough, by its id."
+  },
+  "step": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The step, by its id."
+  },
+  "expected": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "What was expected: the step's own value, or the control's where one read back something else."
+  },
+  "observed": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "What the screen showed. Nothing where the step was put back or nothing was pressed."
+  },
+  "holds": {
+   "type": "boolean",
+   "description": "Whether they are the same."
+  },
+  "hooks": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "Every hook the step used, in the order it used them."
+  },
+  "checked": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many controls were read back before a press that saves."
+  },
+  "field": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "The control that read back something else. Nothing where none did."
+  },
+  "window": {
+   "type": "string",
+   "maxLength": 80,
+   "description": "The window that control is in. Nothing where none differed."
+  },
+  "missing": {
+   "type": "string",
+   "maxLength": 200,
+   "description": "The first hook the screen isn't showing. Nothing where it shows them all."
+  }
+ }
+}

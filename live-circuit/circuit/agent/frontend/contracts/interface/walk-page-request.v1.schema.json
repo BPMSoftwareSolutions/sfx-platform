@@ -1,0 +1,140 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/walk-page-request.v1.json",
+ "title": "Make one step of a walkthrough on the page itself: what is asked",
+ "description": "What is given when one step of the walkthrough is made.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "walkthrough",
+  "step",
+  "does",
+  "expects",
+  "offers",
+  "shows",
+  "stopped"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walk-page-request.v1"
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough being walked, by its id."
+  },
+  "step": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The step being made, by its id."
+  },
+  "does": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 40,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "at",
+     "hook"
+    ],
+    "properties": {
+     "at": {
+      "enum": [
+       "PRESS",
+       "TYPE",
+       "KEEP"
+      ]
+     },
+     "hook": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "fact": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "value": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "field": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "window": {
+      "type": "string",
+      "maxLength": 80
+     }
+    }
+   },
+   "description": "What the step does, in the order it does it: a hook pressed, a field typed into, or a control read back before the press that saves."
+  },
+  "expects": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "fact",
+    "value"
+   ],
+   "properties": {
+    "fact": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "value": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    }
+   },
+   "description": "The fact the step expects the screen to show, and the value it must hold."
+  },
+  "offers": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "The hooks the screen is showing, read back before anything is pressed."
+  },
+  "shows": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fact",
+     "value"
+    ],
+    "properties": {
+     "fact": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "value": {
+      "type": "string",
+      "maxLength": 300
+     }
+    }
+   },
+   "description": "What the screen showed for each fact read: every control read back before a press that saves, and the step's own fact once it is made."
+  },
+  "stopped": {
+   "type": "boolean",
+   "description": "Whether the walkthrough was stopped while this step was half made."
+  }
+ }
+}

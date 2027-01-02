@@ -41,6 +41,7 @@ import { buildData, runOf, worldOf, workOf, buildRunners, buildPress, buildKeptF
 import { buildPort, providerOf, checkRequest, formInput, pageAnswer, pageResult } from './page-provider.js';
 import { DECLARED } from './project.js';
 import { nativeData, nativeProjectIn, nativeScene } from './native-project.js';
+import { nativeRunners } from './native.js';
 import FK from '../../kernel/data/kernel.json' with { type: 'json' };
 
 /** An import is a public GitHub repository at a full commit (github-project.js), so a pinned file's lines are reviewed at its permanent link. */
@@ -499,7 +500,7 @@ export function projectExperience(p) {
     windows: A.resolutionWindows, build: builds ? { ...A.resolutionBuild, kernel: FK.kernel.id } : A.resolutionBuild, language: editLanguage(),
     // What Transform's ask and the Rules view wait on, until the page itself sends the ask and reads the resolver (servedTo): Transform on
     // the agent's turn (the experience contract's consumer of kind agent), the Rules view on the resolver the ruleset names.
-    agent: turn, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)), runs: builds ? buildRunners({ needs, experience: A.resolutionExperience }) : [],
+    agent: turn, turn: needs.find((/** @type {any} */ n) => n.by.includes(turn)), runs: [...(builds ? buildRunners({ needs, experience: A.resolutionExperience }) : []), ...(p.native ? nativeRunners({ needs, experience: A.resolutionExperience }) : [])],
     waits: { transform: needs.find((/** @type {any} */ n) => turn && n.by.includes(turn)) ?? null,
       [surface.views[1].id]: needs.find((/** @type {any} */ n) => n.by.includes(A.resolutionRuleset.capability)) ?? null },
     takes: { transform: takes },

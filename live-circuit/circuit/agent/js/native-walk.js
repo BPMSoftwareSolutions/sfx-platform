@@ -13,6 +13,10 @@
  * video writer are the providers their needs name (data/resolution/needs.json), and a project holds neither until they are served.
  *
  *   walkStart() · walkPress(D, s, id, api) · walkType(D, s, f, text) · walkField(D, s, f) · walkData(D, s) · walkDocs(D, s) · walkFrames(D, s, id, press, type)
+ *
+ * Nothing here compares what a step expected with what the screen showed: every such decision is walk-page.v1's, run as SEJ on the
+ * frontend kernel and handed in as api.walkPage (js/native.js HOOKS). The page presses, types and reads the screen back; the circuit says
+ * what the step did.
  */
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import { fill } from '../../sej/js/model.js';
@@ -26,27 +30,46 @@ const factAt = (/** @type {any} */ o, /** @type {string} */ path) => path.split(
 export const nextOf = (D, w) => walkSteps(D).find((/** @type {any} */ x) => !w.done.some((/** @type {any} */ y) => y.id === x.id)) ?? null;
 /** What the screen shows for a step's fact. @param {any} D @param {any} s @param {any} step @param {any} data */
 const observed = (D, s, step, data) => String(factAt(data(D, s), step.expects.fact) ?? '');
+/** What a step's reading says stops it where it stands: the control that reads back something else, and a hook the screen isn't showing. */
+const STOPS = ['HELD', 'NOT_SHOWN'];
+/** One of a step's actions as walk-page-request.v1 takes it: a hook pressed, a field typed into, or a control read back before the press that saves. @param {any} a */
+const actionOf = (a) => (a.keeps ? { at: 'KEEP', hook: `nat:${a.press}`, fact: a.keeps.fact, value: a.keeps.value, field: a.keeps.field, window: a.keeps.window }
+  : a.type ? { at: 'TYPE', hook: a.type, text: a.lands ?? a.text } : { at: 'PRESS', hook: `nat:${a.press}` });
+/** The hooks the walkthrough shows: every one its own steps name, which is the list the engineer approved the agent against. @param {any} D */
+const offersOf = (D) => [...new Set(walkSteps(D).flatMap((/** @type {any} */ x) => x.does.map((/** @type {any} */ a) => (a.type ? a.type : `nat:${a.press}`))))];
+/** What the page walker reads of one step: the step as it was handed over, beside what the screen showed for each fact read.
+ * @param {any} D @param {any} step @param {any[]} shows @param {any} api @param {boolean} stopped */
+const reading = (D, step, shows, api, stopped = false) =>
+  api.walkPage(D.native.walk.id, step.id, step.does.map(actionOf), step.expects, offersOf(D), shows, stopped);
 /** The time a chapter starts at: the steps before it, each as long as it plays. @param {any} D @param {number} i */
 export const atOf = (D, i) => walkSteps(D).slice(0, i).reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x.seconds, 0);
 export const clock = (/** @type {number} */ n) => `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, '0')}`;
 
-// @capability:direct-walkthrough.v1 @scenario:watch-step @scenario:block-save
+// @capability:direct-walkthrough.v1 @scenario:watch-step @scenario:block-save @capability:walk-page.v1 @scenario:watch-step @scenario:read-before-saving @scenario:block-save
 /**
- * One step made by the agent: its presses and its typing through the workspace's own hooks, then what the screen shows beside what the step
- * expects. What differs stops it there, its keeping press never made. @param {any} D @param {any} s @param {any} step @param {any} api
+ * One step made by the agent: its presses and its typing through the workspace's own hooks, the screen read back for each control the step
+ * keeps and for its own fact, and the page walker's reading of what that did (walk-page.v1). Before a press that saves, the walker is asked
+ * whether it may be made; where it says the control read back something else, the press is never made and the step stops there.
+ * @param {any} D @param {any} s @param {any} step @param {any} api
  */
 function made(D, s, step, api) {
+  const shows = /** @type {any[]} */ ([]);
   let y = s;
   for (const a of step.does) {
     if (a.type) { const was = api.natField(D, y, a.type); y = api.natType(D, y, a.type, a.after == null ? (a.lands ?? a.text) : was.replace(a.after, a.after + a.text)); continue; }
-    if (a.keeps) { const o = observed(D, y, { expects: a.keeps }, api.natData); if (o !== a.keeps.value) return { s: y, held: { step: step.id, field: a.keeps.field, window: a.keeps.window, expected: a.keeps.value, observed: o } }; }
+    if (a.keeps) {
+      shows.push({ fact: a.keeps.fact, value: observed(D, y, { expects: a.keeps }, api.natData) });
+      const before = reading(D, step, shows, api);
+      if (STOPS.includes(before.status)) return { s: y, read: before };
+    }
     y = api.natPress(D, y, a.press);
   }
-  return { s: y, held: null, sees: observed(D, y, step, api.natData) };
+  shows.push({ fact: step.expects.fact, value: observed(D, y, step, api.natData) });
+  return { s: y, read: reading(D, step, shows, api) };
 }
 /** The states a step passes through as it is made, one for each press and each letter typed, the last the state it ends in. @param {any} D @param {any} s @param {any} step @param {any} api */
 function shown(D, s, step, api) {
-  const out = /** @type {any[]} */ ([]);
+  const out = /** @type {any[]} */ ([]), shows = /** @type {any[]} */ ([]);
   let y = s;
   for (const a of step.does) {
     if (a.type) {
@@ -55,7 +78,10 @@ function shown(D, s, step, api) {
       y = out.at(-1).s;
       continue;
     }
-    if (a.keeps && observed(D, y, { expects: a.keeps }, api.natData) !== a.keeps.value) break;
+    if (a.keeps) {
+      shows.push({ fact: a.keeps.fact, value: observed(D, y, { expects: a.keeps }, api.natData) });
+      if (STOPS.includes(reading(D, step, shows, api).status)) break;
+    }
     y = api.natPress(D, y, a.press);
     out.push({ ms: D.native.walk.press, s: y, at: `nat:${a.press}` });
   }
@@ -66,9 +92,9 @@ function shown(D, s, step, api) {
 function advance(D, s, api, status) {
   const w = s.nat.walk, step = nextOf(D, w);
   if (!step) return s;
-  const x = made(D, s, step, api), S = D.native.walk.status;
-  if (x.held) return { ...x.s, nat: { ...x.s.nat, walk: { ...w, status: S.blocked, held: x.held }, tool: D.native.walk.window }, runs: [...x.s.runs, tally('held', step.id, 1, 0, 0, 0, 0, 0)] };
-  const done = [...w.done, { id: step.id, by: D.native.walk.by.agent, expected: step.expects.value, observed: x.sees, holds: x.sees === step.expects.value }];
+  const x = made(D, s, step, api), S = D.native.walk.status, r = x.read;
+  if (STOPS.includes(r.status)) return { ...x.s, nat: { ...x.s.nat, walk: { ...w, status: S.blocked, held: { step: r.step, field: r.field, window: r.window, expected: r.expected, observed: r.observed } }, tool: D.native.walk.window }, runs: [...x.s.runs, tally('held', step.id, 1, 0, 0, 0, 0, 0)] };
+  const done = [...w.done, { id: step.id, by: D.native.walk.by.agent, expected: r.expected, observed: r.observed, holds: r.holds }];
   return { ...x.s, nat: { ...x.s.nat, walk: { ...w, done, held: null, status: done.length === walkSteps(D).length ? S.completed : status }, tool: D.native.walk.window }, runs: [...x.s.runs, tally('step', `${w.no}|${step.id}`, 1, 0, 0, 1, 0, 1)] };
 }
 // @capability:direct-walkthrough.v1 @scenario:teach-step @scenario:take-over
@@ -76,9 +102,12 @@ function advance(D, s, api, status) {
 export function noticed(D, s, api) {
   const w = s.nat.walk, W = D.native.walk, step = w ? nextOf(D, w) : null;
   if (!step || ![W.status.taken, W.status.teaching].includes(w.status)) return s;
-  const o = observed(D, s, step, api.natData), kept = step.does.findLast((/** @type {any} */ a) => a.press);
-  if (o !== step.expects.value || (kept && !s.nat.lastPress?.startsWith(kept.press))) return s;
-  const done = [...w.done, { id: step.id, by: W.by.engineer, expected: step.expects.value, observed: o, holds: true }];
+  const kept = step.does.findLast((/** @type {any} */ a) => a.press);
+  const shows = [...step.does.filter((/** @type {any} */ a) => a.keeps).map((/** @type {any} */ a) => ({ fact: a.keeps.fact, value: observed(D, s, { expects: a.keeps }, api.natData) })),
+    { fact: step.expects.fact, value: observed(D, s, step, api.natData) }];
+  const r = reading(D, step, shows, api);
+  if (!r.holds || (kept && !s.nat.lastPress?.startsWith(kept.press))) return s;
+  const done = [...w.done, { id: step.id, by: W.by.engineer, expected: r.expected, observed: r.observed, holds: true }];
   return { ...s, nat: { ...s.nat, walk: { ...w, done, held: null, status: done.length === walkSteps(D).length ? W.status.completed : w.status }, tool: W.window }, runs: [...s.runs, tally('step', `${w.no}|${step.id}`, 1, 0, 0, 1, 0, 1)] };
 }
 

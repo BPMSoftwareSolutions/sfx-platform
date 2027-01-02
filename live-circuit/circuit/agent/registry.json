@@ -403,7 +403,8 @@
   "frontend/data/interface/build-projects.v1.feature",
   "frontend/data/interface/generate-capability-binding.v1.feature",
   "frontend/data/interface/find-capability.v1.feature",
-  "frontend/data/interface/resolve-language-service.v1.feature"
+  "frontend/data/interface/resolve-language-service.v1.feature",
+  "frontend/data/interface/walk-page.v1.feature"
  ],
  "interfaceBindings": [
   "frontend/data/interface/converse-with-agent.v1.contract.json",
@@ -434,6 +435,7 @@
   "frontend/data/interface/generate-capability-binding.v1.contract.json",
   "frontend/data/interface/find-capability.v1.contract.json",
   "frontend/data/interface/resolve-language-service.v1.contract.json",
+  "frontend/data/interface/walk-page.v1.contract.json",
   "frontend/data/interface/page.binding.json"
  ],
  "interfaceContracts": {
@@ -547,6 +549,8 @@
   "find-capability-request.v1": "frontend/contracts/interface/find-capability-request.v1.schema.json",
   "found-capabilities.v1": "frontend/contracts/interface/found-capabilities.v1.schema.json",
   "resolve-language-service-request.v1": "frontend/contracts/interface/resolve-language-service-request.v1.schema.json",
-  "source-context-reading.v1": "frontend/contracts/interface/source-context-reading.v1.schema.json"
+  "source-context-reading.v1": "frontend/contracts/interface/source-context-reading.v1.schema.json",
+  "walk-page-request.v1": "frontend/contracts/interface/walk-page-request.v1.schema.json",
+  "page-walk-reading.v1": "frontend/contracts/interface/page-walk-reading.v1.schema.json"
  }
 }

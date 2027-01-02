@@ -1,0 +1,1409 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/walk-page.sej.json",
+  "feature": "agent/frontend/data/interface/walk-page.v1.feature",
+  "module": {
+    "sources": {
+      "walk-page": {
+        "id": "walk-page",
+        "intent": "A step is made through the page's own hooks, in the order the step names them: a control pressed, a field typed into a key at a time, and the control read back before the press that saves. What the screen shows is read after, beside what the step expected. A control that reads back something else st",
+        "given": [
+          {
+            "name": "walkthrough",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$"
+            }
+          },
+          {
+            "name": "step",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$"
+            }
+          },
+          {
+            "name": "does",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "hook"
+                ],
+                "properties": {
+                  "at": {
+                    "enum": [
+                      "PRESS",
+                      "TYPE",
+                      "KEEP"
+                    ]
+                  },
+                  "hook": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "fact": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "value": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "field": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "window": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "expects",
+            "type": "object",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fact",
+                "value"
+              ],
+              "properties": {
+                "fact": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              }
+            }
+          },
+          {
+            "name": "offers",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          {
+            "name": "shows",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fact",
+                  "value"
+                ],
+                "properties": {
+                  "fact": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "value": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "stopped",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "asked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "names": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "does"
+                  },
+                  "as": "a",
+                  "value": {
+                    "op": "path",
+                    "from": "a",
+                    "path": "hook"
+                  }
+                },
+                "keeps": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "does"
+                  },
+                  "as": "a",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "a",
+                      "path": "at"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "KEEP"
+                    }
+                  }
+                },
+                "missing": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "names",
+                    "path": ""
+                  },
+                  "as": "h",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "path": "offers"
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "h",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "names": {
+                    "op": "path",
+                    "from": "names",
+                    "path": ""
+                  },
+                  "keeps": {
+                    "op": "path",
+                    "from": "keeps",
+                    "path": ""
+                  },
+                  "missing": {
+                    "op": "path",
+                    "from": "missing",
+                    "path": ""
+                  },
+                  "presses": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "does"
+                      },
+                      "as": "a",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "a",
+                          "path": "at"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "PRESS"
+                        }
+                      }
+                    }
+                  },
+                  "typings": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "does"
+                      },
+                      "as": "a",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "a",
+                          "path": "at"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "TYPE"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "kept",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "checks": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "asked.keeps"
+                  },
+                  "as": "a",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "hook": {
+                        "op": "path",
+                        "from": "a",
+                        "path": "hook"
+                      },
+                      "field": {
+                        "op": "path",
+                        "from": "a",
+                        "path": "field"
+                      },
+                      "window": {
+                        "op": "path",
+                        "from": "a",
+                        "path": "window"
+                      },
+                      "expected": {
+                        "op": "path",
+                        "from": "a",
+                        "path": "value"
+                      },
+                      "observed": {
+                        "op": "join",
+                        "value": {
+                          "op": "map",
+                          "from": {
+                            "op": "slice",
+                            "value": {
+                              "op": "filter",
+                              "from": {
+                                "op": "path",
+                                "path": "shows"
+                              },
+                              "as": "v",
+                              "where": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "path",
+                                  "from": "v",
+                                  "path": "fact"
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "from": "a",
+                                  "path": "fact"
+                                }
+                              }
+                            },
+                            "from": {
+                              "op": "literal",
+                              "value": 0
+                            },
+                            "to": {
+                              "op": "literal",
+                              "value": 1
+                            }
+                          },
+                          "as": "v",
+                          "value": {
+                            "op": "path",
+                            "from": "v",
+                            "path": "value"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "differ": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "checks",
+                    "path": ""
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "expected"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "observed"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "first": {
+                  "op": "slice",
+                  "value": {
+                    "op": "path",
+                    "from": "differ",
+                    "path": ""
+                  },
+                  "from": {
+                    "op": "literal",
+                    "value": 0
+                  },
+                  "to": {
+                    "op": "literal",
+                    "value": 1
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "held": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "first",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "YES"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "NO"
+                    }
+                  },
+                  "checked": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "checks",
+                      "path": ""
+                    }
+                  },
+                  "field": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "c",
+                      "value": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "field"
+                      }
+                    }
+                  },
+                  "window": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "c",
+                      "value": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "window"
+                      }
+                    }
+                  },
+                  "expected": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "c",
+                      "value": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "expected"
+                      }
+                    }
+                  },
+                  "observed": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "c",
+                      "value": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "observed"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "lands": {
+                  "op": "join",
+                  "value": {
+                    "op": "map",
+                    "from": {
+                      "op": "slice",
+                      "value": {
+                        "op": "filter",
+                        "from": {
+                          "op": "path",
+                          "path": "shows"
+                        },
+                        "as": "v",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "v",
+                            "path": "fact"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "expects.fact"
+                          }
+                        }
+                      },
+                      "from": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "to": {
+                        "op": "literal",
+                        "value": 1
+                      }
+                    },
+                    "as": "v",
+                    "value": {
+                      "op": "path",
+                      "from": "v",
+                      "path": "value"
+                    }
+                  }
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "asked.missing"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "NOT_SHOWN"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "stopped"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "PUT_BACK"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "kept.held"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "YES"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "HELD"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "lands",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "expects.value"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "SHOWN"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "DIFFERED"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "holds": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "SHOWN"
+                    }
+                  },
+                  "expected": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "HELD"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "kept.expected"
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "expects.value"
+                    }
+                  },
+                  "observed": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "HELD"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "kept.observed"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "PUT_BACK"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": ""
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "status",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "NOT_SHOWN"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": ""
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "lands",
+                          "path": ""
+                        }
+                      }
+                    }
+                  },
+                  "missing": {
+                    "op": "join",
+                    "value": {
+                      "op": "slice",
+                      "value": {
+                        "op": "path",
+                        "path": "asked.missing"
+                      },
+                      "from": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "to": {
+                        "op": "literal",
+                        "value": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "page-walk-reading.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "walkthrough": {
+                  "op": "path",
+                  "path": "walkthrough"
+                },
+                "step": {
+                  "op": "path",
+                  "path": "step"
+                },
+                "expected": {
+                  "op": "path",
+                  "path": "made.expected"
+                },
+                "observed": {
+                  "op": "path",
+                  "path": "made.observed"
+                },
+                "holds": {
+                  "op": "path",
+                  "path": "made.holds"
+                },
+                "hooks": {
+                  "op": "path",
+                  "path": "asked.names"
+                },
+                "checked": {
+                  "op": "path",
+                  "path": "kept.checked"
+                },
+                "field": {
+                  "op": "path",
+                  "path": "kept.field"
+                },
+                "window": {
+                  "op": "path",
+                  "path": "kept.window"
+                },
+                "missing": {
+                  "op": "path",
+                  "path": "made.missing"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "SHOWN",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "SHOWN"
+              }
+            }
+          },
+          {
+            "id": "DIFFERED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "DIFFERED"
+              }
+            }
+          },
+          {
+            "id": "HELD",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "HELD"
+              }
+            }
+          },
+          {
+            "id": "PUT_BACK",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "PUT_BACK"
+              }
+            }
+          },
+          {
+            "id": "NOT_SHOWN",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOT_SHOWN"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Open Counter",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "step": "open",
+              "does": [
+                {
+                  "at": "PRESS",
+                  "hook": "nat:open:counter"
+                }
+              ],
+              "expects": {
+                "fact": "project",
+                "value": "Counter"
+              },
+              "offers": [
+                "nat:open:counter",
+                "nat:new"
+              ],
+              "shows": [
+                {
+                  "fact": "project",
+                  "value": "Counter"
+                }
+              ],
+              "stopped": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "expected": "Counter",
+                "observed": "Counter",
+                "holds": true,
+                "hooks": [
+                  "nat:open:counter"
+                ],
+                "checked": 0,
+                "field": "",
+                "window": "",
+                "missing": ""
+              }
+            }
+          },
+          {
+            "label": "Type where the call goes",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "step": "find",
+              "does": [
+                {
+                  "at": "TYPE",
+                  "hook": "input:nat-file",
+                  "text": "\n  choose packing"
+                }
+              ],
+              "expects": {
+                "fact": "search.first",
+                "value": "checkout/choose-packing@1.0.0"
+              },
+              "offers": [
+                "input:nat-file",
+                "nat:find"
+              ],
+              "shows": [
+                {
+                  "fact": "search.first",
+                  "value": "checkout/choose-packing@1.0.0"
+                }
+              ],
+              "stopped": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "expected": "checkout/choose-packing@1.0.0",
+                "observed": "checkout/choose-packing@1.0.0",
+                "holds": true,
+                "hooks": [
+                  "input:nat-file"
+                ],
+                "checked": 0,
+                "field": "",
+                "window": "",
+                "missing": ""
+              }
+            }
+          },
+          {
+            "label": "Pin the version",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "step": "pin",
+              "does": [
+                {
+                  "at": "TYPE",
+                  "hook": "input:nat-version",
+                  "text": "1.0.0"
+                },
+                {
+                  "at": "KEEP",
+                  "hook": "nat:pin",
+                  "fact": "version",
+                  "value": "1.0.0",
+                  "field": "Version",
+                  "window": "change"
+                }
+              ],
+              "expects": {
+                "fact": "pinned.version",
+                "value": "1.0.0"
+              },
+              "offers": [
+                "input:nat-version",
+                "nat:pin"
+              ],
+              "shows": [
+                {
+                  "fact": "version",
+                  "value": "1.0.0"
+                },
+                {
+                  "fact": "pinned.version",
+                  "value": "1.0.0"
+                }
+              ],
+              "stopped": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "SHOWN",
+              "check": {
+                "status": "SHOWN",
+                "expected": "1.0.0",
+                "observed": "1.0.0",
+                "holds": true,
+                "hooks": [
+                  "input:nat-version",
+                  "nat:pin"
+                ],
+                "checked": 1,
+                "field": "",
+                "window": "",
+                "missing": ""
+              }
+            }
+          },
+          {
+            "label": "The version field landed short",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "step": "pin",
+              "does": [
+                {
+                  "at": "TYPE",
+                  "hook": "input:nat-version",
+                  "text": "1.0.0"
+                },
+                {
+                  "at": "KEEP",
+                  "hook": "nat:pin",
+                  "fact": "version",
+                  "value": "1.0.0",
+                  "field": "Version",
+                  "window": "change"
+                }
+              ],
+              "expects": {
+                "fact": "pinned.version",
+                "value": "1.0.0"
+              },
+              "offers": [
+                "input:nat-version",
+                "nat:pin"
+              ],
+              "shows": [
+                {
+                  "fact": "version",
+                  "value": "1.0"
+                }
+              ],
+              "stopped": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "HELD",
+              "check": {
+                "status": "HELD",
+                "expected": "1.0.0",
+                "observed": "1.0",
+                "holds": false,
+                "hooks": [
+                  "input:nat-version",
+                  "nat:pin"
+                ],
+                "checked": 1,
+                "field": "Version",
+                "window": "change",
+                "missing": ""
+              }
+            }
+          },
+          {
+            "label": "Built but not now",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "step": "build",
+              "does": [
+                {
+                  "at": "PRESS",
+                  "hook": "nat:build"
+                }
+              ],
+              "expects": {
+                "fact": "built.now",
+                "value": "true"
+              },
+              "offers": [
+                "nat:build"
+              ],
+              "shows": [
+                {
+                  "fact": "built.now",
+                  "value": "false"
+                }
+              ],
+              "stopped": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DIFFERED",
+              "check": {
+                "status": "DIFFERED",
+                "expected": "true",
+                "observed": "false",
+                "holds": false,
+                "hooks": [
+                  "nat:build"
+                ],
+                "checked": 0,
+                "field": "",
+                "window": "",
+                "missing": ""
+              }
+            }
+          },
+          {
+            "label": "Paused mid-step",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "step": "insert",
+              "does": [
+                {
+                  "at": "PRESS",
+                  "hook": "nat:bind"
+                },
+                {
+                  "at": "PRESS",
+                  "hook": "nat:fix:dependency"
+                },
+                {
+                  "at": "PRESS",
+                  "hook": "nat:insert"
+                }
+              ],
+              "expects": {
+                "fact": "bound.key",
+                "value": "checkout/choose-packing@1.0.0"
+              },
+              "offers": [
+                "nat:bind",
+                "nat:fix:dependency",
+                "nat:insert"
+              ],
+              "shows": [],
+              "stopped": true
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "PUT_BACK",
+              "check": {
+                "status": "PUT_BACK",
+                "expected": "checkout/choose-packing@1.0.0",
+                "observed": "",
+                "holds": false,
+                "hooks": [
+                  "nat:bind",
+                  "nat:fix:dependency",
+                  "nat:insert"
+                ],
+                "checked": 0,
+                "field": "",
+                "window": "",
+                "missing": ""
+              }
+            }
+          },
+          {
+            "label": "A hook the screen isn't showing",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "step": "choose",
+              "does": [
+                {
+                  "at": "PRESS",
+                  "hook": "nat:pick:checkout/choose-packing@1.0.0"
+                },
+                {
+                  "at": "PRESS",
+                  "hook": "nat:choose"
+                }
+              ],
+              "expects": {
+                "fact": "chosen.key",
+                "value": "checkout/choose-packing@1.0.0"
+              },
+              "offers": [
+                "nat:choose"
+              ],
+              "shows": [],
+              "stopped": false
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOT_SHOWN",
+              "check": {
+                "status": "NOT_SHOWN",
+                "expected": "checkout/choose-packing@1.0.0",
+                "observed": "",
+                "holds": false,
+                "hooks": [
+                  "nat:pick:checkout/choose-packing@1.0.0",
+                  "nat:choose"
+                ],
+                "checked": 0,
+                "field": "",
+                "window": "",
+                "missing": "nat:pick:checkout/choose-packing@1.0.0"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "walkthrough",
+            "step",
+            "expected",
+            "observed",
+            "holds",
+            "hooks",
+            "checked",
+            "field",
+            "window",
+            "missing"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "page-walk-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "SHOWN",
+                "DIFFERED",
+                "HELD",
+                "PUT_BACK",
+                "NOT_SHOWN"
+              ]
+            },
+            "walkthrough": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$",
+              "description": "The walkthrough, by its id."
+            },
+            "step": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$",
+              "description": "The step, by its id."
+            },
+            "expected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "What was expected: the step's own value, or the control's where one read back something else."
+            },
+            "observed": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "What the screen showed. Nothing where the step was put back or nothing was pressed."
+            },
+            "holds": {
+              "type": "boolean",
+              "description": "Whether they are the same."
+            },
+            "hooks": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "Every hook the step used, in the order it used them."
+            },
+            "checked": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many controls were read back before a press that saves."
+            },
+            "field": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The control that read back something else. Nothing where none did."
+            },
+            "window": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "The window that control is in. Nothing where none differed."
+            },
+            "missing": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The first hook the screen isn't showing. Nothing where it shows them all."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "walk-page": {
+          "says": "walkPage",
+          "source": "walk-page",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "walkPage",
+      "out": {
+        "walkPage": "walk-page"
+      },
+      "construct": [
+        {
+          "port": "walk-page",
+          "type": "function",
+          "params": [
+            {
+              "name": "walkthrough",
+              "mode": "value"
+            },
+            {
+              "name": "step",
+              "mode": "value"
+            },
+            {
+              "name": "does",
+              "mode": "value"
+            },
+            {
+              "name": "expects",
+              "mode": "value"
+            },
+            {
+              "name": "offers",
+              "mode": "value"
+            },
+            {
+              "name": "shows",
+              "mode": "value"
+            },
+            {
+              "name": "stopped",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
