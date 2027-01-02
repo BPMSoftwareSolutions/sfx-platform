@@ -166,31 +166,98 @@ the declaration *from SQL Server*, which is exactly what the decisive test
 forbids.
 
 `execute-semantic-execution-graph`, which takes the graph instead of looking it
-up, is in the same state as `run-declared-graph`: one operation, its provider
-**NOT DECLARED**, **Add field**, **Add outcome**, and unobserved.
+up, draws in Maintenance as one operation with **Add field**, **Add outcome**
+and unobserved.
 
-So the shape of the remaining work is precise: give a graph-taking runner the
-request fields (`capabilityId`, `authorityGraph`, `input`), the outcomes, and a
-mechanic bound to the Node consumer runtime that
-`execute-declared-capability` already uses. The mechanic exists and is
-declared; what is missing is a runner declared to reach it without reading the
-estate first. That is catalogue and estate work, and it decides how every
-converted capability executes, so it belongs to the governing process rather
-than to this record.
+**That last reading was wrong, and the correction matters.** A capability
+declared from a DSL minutes earlier and known to be complete —
+`probe-graph-runner`, below — draws the same way: **Add field** and **Add
+outcome** are the controls that add one, not a report that the contract carries
+none. Maintenance draws the fields and the variants beside them. Nothing about
+`execute-semantic-execution-graph` or `run-declared-graph` being an unfinished
+shell follows from that drawing, and this record no longer claims it.
+
+Two readings in this section do hold, each from a run rather than a drawing.
+Every recorded run of either candidate has **failed**: `evidence.run` holds
+three of `execute-declared-capability`, last on 2026-11-15, and one of
+`execute-semantic-execution-graph`, on 2026-10-21, and the completion of that
+one names `CAPABILITY_INPUT_JSON_REJECTED: 'execute-semantic-execution-graph-request.v1'`.
+Its request contract is therefore real and held by the host, not by the estate:
+`model.contract_version` carries no row whose name begins
+`execute-semantic-execution-graph`.
 
 One discrepancy worth naming: Maintenance calls
 `execute-semantic-execution-graph` **"Unobserved: no run of it is recorded"**
 while `evidence.run` holds a run of it from 2026-10-21. The console's
 observation read and the run table do not agree.
 
+## What the migrated document holds, read back from MongoDB
+
+Read back on 2027-01-02 through `read-mongodb-document` (run
+`8f838777-ad72-38a0-7687-b496ca08f3a8`), the document at the migrated address is
+13,462 bytes and carries
+`capabilityId`, `rootScenarioId`, `scenarios`, `scenarioOutcomes`,
+`executionAuthorities`, `interfaceAuthority`, `semanticTransformations` and
+`contractAuthorities`.
+
+It is **self-contained**. Each of the four entries in
+`interfaceAuthority.portBindings` binds its port to
+`sda-authority-transformation-port.v1` naming a `transformationId`, and each of
+those four transformations is held in `semanticTransformations` in the same
+document, expression and all. `contractAuthorities.contracts` carries the JSON
+Schema for `job-market-intelligence-adapter-record.v1`. Executing this graph
+needs no read of the estate: the logic, the bindings and the schema travelled
+with it.
+
+## Declaring a runner, and what refuses it
+
+`tools/estate-changes/invoke-from-mongodb/probe-graph-runner.capability`
+declares the smallest capability that could execute such a graph: admit a
+request naming one, hand it to a port, answer what came back. Its middle
+operation binds `sda-semantic-execution-graph-execution-port.v1` with an empty
+config.
+
+**The estate admits that declaration.** Run
+`a2236f3b-f5b5-0861-3bf9-f1f2d1f657a5` (`apply-declared-change`, change kind
+`capability-from-dsl`) answered `disposition: COMMITTED`, with
+`DECLARE_CAPABILITY_DOCUMENT · INSTALLED`, source digest
+`sha256:53475cacbeafac6eecb523e9f210c1d950d05350ef3f7de64310ae3f6ecb9b2c` and
+document digest
+`sha256:a9a7c9c580ef63fa1b918184a7badf8981ecfbc679d285eb91dfd1c63acaa715`.
+Maintenance then draws it whole: three operations, the request's three fields,
+both outcomes.
+
+**No invocation of it is admitted.** `capability observe probe-graph-runner`
+answers `CELL_EXECUTION_FAILED: ADMISSION_INVALID` for the migrated graph and
+for `{"authorityGraph":{},"scenarioInput":{}}` alike, so the request contract is
+not what refuses it. Maintenance names the reason in the same drawing: the
+provider panel lists **`PLATFORM PORT ×2 · sda-authority-transformation… ·
+Platform mechanic`** and the runtime kernel, and operation 2 appears in neither.
+The two transformation ports have a declared platform mechanic; the
+graph-execution port has none, and a capability that binds a port without one
+cannot be admitted.
+
+So the estate admits the *declaration* of a graph-taking runner and refuses
+every *run* of it, and the missing piece is that port's platform mechanic.
+Whether a declaration can supply one is the open question, and it decides how
+every converted capability executes, so it belongs to the governing process
+rather than to this record.
+
 ## What is still untested
 
 Execution from MongoDB, for the reason above. With it, publication and
 activation of the migrated revision in MongoDB, withdrawal of the first
 selection, and interruption and resumption of the migration. The declaration is
-held as a document in MongoDB, read back from it, and proven to be the pinned
-revision; nothing here claims it has been *selected* there, or that anything has
-yet executed from it.
+held as a document in MongoDB, read back from it byte for byte, proven to be the
+pinned revision and proven self-contained; nothing here claims it has been
+*selected* there, or that anything has yet executed from it.
+
+`probe-port-control.capability` in the same folder is the control for the
+finding above: the same three operations with the graph-execution port replaced
+by a transformation. Its declaration was submitted as run
+`3de678e3-60fb-eb0c-9c09-f5d5ba7f6703` and the client's session expired before
+the receipt was read, so its disposition is **unread**. Read that run before
+treating the control as evidence.
 
 ## Writing a rule into a built step
 
@@ -226,7 +293,17 @@ capability provider keep that key, because the scaffold already wrote it.
 5. **`mongodb-document-store` admits only `keep` and `read`** in `operation`.
    There is no caller operation to ask it who it thinks is asking, so an
    engineer reads the principal in the SQL workspace instead.
+6. **`sda-semantic-execution-graph-execution-port.v1` has no declared platform
+   mechanic**, so a capability that binds it is declared and then refuses every
+   run with `ADMISSION_INVALID`. Evidenced by `probe-graph-runner` above: the
+   estate committed the declaration and Maintenance lists only the two
+   transformation ports as carrying a platform mechanic.
+7. **Maintenance's Add field and Add outcome say nothing about a contract being
+   empty.** A complete, freshly declared capability draws them too. A claim that
+   a capability declares no fields or no outcomes needs its contract read, not
+   that drawing. This record made that mistake and corrects it above.
 
 Findings 1 and 2 are closed by `729bc017` and `c742f6e4`, each with a scenario
 in `live-circuit/circuit/agent/frontend/scenario-evidence.test.mjs`, both served
-on staging. Findings 3, 4 and 5 are open and belong to the estate, not here.
+on staging. Findings 3, 4, 5 and 6 are open and belong to the estate, not here.
+Finding 7 is a reading error in this record, corrected where it was made.

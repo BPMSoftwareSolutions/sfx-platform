@@ -1,0 +1,24 @@
+capability probe-port-control
+intent: Establish whether the estate admits a declaration that binds the semantic execution graph ports directly, so a capability can execute an authority graph handed to it as data rather than one read from the estate database.
+outcome: probe-port-control-result.v1 RAN with what the graph execution answered, or REFUSED when the request names no graph.
+inquiry: Can a declared capability execute a graph given to it?
+input contract probe-port-control-request.v1 {"type":"object","additionalProperties":false,"required":["contractId","authorityGraph","scenarioInput"],"properties":{"contractId":{"const":"probe-port-control-request.v1"},"authorityGraph":{"type":"object","description":"The authority graph to execute."},"scenarioInput":{"type":"object","description":"The input for the graph's root scenario."}}}
+output contract probe-port-control-result.v1 {"type":"object","additionalProperties":false,"required":["contractId","status","execution"],"properties":{"contractId":{"const":"probe-port-control-result.v1"},"status":{"enum":["RAN","REFUSED"]},"execution":{"type":["object","null"],"description":"What the graph execution answered."}}}
+cli display outcome as json
+scenario probe-port-control root terminal
+variants: RAN:success,REFUSED:failure
+given: an authority graph and the input for its root scenario
+when: the graph is asked to be executed
+then: what the execution answered comes back, or it says the request named no graph
+operation probe-port-control.asked kind invoke-port port probe-port-control-asked
+platform bind probe-port-control-asked
+platform: sda-authority-transformation-port.v1
+config: {"expression":{"op":"object","fields":{"runs":{"op":"if","when":{"op":"equals","left":{"op":"type","value":{"op":"path","from":"root","path":"authorityGraph"}},"right":{"op":"literal","value":"object"}},"then":{"op":"array","items":[{"op":"object","fields":{"authorityGraph":{"op":"path","from":"root","path":"authorityGraph"},"scenarioInput":{"op":"path","from":"root","path":"scenarioInput"}}}]},"else":{"op":"array","items":[]}}}}}
+operation probe-port-control.ran kind for-each port probe-port-control-ran over runs max 1
+platform bind probe-port-control-ran
+platform: sda-authority-transformation-port.v1
+config: {"expression":{"op":"object","fields":{"ok":{"op":"literal","value":true}}}}
+operation probe-port-control.answer kind invoke-port port probe-port-control-answer
+platform bind probe-port-control-answer
+platform: sda-authority-transformation-port.v1
+config: {"expression":{"op":"if","when":{"op":"equals","left":{"op":"length","value":{"op":"path","from":"input","path":""}},"right":{"op":"literal","value":0}},"then":{"op":"object","fields":{"contractId":{"op":"literal","value":"probe-port-control-result.v1"},"status":{"op":"literal","value":"REFUSED"},"execution":{"op":"literal","value":null}}},"else":{"op":"object","fields":{"contractId":{"op":"literal","value":"probe-port-control-result.v1"},"status":{"op":"literal","value":"RAN"},"execution":{"op":"path","from":"input","path":"0"}}}}}
