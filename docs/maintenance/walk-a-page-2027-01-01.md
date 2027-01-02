@@ -2100,6 +2100,7 @@ and press **Seal it**. The declared port will name that reference and never the 
 | 85 requests with no password, with a wrong one, or asking for a WebSocket | None got in |
 | Open, list, press, type, read, photograph and close | Each did what was asked, on `www.sidefx.io` and on a small form |
 | The password in either container's log | Absent |
+| A first request after it had stopped | Answered in 27 seconds, and every check above held again. It had stopped within seven minutes of its last use |
 
 Not established yet: that the runtime kernel can reach it, and how it opens a page which needs a sign-in. It
 starts signed out.
