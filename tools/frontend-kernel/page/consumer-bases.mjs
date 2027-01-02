@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { bundle } from '../../../live-circuit/circuit/agent/frontend/resolution-design.mjs';
 import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { pointsOf, sourceText } from '../../../live-circuit/circuit/agent/js/project-files.js';
-import { act, apply, beatsOf, begin, ctx, initial, repeatIssue, scenarioSej, seek, spansOf, standsOf, typedOf, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
+import { act, apply, beatsOf, begin, ctx, initial, nativeEnd, repeatIssue, scenarioSej, seek, spansOf, standsOf, typedOf, typeIn } from '../../../live-circuit/circuit/agent/js/resolution-view.js';
 import { buildManifest, worldOf, workOf, coverageDoc, buildFiles, workingRevision } from '../../../live-circuit/circuit/agent/js/build.js';
 import { proposalRequestOf, readScenarios, componentSourceOf, SCENARIOS } from '../../../live-circuit/circuit/agent/js/scenarios.js';
 import { problems, inlined } from '../../../live-circuit/circuit/contract-check.js';
@@ -52,9 +52,10 @@ import BUILD_MANIFEST from '../../../live-circuit/circuit/agent/frontend/contrac
 import { commandsOf as assemblerCommands, designRequest } from '../../../docs/coding-agent/assemble-software/command.mjs';
 import { runCommand, runLeaf } from '../../../docs/coding-agent/verify-circuit-coverage/leaf.mjs';
 import { program as gherkinLeaf } from '../../../docs/coding-agent/compile-gherkin/parse.mjs';
-import { fileOf as nativeFile, filesOf as nativeFiles, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
+import { fileOf as nativeFile, filesOf as nativeFiles, namesOf, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, put, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
 import NATIVE_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-request.v1.schema.json' with { type: 'json' };
 import NATIVE_CONTEXT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-source-context.v1.schema.json' with { type: 'json' };
+import PROJECT_RESULT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-result.v1.schema.json' with { type: 'json' };
 import WALK_STEP from '../../../live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-step.v1.schema.json' with { type: 'json' };
 import WALK_SEEN from '../../../live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-observation.v1.schema.json' with { type: 'json' };
 import NATIVE_RUN from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-run-request.v1.schema.json' with { type: 'json' };
@@ -853,7 +854,7 @@ async function serviceOf({ scene, change }) {
 
 // ------------------------------------------------------------------ the walkthrough, the live run and the recording
 
-const FLOW = { step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
+const FLOW = { project: inlined(NATIVE_REQUEST), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
 /** The scene played to a beat, then the presses a change names made through the page's own hooks. @param {string} scene @param {any} change */
 function played(scene, change) {
   const beats = beatsOf(D.scenes[scene]), i = change.beat ? beats.findIndex((/** @type {any} */ b) => b.id === change.beat) : 0;
@@ -872,6 +873,36 @@ function holding(docs, rows) {
 }
 /** The scene's one success, as its own feature names it. @param {string} scene */
 const endsAt = (scene) => D.experience.features.find((/** @type {any} */ f) => f.scene === scene).feature.outcomes.find((/** @type {any} */ o) => o.classification === 'success').id;
+
+/**
+ * A project of the engineer's own language opened (open-native-project, whose rules are open-project-in-language.v1): the start scene
+ * played to a beat, then the presses the change names. The request is held to native-project-request.v1 and where it ends to
+ * native-project-result.v1, so an unchanged case crosses each handoff with the workspace's own product. Three guards earn the labels:
+ * every file of the project stands as it did, a project being started holds only files at the paths its language's template names, and
+ * where it is open, the language service has read its main file.
+ */
+async function openerOf({ scene, change }) {
+  const s = played(scene, change), n = s.nat;
+  if (!n.project) throw Error('NO_PROJECT_OPEN');
+  const docs = natDocs(D, s), P = nativeProjects(D, n)[n.project];
+  holding(docs, [['projectRequest', FLOW.project, 'NATIVE_REQUEST_INVALID']]);
+  const texts = (/** @type {any} */ x) => canonical(nativeFiles(D, x.nat, n.project).map((/** @type {string} */ f) => [f, /** @type {any} */ (nativeFile(D, x.nat, `${n.project}/${f}`)).text]));
+  const held = texts(s), end = nativeEnd(D, s);
+  // It writes nothing over: every file the project holds stands as it did.
+  if (texts(s) !== held) throw Error('FILE_CHANGED');
+  holding({ end }, [['end', FLOW.opening, 'PROJECT_RESULT_INVALID']]);
+  // A project the engineer started holds only files at the paths its language's template names, written with that language's own words.
+  if (n.made[n.project]) {
+    const v = namesOf(D, P.language, P.name), wants = D.native.templates[P.language].files.map((/** @type {any} */ f) => put(f.path, v));
+    for (const path of nativeFiles(D, n, n.project)) if (!wants.includes(path)) throw Error('WRITTEN_PAST_THE_TEMPLATE: ' + path);
+  }
+  // Where it is open, the language service has read the project's own main file, and nothing else answered for it.
+  if (end.status === endsAt(scene)) {
+    const read = sourceContext(D, n, n.project, P.entry);
+    if (!read || read.file !== P.entry) throw Error('OPENED_UNREAD');
+  }
+  return { answer: { ...end, status: end.status, reason: end.refused?.check ?? null } };
+}
 
 /**
  * One step of a walkthrough made on the page (walk-page): the scene played to a beat, then the walkthrough's own presses, so each step goes
@@ -969,7 +1000,7 @@ const atOf = (i) => D.native.walk.steps.slice(0, i).reduce((/** @type {number} *
 
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
 export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
-  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

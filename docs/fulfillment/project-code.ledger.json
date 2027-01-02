@@ -2,13 +2,20 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "d29478e06341ba7bcf89d8363aaad50de3e7e06e",
+  "commit": "8b2a874af0d05878d8b88304ba7f772899996099",
   "changed": [
+   "docs/features.md",
+   "live-circuit/circuit/agent/frontend/contracts/interface/native-project-reading.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/open-project-in-language-request.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.contract.json",
+   "live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.feature",
+   "live-circuit/circuit/agent/js/native.js",
+   "live-circuit/circuit/agent/js/open-project-in-language.sej.json",
+   "live-circuit/circuit/agent/registry.json",
+   "live-circuit/circuit/web-assets.mjs",
    "tools/frontend-kernel/page/consumer-bases.mjs",
    "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
-   "tools/frontend-kernel/page/fixtures/consumers/admit-capability-run.json",
-   "tools/frontend-kernel/page/fixtures/consumers/record-walkthrough.json",
-   "tools/frontend-kernel/page/fixtures/consumers/walk-page.json",
+   "tools/frontend-kernel/page/fixtures/consumers/open-native-project.json",
    "tools/fulfillment/rules.json"
   ]
  },
@@ -211,6 +218,10 @@
      "sha256": "93e51230385896689561b5a7936d633c3f84ebf3fe156b818dccac30f11eb52d"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/open-native-project.json",
+     "sha256": "5174dfd1ed1ba237974ae2950e49aeb2dabfe3ea59165f30fce7e3a4fee7bc92"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/project-sej-expression.json",
      "sha256": "9503d1261a07ab4c3bc8c94298e150a6f3e1f65fb1e619c6fa2f4a87f6ac572e"
     },
@@ -275,7 +286,7 @@
      "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
     }
    ],
-   "ok": 273,
+   "ok": 278,
    "failed": 0,
    "todo": 4
   }
@@ -783,6 +794,41 @@
    "consumer": "keep-workspace-layout",
    "clause": "/never/1",
    "id": "layout-no-model",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "open-native-project",
+   "clause": "/then/0",
+   "id": "open-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "open-native-project",
+   "clause": "/then/1",
+   "id": "open-created",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "open-native-project",
+   "clause": "/then/2",
+   "id": "open-read-first",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "open-native-project",
+   "clause": "/never/0",
+   "id": "open-unsaved",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "open-native-project",
+   "clause": "/never/1",
+   "id": "open-by-template",
    "result": "ok"
   },
   {

@@ -1,0 +1,70 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A project that stands is opened as it is: its main file, every file by digest, and every edit nobody saved left where the engineer left it. A project that is being started is written from its language's own template, one file for each role the template names, under the name that language's own words make of what the engineer typed. It is open only once the language service has read its main file; where it read another file or none, or where a check it ran did not hold, the answer names the file and why. Nothing is written over, and the answer names the files it was handed by the digests it was handed.",
+ "feature": "frontend/data/interface/open-project-in-language.v1.feature",
+ "service": {
+  "id": "open-project-in-language",
+  "title": "Open a project in the language it is written in",
+  "consumer": "An engineer",
+  "goal": "I can start work on code in my own language and see at once where the project could not be read.",
+  "surface": "The workspace of Project code, whenever an engineer opens a project of their own language or starts a new one.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Native workspace.",
+    "by": [
+     "open-project-in-language"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It decides where opening ends, from the project's files, its language's template and what the language service read. It writes no file, reads none itself, and calls no model."
+ },
+ "consumers": [
+  {
+   "id": "open-project-in-language",
+   "word": "Native workspace",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "open-project-in-language-request.v1"
+   ],
+   "produces": [
+    "native-project-reading.v1"
+   ],
+   "serves": [
+    "open-existing",
+    "create-project",
+    "keep-the-unsaved",
+    "main-file-unread",
+    "check-refused",
+    "role-unwritten"
+   ],
+   "given": [
+    "a project of the engineer's own language whose main file the language service has read",
+    "the files its template writes for every role it names, under the name its language's own words make",
+    "a project whose engineer has typed in a file and not saved it",
+    "a project whose main file the language service read nothing of",
+    "a project whose language service refused what it read",
+    "a project being started whose files leave out a role its template names"
+   ],
+   "when": [
+    "a project is opened in its own language"
+   ],
+   "then": [
+    "Read the project apart: its main file, every file by what it holds, and which edits nobody saved.",
+    "Say whether a project being started holds one file for each role its template names, and no other.",
+    "Say where opening ends, and what it names where the project is not open.",
+    "Answer this one opening, with the files it was handed by their digests."
+   ],
+   "never": [
+    "change a file of a project it opens",
+    "leave a role its template names without a file",
+    "call a model, where the template says what to write"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

@@ -100,6 +100,14 @@
         ["resolve-language-service", "native-source-context.v1", "native-project-js"]
       ]
     },
+    "opener": {
+      "injects": ["design-state"],
+      "says": "A project of one of the design's own native languages opened, the page writing the request it takes and working out where it ends from its files, its template and what the language service read (consumer-bases.mjs, openerOf).",
+      "crosses": [
+        ["native-project-js", "native-project-request.v1", "open-native-project"],
+        ["open-native-project", "native-project-result.v1", "native-project-js"]
+      ]
+    },
     "walker": {
       "injects": ["design-state"],
       "says": "One step of the design's own walkthrough made through the page's own hooks, the step held to walkthrough-step.v1 and the answer to walkthrough-observation.v1 (consumer-bases.mjs, walkerOf).",

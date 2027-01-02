@@ -40,6 +40,7 @@ const { resolveLanguageService } = await openSej('agent/js/resolve-language-serv
 const { walkPage } = await openSej('agent/js/walk-page.sej.json');
 const { admitCapabilityRun } = await openSej('agent/js/admit-capability-run.sej.json');
 const { holdRecording } = await openSej('agent/js/hold-recording.sej.json');
+const { openProjectInLanguage } = await openSej('agent/js/open-project-in-language.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -83,6 +84,23 @@ export const filesOf = (D, n, p) => [...Object.keys(projectsOf(D, n)[p]?.files ?
 export const unsavedOf = (D, n) => [...new Set([...Object.keys(n.docs), ...Object.keys(n.saved)])].filter((k) => fileOf(D, n, k)?.dirty);
 const entryKey = (/** @type {any} */ P) => `${P.id}/${P.entry}`;
 const manifestKey = (/** @type {any} */ P) => `${P.id}/${P.manifest}`;
+/** What `native-project-result.v1` calls an opening that did not hold. Its own enum's word, never the page's. */
+const UNOPENED = 'UNOPENED';
+
+// @capability:open-project-in-language.v1 @scenario:open-existing @scenario:create-project @scenario:keep-the-unsaved @scenario:main-file-unread @scenario:check-refused @scenario:role-unwritten
+/**
+ * Where opening a project ends, worked out by its own circuit: every file it holds by digest and whether it is saved, its language's own
+ * template, the name a project being started was written under, and what the language service read of its main file. The page decides
+ * none of it. @param {any} D @param {any} n @param {any} P the project
+ */
+function openingOf(D, n, P) {
+  const N = D.native, T = N.templates[P.language];
+  const role = (/** @type {string} */ path) => (path === P.entry ? N.roles.entry : path === P.manifest ? N.roles.manifest : null);
+  const files = filesOf(D, n, P.id).map((path) => { const f = /** @type {any} */ (fileOf(D, n, `${P.id}/${path}`)); return { path, role: role(path), digest: sha256(f.text), saved: !f.dirty }; });
+  const read = sourceContext(D, n, P.id, P.entry);
+  return openProjectInLanguage(P.id, P.language, P.entry, files, { word: T.word, files: T.files.map((/** @type {any} */ f) => ({ path: f.path, role: f.role })) },
+    n.made[P.id] ? P.id : null, read ? { file: read.file, namespace: read.namespace, imports: read.imports, dependencies: read.dependencies, files: read.files } : null, null);
+}
 
 // @capability:open-native-project.v1 @scenario:read-context @scenario:switch-language @capability:integrate-capability.v1 @scenario:follow-definition @scenario:follow-source
 /**
@@ -688,7 +706,9 @@ export function natDocs(D, s) {
 export function natResult(D, s, contract, handled) {
   const n = s.nat, C = D.native.contracts, d = natDocs(D, s), P = projectsOf(D, n), here = n.project ? P[n.project] : null, b = boundOf(n), last = n.runs.at(-1), ref = (/** @type {any} */ x) => ({ contract: x.contractId, digest: sha256(canonical(x)) });
   const id = (/** @type {string | undefined} */ key) => entryOf(D, n, key ?? null)?.identity;
-  const body = contract === C.projectResult ? { status: D.native.outcomes.opened, project: here?.id, language: here?.language, file: d.context.file, context: ref(d.context), unsaved: unsavedOf(D, n).length }
+  // Where opening ends is the circuit's answer, not the page's: it says OPENED only once the language service has read the main file.
+  const opened = contract === C.projectResult && here ? openingOf(D, n, here) : null;
+  const body = contract === C.projectResult ? { status: opened.open ? D.native.outcomes.opened : UNOPENED, project: here?.id, language: here?.language, file: d.context.file, context: ref(d.context), unsaved: opened.unsaved, ...(opened.open ? {} : { refused: { check: opened.status.toLowerCase(), says: opened.says } }) }
     : contract === C.selection ? { status: D.native.outcomes.selected, capability: id(n.chosen[n.project]), version: entryOf(D, n, n.chosen[n.project])?.version, revision: heldRevision(D, n, entryOf(D, n, n.chosen[n.project])), from: ref(d.candidates ?? { contractId: C.candidates }) }
     : contract === C.bindingResult ? { status: D.native.outcomes.bound, project: here?.id, capability: id(b?.key), revision: b?.revision, files: n.inserted.files.length, lines: n.inserted.lines, duplicated: n.again?.lines ?? 0 }
     : contract === C.runResult ? { status: D.native.outcomes.reached, run: last.id, mode: D.native.modes[last.live ? 'live' : 'fixture'], capability: id(last.key), revision: last.revision, outcome: last.outcome, retained: n.runs.filter((/** @type {any} */ r) => !r.live).length, executed: n.runs.filter((/** @type {any} */ r) => r.live).length }

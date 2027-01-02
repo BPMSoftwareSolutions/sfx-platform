@@ -2,7 +2,7 @@
 
 Computed by `node tools/fulfillment/fulfillment.mjs project-code` from the experience contract (`live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json`), its write-ups, its contracts, the design replay (`docs/coverage/scenario-resolution.evidence.json`, 148 scenarios held when collected) and the kept results of the suites it ran. The rules are [rules.json](../../tools/fulfillment/rules.json); [the README](README.md) says how a level is reached. Nothing here is typed: change the evidence and run the gate again.
 
-Evidence collected at `d29478e0` with 6 paths changed in the working tree (`tools/frontend-kernel/page/consumer-bases.mjs`, `tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json`, `tools/frontend-kernel/page/fixtures/consumers/admit-capability-run.json`, `tools/frontend-kernel/page/fixtures/consumers/record-walkthrough.json`, `tools/frontend-kernel/page/fixtures/consumers/walk-page.json`, `tools/fulfillment/rules.json`). Suite `consumer-fixtures`: 273 ok, 0 failed, 4 todo.
+Evidence collected at `8b2a874a` with 13 paths changed in the working tree (`docs/features.md`, `live-circuit/circuit/agent/frontend/contracts/interface/native-project-reading.v1.schema.json`, `live-circuit/circuit/agent/frontend/contracts/interface/open-project-in-language-request.v1.schema.json`, `live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.contract.json`, `live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.feature`, `live-circuit/circuit/agent/js/native.js`, `live-circuit/circuit/agent/js/open-project-in-language.sej.json`, `live-circuit/circuit/agent/registry.json`, `live-circuit/circuit/web-assets.mjs`, `tools/frontend-kernel/page/consumer-bases.mjs`, `tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json`, `tools/frontend-kernel/page/fixtures/consumers/open-native-project.json`, `tools/fulfillment/rules.json`). Suite `consumer-fixtures`: 278 ok, 0 failed, 4 todo.
 
 ## The experience: MISSING
 
@@ -319,7 +319,7 @@ A scenario’s own evidence is the design replay until an acceptance run walks i
 | admit-sej-program | 7 UNPROVEN | 4 MISSING | MISSING | handoff end-to-end-proof-request.v1 → admit-sej-program: nothing the experience declares produces it |
 | compare-kernel-runs | 8 UNPROVEN | 3 MISSING | MISSING | handoff end-to-end-proof-request.v1 → compare-kernel-runs: nothing the experience declares produces it |
 | native-project-js | 10 UNPROVEN | 21 MISSING | MISSING | handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
-| open-native-project | 5 UNPROVEN | 2 MISSING | MISSING | handoff native-project-js → native-project-request.v1 → open-native-project › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
+| open-native-project | 5 COMPUTATIONAL | 2 MISSING | MISSING | handoff native-project-js → native-project-request.v1 → open-native-project › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 | resolve-language-service | 5 COMPUTATIONAL | 2 MISSING | MISSING | handoff native-project-js → native-project-request.v1 → resolve-language-service › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js: 1 unchanged case crosses it with resolve-language-service's own product |
 | find-capability | 6 UNPROVEN | 3 MISSING | MISSING | handoff native-project-js → capability-search-request.v1 → find-capability › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 | generate-capability-binding | 7 UNPROVEN | 3 MISSING | MISSING | handoff native-project-js → capability-binding-request.v1 → generate-capability-binding › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
@@ -642,11 +642,11 @@ A then clause is reached only by a case that ends in its scene’s success. A ne
 | native-project-js/never/0 | write a line into the engineer’s file they haven’t seen | UNPROVEN | no case |
 | native-project-js/never/1 | run anything live, publish, or capture a screen without its own approval | UNPROVEN | no case |
 | native-project-js/never/2 | show a projection as source the engineer can edit | UNPROVEN | no case |
-| open-native-project/then/0 | the project opens on its main file with every file named by digest | UNPROVEN | no case |
-| open-native-project/then/1 | a new project is written from its language’s template, each file held to the template’s contract, under a name its language admits | UNPROVEN | no case |
-| open-native-project/then/2 | OPENED is answered only when the language service has read its main file; otherwise UNOPENED names the file and why | UNPROVEN | no case |
-| open-native-project/never/0 | change a file of a project it opens | UNPROVEN | no case |
-| open-native-project/never/1 | call a model: it writes by template | UNPROVEN | no case |
+| open-native-project/then/0 | the project opens on its main file with every file named by digest | COMPUTATIONAL | 1 case reaches it |
+| open-native-project/then/1 | a new project is written from its language’s template, each file held to the template’s contract, under a name its language admits | COMPUTATIONAL | 1 case reaches it |
+| open-native-project/then/2 | OPENED is answered only when the language service has read its main file; otherwise UNOPENED names the file and why | COMPUTATIONAL | 1 case reaches it |
+| open-native-project/never/0 | change a file of a project it opens | COMPUTATIONAL | 1 case reaches it |
+| open-native-project/never/1 | call a model: it writes by template | COMPUTATIONAL | 1 case reaches it |
 | resolve-language-service/then/0 | its namespace, its imports and its project’s dependencies are read by that language’s own service | COMPUTATIONAL | 5 cases reach it |
 | resolve-language-service/then/1 | a symbol is followed to where it’s defined, and a typed call to the capability, version and revision it names | COMPUTATIONAL | 2 cases reach it |
 | resolve-language-service/then/2 | the answer names the files it read by digest | COMPUTATIONAL | 2 cases reach it |
@@ -916,7 +916,7 @@ A handoff reaches what a case crossing it with the producer’s own product reac
 | run-scenario-circuit | scenario-run.v1 | compare-kernel-runs | STRUCTURAL | MISSING | its contract's 1 example holds; no unchanged case crosses it |
 | invocation-join | scenario-execution-result.v1 | compare-kernel-runs | STRUCTURAL | MISSING | its contract's 1 example holds; no unchanged case crosses it |
 | resolve-language-service | native-source-context.v1 | native-project-js | COMPUTATIONAL | MISSING | 1 unchanged case crosses it with resolve-language-service's own product |
-| open-native-project | native-project-result.v1 | native-project-js | STRUCTURAL | MISSING | its contract's 1 example holds; no unchanged case crosses it |
+| open-native-project | native-project-result.v1 | native-project-js | COMPUTATIONAL | MISSING | 1 unchanged case crosses it with open-native-project's own product |
 | project-sej-expression | expression-projection.v1 | native-project-js | STRUCTURAL | MISSING | its contract's 4 examples hold; no unchanged case crosses it |
 | find-capability | capability-candidates.v1 | native-project-js | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
 | generate-capability-binding | binding-change.v1 | native-project-js | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
@@ -936,7 +936,7 @@ A handoff reaches what a case crossing it with the producer’s own product reac
 | record-walkthrough | recording.v1 | native-project-js | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
 | export-walkthrough-video | walkthrough-video.v1 | native-project-js | STRUCTURAL | MISSING | its contract's 1 example holds; no unchanged case crosses it |
 | export-walkthrough-video | recording-result.v1 | native-project-js | STRUCTURAL | MISSING | its contract's 1 example holds; no unchanged case crosses it |
-| native-project-js | native-project-request.v1 | open-native-project | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
+| native-project-js | native-project-request.v1 | open-native-project | COMPUTATIONAL | MISSING | 1 unchanged case crosses it with native-project-js's own product |
 | resolve-language-service | native-source-context.v1 | open-native-project | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
 | native-project-js | native-project-request.v1 | resolve-language-service | COMPUTATIONAL | MISSING | 1 unchanged case crosses it with native-project-js's own product |
 | generate-capability-binding | binding-change.v1 | resolve-language-service | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |

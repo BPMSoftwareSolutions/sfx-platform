@@ -1,0 +1,100 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/native-project-reading.v1.json",
+ "title": "Open a project in the language it is written in: what it came to",
+ "description": "A project that stands is opened as it is: its main file, every file by digest, and every edit nobody saved left where the engineer left it. A project that is being started is written from its language's own template, one file for each role the template names, under the name that language's own words make of what the engineer typed. It is open only once the language service has read its main file; where it read another file or none, or where a check it ran did not hold, the answer names the file and why. Nothing is written over, and the answer names the files it was handed by the digests it was handed.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "language",
+  "file",
+  "open",
+  "says",
+  "started",
+  "files",
+  "held",
+  "unsaved",
+  "roles",
+  "written",
+  "namespace",
+  "imports",
+  "dependencies"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "native-project-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "OPENED",
+    "UNREAD",
+    "REFUSED",
+    "UNWRITTEN"
+   ]
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$"
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$"
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300
+  },
+  "open": {
+   "type": "boolean"
+  },
+  "says": {
+   "type": "string",
+   "maxLength": 300
+  },
+  "started": {
+   "type": "string",
+   "maxLength": 80
+  },
+  "files": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "held": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "unsaved": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "roles": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 40
+   }
+  },
+  "written": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "namespace": {
+   "type": "string",
+   "maxLength": 200
+  },
+  "imports": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "dependencies": {
+   "type": "integer",
+   "minimum": 0
+  }
+ }
+}

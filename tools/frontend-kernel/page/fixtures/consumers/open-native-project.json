@@ -1,0 +1,52 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "open-native-project",
+  "about": "A project of the engineer's own language opened (live-circuit/circuit/agent/js/open-project-in-language.sej.json, from frontend/data/interface/open-project-in-language.v1.feature): the start scene played to a beat. The request is held to native-project-request.v1 and where it ends to native-project-result.v1 (consumer-bases.mjs, openerOf). Three guards earn the labels: every file of the project stands as it did, a project the engineer started holds only files at the paths its language's template names, and where it is open the language service has read the project's own main file. Each case ends on the scene's own success where the project is open, else on the check the answer names.",
+  "fixtures": [
+    {
+      "id": "open-base",
+      "label": "The project opens on its own main file, with every file it holds named by what it holds",
+      "clause": "/then/0",
+      "scene": "start",
+      "subject": "opener",
+      "change": {},
+      "expect": "OPENED"
+    },
+    {
+      "id": "open-created",
+      "label": "A project the engineer started is written from its language's template, one file for each role it names",
+      "clause": "/then/1",
+      "scene": "start",
+      "subject": "opener",
+      "change": { "beat": "create-project" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "open-read-first",
+      "label": "It is open only once the language service has read the project's own main file",
+      "clause": "/then/2",
+      "scene": "start",
+      "subject": "opener",
+      "change": { "beat": "read-context" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "open-unsaved",
+      "label": "An edit nobody saved is left where the engineer left it, and counted",
+      "clause": "/never/0",
+      "scene": "start",
+      "subject": "opener",
+      "change": { "beat": "edit-source" },
+      "expect": "OPENED"
+    },
+    {
+      "id": "open-by-template",
+      "label": "Nothing is written past the template: every file of the new project is at a path its template names",
+      "clause": "/never/1",
+      "scene": "start",
+      "subject": "opener",
+      "change": { "beat": "switch-language" },
+      "expect": "OPENED"
+    }
+  ]
+}

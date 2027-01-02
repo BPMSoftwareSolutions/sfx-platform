@@ -1,0 +1,1710 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/open-project-in-language.sej.json",
+  "feature": "agent/frontend/data/interface/open-project-in-language.v1.feature",
+  "module": {
+    "sources": {
+      "open-project-in-language": {
+        "id": "open-project-in-language",
+        "intent": "A project that stands is opened as it is: its main file, every file by digest, and every edit nobody saved left where the engineer left it. A project that is being started is written from its language's own template, one file for each role the template names, under the name that language's own words",
+        "given": [
+          {
+            "name": "project",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,80}$"
+            }
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}$"
+            }
+          },
+          {
+            "name": "entry",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "files",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 400,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "role",
+                  "digest",
+                  "saved"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "role": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "saved": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "template",
+            "type": "object",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "word",
+                "files"
+              ],
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "files": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 40,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "path",
+                      "role"
+                    ],
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "role": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "started",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "read",
+            "type": "object",
+            "schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "file",
+                "namespace",
+                "imports",
+                "dependencies",
+                "files"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "namespace": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "imports": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "dependencies": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "files": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          {
+            "name": "refused",
+            "type": "object",
+            "schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "check",
+                "says"
+              ],
+              "properties": {
+                "check": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "asked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "paths": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "files"
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "path",
+                    "from": "f",
+                    "path": "path"
+                  }
+                },
+                "unsaved": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "files"
+                  },
+                  "as": "f",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "f",
+                      "path": "saved"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "paths": {
+                    "op": "path",
+                    "from": "paths",
+                    "path": ""
+                  },
+                  "held": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "files"
+                    },
+                    "as": "f",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "path": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "path"
+                        },
+                        "digest": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "digest"
+                        }
+                      }
+                    }
+                  },
+                  "main": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "files"
+                      },
+                      "as": "f",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "path"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "entry"
+                        }
+                      }
+                    }
+                  },
+                  "unsaved": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "unsaved",
+                      "path": ""
+                    }
+                  },
+                  "count": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "files"
+                    }
+                  },
+                  "starting": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "started"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "written",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "wants": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "template.files"
+                  },
+                  "as": "t",
+                  "value": {
+                    "op": "path",
+                    "from": "t",
+                    "path": "role"
+                  }
+                },
+                "roles": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "files"
+                    },
+                    "as": "f",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "f",
+                          "path": "role"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    }
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "path",
+                    "from": "f",
+                    "path": "role"
+                  }
+                },
+                "missing": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "wants",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "from": "roles",
+                        "path": ""
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "r",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "wants": {
+                    "op": "path",
+                    "from": "wants",
+                    "path": ""
+                  },
+                  "missing": {
+                    "op": "path",
+                    "from": "missing",
+                    "path": ""
+                  },
+                  "roles": {
+                    "op": "path",
+                    "from": "roles",
+                    "path": ""
+                  },
+                  "written": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "roles",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "ends": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "refused"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "REFUSED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "read"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "object"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "read.file"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "entry"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "OPENED"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "UNREAD"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "UNREAD"
+                    }
+                  }
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "asked.starting"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "written.missing"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "UNWRITTEN"
+                    },
+                    "else": {
+                      "op": "path",
+                      "from": "ends",
+                      "path": ""
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "from": "ends",
+                    "path": ""
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "open": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "OPENED"
+                    }
+                  },
+                  "says": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "REFUSED"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "refused.says"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "UNWRITTEN"
+                        }
+                      },
+                      "then": {
+                        "op": "join",
+                        "value": {
+                          "op": "slice",
+                          "value": {
+                            "op": "path",
+                            "path": "written.missing"
+                          },
+                          "from": {
+                            "op": "literal",
+                            "value": 0
+                          },
+                          "to": {
+                            "op": "literal",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "status",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "UNREAD"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "entry"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": ""
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "native-project-reading.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "project": {
+                  "op": "path",
+                  "path": "project"
+                },
+                "language": {
+                  "op": "path",
+                  "path": "language"
+                },
+                "file": {
+                  "op": "path",
+                  "path": "entry"
+                },
+                "open": {
+                  "op": "path",
+                  "path": "made.open"
+                },
+                "says": {
+                  "op": "path",
+                  "path": "made.says"
+                },
+                "started": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "asked.starting"
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "started"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "files": {
+                  "op": "path",
+                  "path": "asked.count"
+                },
+                "held": {
+                  "op": "sha256",
+                  "value": {
+                    "op": "json-canonical",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.held"
+                    }
+                  }
+                },
+                "unsaved": {
+                  "op": "path",
+                  "path": "asked.unsaved"
+                },
+                "roles": {
+                  "op": "path",
+                  "path": "written.wants"
+                },
+                "written": {
+                  "op": "path",
+                  "path": "written.written"
+                },
+                "namespace": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "made.open"
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "read.namespace"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "imports": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "made.open"
+                  },
+                  "then": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "read.imports"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": 0
+                  }
+                },
+                "dependencies": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "made.open"
+                  },
+                  "then": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "read.dependencies"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": 0
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "OPENED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "OPENED"
+              }
+            }
+          },
+          {
+            "id": "UNREAD",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNREAD"
+              }
+            }
+          },
+          {
+            "id": "REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "REFUSED"
+              }
+            }
+          },
+          {
+            "id": "UNWRITTEN",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNWRITTEN"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Open Checkout",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "role": "manifest",
+                  "digest": "sha256:ed2bcbe2b162d44459f432d5f48ae334c317400212b2f49f78e83443c216e2dc",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "role": null,
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "role": "entry",
+                  "digest": "sha256:84e83de7c972c8680cb0aa15e3a00efbd1473cb8b9412d44fc0dfea3ecb4f26b",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "role": null,
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "role": null,
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "Java · Spring Boot",
+                "files": [
+                  {
+                    "path": "pom.xml",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "src/main/java/com/example/{package}/{Type}.java",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": null,
+              "read": {
+                "file": "src/main/java/com/example/checkout/CheckoutService.java",
+                "namespace": "com.example.checkout",
+                "imports": [],
+                "dependencies": [],
+                "files": "sha256:497b45a9d927afec762f5654476dddbaf330a16bc2feb4873d86f19eb5d0c65d"
+              },
+              "refused": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "status": "OPENED",
+                "project": "checkout",
+                "language": "java",
+                "file": "src/main/java/com/example/checkout/CheckoutService.java",
+                "open": true,
+                "says": "",
+                "started": "",
+                "files": 5,
+                "held": "317b6c3215c3552a601ed9403a53df1a4b53f89d057da153f536ce90af0d822e",
+                "unsaved": 0,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 2,
+                "namespace": "com.example.checkout",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          },
+          {
+            "label": "Open Counter",
+            "given": {
+              "project": "counter",
+              "language": "node",
+              "entry": "src/counter.js",
+              "files": [
+                {
+                  "path": "package.json",
+                  "role": "manifest",
+                  "digest": "sha256:9638af7ba6cca0250415207ab66d29ac8a46a3190fec425630c884839334afcb",
+                  "saved": true
+                },
+                {
+                  "path": "src/counter.js",
+                  "role": "entry",
+                  "digest": "sha256:3fb3d6f8985439d6d31f3de2f7e3dd17fc315598f0cc1c1ea9cb5e910e38f41d",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "Node · ES modules",
+                "files": [
+                  {
+                    "path": "package.json",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "src/{name}.js",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": null,
+              "read": {
+                "file": "src/counter.js",
+                "namespace": "counter",
+                "imports": [],
+                "dependencies": [],
+                "files": "sha256:c6a357034e4f643372499a5efb4f32551de34be1e2032aa59bd8eb7ffbeae511"
+              },
+              "refused": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "status": "OPENED",
+                "project": "counter",
+                "language": "node",
+                "file": "src/counter.js",
+                "open": true,
+                "says": "",
+                "started": "",
+                "files": 2,
+                "held": "f3482988b25fc2acd9ebc8b560268fde75bb35346a64a7d04ca0256dbe17c9e4",
+                "unsaved": 0,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 2,
+                "namespace": "counter",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          },
+          {
+            "label": "Open Back office",
+            "given": {
+              "project": "back-office",
+              "language": "csharp",
+              "entry": "Orders/PackingDesk.cs",
+              "files": [
+                {
+                  "path": "BackOffice.csproj",
+                  "role": "manifest",
+                  "digest": "sha256:12aacf3572199c2543d01350fc6b18b64ba00cfe6cadebb23074cc80b770e557",
+                  "saved": true
+                },
+                {
+                  "path": "Orders/PackingDesk.cs",
+                  "role": "entry",
+                  "digest": "sha256:a03718310d1a77fffdeaddd5161724b3999ad611a1caf203d7a9117e5cb9d998",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "C# · ASP.NET Core",
+                "files": [
+                  {
+                    "path": "{Type}.csproj",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "{Type}Service.cs",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": null,
+              "read": {
+                "file": "Orders/PackingDesk.cs",
+                "namespace": "BackOffice",
+                "imports": [],
+                "dependencies": [],
+                "files": "sha256:d912d4f332ebe55140c8825122c7dfeedfb651d80425bd70c94023b5df107132"
+              },
+              "refused": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "status": "OPENED",
+                "project": "back-office",
+                "language": "csharp",
+                "file": "Orders/PackingDesk.cs",
+                "open": true,
+                "says": "",
+                "started": "",
+                "files": 2,
+                "held": "9f92428a0e223574c4ac042a1a06aa5d2815a8a49adb4c2782771a8b41266d6f",
+                "unsaved": 0,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 2,
+                "namespace": "BackOffice",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          },
+          {
+            "label": "Checkout half typed",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "role": "manifest",
+                  "digest": "sha256:ed2bcbe2b162d44459f432d5f48ae334c317400212b2f49f78e83443c216e2dc",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "role": null,
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "role": "entry",
+                  "digest": "sha256:84e83de7c972c8680cb0aa15e3a00efbd1473cb8b9412d44fc0dfea3ecb4f26b",
+                  "saved": false
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "role": null,
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "role": null,
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "Java · Spring Boot",
+                "files": [
+                  {
+                    "path": "pom.xml",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "src/main/java/com/example/{package}/{Type}.java",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": null,
+              "read": {
+                "file": "src/main/java/com/example/checkout/CheckoutService.java",
+                "namespace": "com.example.checkout",
+                "imports": [],
+                "dependencies": [],
+                "files": "sha256:497b45a9d927afec762f5654476dddbaf330a16bc2feb4873d86f19eb5d0c65d"
+              },
+              "refused": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "status": "OPENED",
+                "project": "checkout",
+                "language": "java",
+                "file": "src/main/java/com/example/checkout/CheckoutService.java",
+                "open": true,
+                "says": "",
+                "started": "",
+                "files": 5,
+                "held": "317b6c3215c3552a601ed9403a53df1a4b53f89d057da153f536ce90af0d822e",
+                "unsaved": 1,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 2,
+                "namespace": "com.example.checkout",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          },
+          {
+            "label": "Nothing was read",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "role": "manifest",
+                  "digest": "sha256:ed2bcbe2b162d44459f432d5f48ae334c317400212b2f49f78e83443c216e2dc",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "role": null,
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "role": "entry",
+                  "digest": "sha256:84e83de7c972c8680cb0aa15e3a00efbd1473cb8b9412d44fc0dfea3ecb4f26b",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "role": null,
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "role": null,
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "Java · Spring Boot",
+                "files": [
+                  {
+                    "path": "pom.xml",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "src/main/java/com/example/{package}/{Type}.java",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": null,
+              "read": null,
+              "refused": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNREAD",
+              "check": {
+                "status": "UNREAD",
+                "project": "checkout",
+                "language": "java",
+                "file": "src/main/java/com/example/checkout/CheckoutService.java",
+                "open": false,
+                "says": "src/main/java/com/example/checkout/CheckoutService.java",
+                "started": "",
+                "files": 5,
+                "held": "317b6c3215c3552a601ed9403a53df1a4b53f89d057da153f536ce90af0d822e",
+                "unsaved": 0,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 2,
+                "namespace": "",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          },
+          {
+            "label": "Another file was read",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "role": "manifest",
+                  "digest": "sha256:ed2bcbe2b162d44459f432d5f48ae334c317400212b2f49f78e83443c216e2dc",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "role": null,
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "role": "entry",
+                  "digest": "sha256:84e83de7c972c8680cb0aa15e3a00efbd1473cb8b9412d44fc0dfea3ecb4f26b",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "role": null,
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "role": null,
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "Java · Spring Boot",
+                "files": [
+                  {
+                    "path": "pom.xml",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "src/main/java/com/example/{package}/{Type}.java",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": null,
+              "read": {
+                "file": "pom.xml",
+                "namespace": "com.example.checkout",
+                "imports": [],
+                "dependencies": [],
+                "files": "sha256:497b45a9d927afec762f5654476dddbaf330a16bc2feb4873d86f19eb5d0c65d"
+              },
+              "refused": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNREAD",
+              "check": {
+                "status": "UNREAD",
+                "project": "checkout",
+                "language": "java",
+                "file": "src/main/java/com/example/checkout/CheckoutService.java",
+                "open": false,
+                "says": "src/main/java/com/example/checkout/CheckoutService.java",
+                "started": "",
+                "files": 5,
+                "held": "317b6c3215c3552a601ed9403a53df1a4b53f89d057da153f536ce90af0d822e",
+                "unsaved": 0,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 2,
+                "namespace": "",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          },
+          {
+            "label": "The manifest is unreadable",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "role": "manifest",
+                  "digest": "sha256:ed2bcbe2b162d44459f432d5f48ae334c317400212b2f49f78e83443c216e2dc",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "role": null,
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "role": "entry",
+                  "digest": "sha256:84e83de7c972c8680cb0aa15e3a00efbd1473cb8b9412d44fc0dfea3ecb4f26b",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "role": null,
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "role": null,
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "Java · Spring Boot",
+                "files": [
+                  {
+                    "path": "pom.xml",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "src/main/java/com/example/{package}/{Type}.java",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": null,
+              "read": {
+                "file": "src/main/java/com/example/checkout/CheckoutService.java",
+                "namespace": "com.example.checkout",
+                "imports": [],
+                "dependencies": [],
+                "files": "sha256:497b45a9d927afec762f5654476dddbaf330a16bc2feb4873d86f19eb5d0c65d"
+              },
+              "refused": {
+                "check": "manifest-unread",
+                "says": "The manifest does not open its dependencies"
+              }
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "REFUSED",
+              "check": {
+                "status": "REFUSED",
+                "project": "checkout",
+                "language": "java",
+                "file": "src/main/java/com/example/checkout/CheckoutService.java",
+                "open": false,
+                "says": "The manifest does not open its dependencies",
+                "started": "",
+                "files": 5,
+                "held": "317b6c3215c3552a601ed9403a53df1a4b53f89d057da153f536ce90af0d822e",
+                "unsaved": 0,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 2,
+                "namespace": "",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          },
+          {
+            "label": "Start a Java project",
+            "given": {
+              "project": "packing",
+              "language": "java",
+              "entry": "src/main/java/com/example/packing/Packing.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "role": "manifest",
+                  "digest": "sha256:7b7adde68669a09c3fdb9fc5bbef83aa1e07448fefdaa3d29437544adc3e5b64",
+                  "saved": true
+                },
+                {
+                  "path": "src/main/java/com/example/packing/Packing.java",
+                  "role": "entry",
+                  "digest": "sha256:0f8dc1607691e42e174eece836298fcfe298c4a4b9c44c0aaafa9f8d038e1f39",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "Java · Spring Boot",
+                "files": [
+                  {
+                    "path": "pom.xml",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "src/main/java/com/example/{package}/{Type}.java",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": "packing",
+              "read": {
+                "file": "src/main/java/com/example/packing/Packing.java",
+                "namespace": "com.example.packing",
+                "imports": [],
+                "dependencies": [],
+                "files": "sha256:9968f0af2862f25df49c53ef78db584ecd479e2f5ca11f8bd3775786f7f23e8a"
+              },
+              "refused": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "OPENED",
+              "check": {
+                "status": "OPENED",
+                "project": "packing",
+                "language": "java",
+                "file": "src/main/java/com/example/packing/Packing.java",
+                "open": true,
+                "says": "",
+                "started": "packing",
+                "files": 2,
+                "held": "47d00a3465d239d7b9caac0508b05d857e468ba3b19590c4c86f2dc5e6b32ad2",
+                "unsaved": 0,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 2,
+                "namespace": "com.example.packing",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          },
+          {
+            "label": "No manifest was written",
+            "given": {
+              "project": "packing",
+              "language": "java",
+              "entry": "src/main/java/com/example/packing/Packing.java",
+              "files": [
+                {
+                  "path": "src/main/java/com/example/packing/Packing.java",
+                  "role": "entry",
+                  "digest": "sha256:0f8dc1607691e42e174eece836298fcfe298c4a4b9c44c0aaafa9f8d038e1f39",
+                  "saved": true
+                }
+              ],
+              "template": {
+                "word": "Java · Spring Boot",
+                "files": [
+                  {
+                    "path": "pom.xml",
+                    "role": "manifest"
+                  },
+                  {
+                    "path": "src/main/java/com/example/{package}/{Type}.java",
+                    "role": "entry"
+                  }
+                ]
+              },
+              "started": "packing",
+              "read": {
+                "file": "src/main/java/com/example/packing/Packing.java",
+                "namespace": "com.example.packing",
+                "imports": [],
+                "dependencies": [],
+                "files": "sha256:9968f0af2862f25df49c53ef78db584ecd479e2f5ca11f8bd3775786f7f23e8a"
+              },
+              "refused": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNWRITTEN",
+              "check": {
+                "status": "UNWRITTEN",
+                "project": "packing",
+                "language": "java",
+                "file": "src/main/java/com/example/packing/Packing.java",
+                "open": false,
+                "says": "manifest",
+                "started": "packing",
+                "files": 1,
+                "held": "089c78b15b20431fb833e753fed2e172eaad351a184f32285e3d352e8e0b30e4",
+                "unsaved": 0,
+                "roles": [
+                  "manifest",
+                  "entry"
+                ],
+                "written": 1,
+                "namespace": "",
+                "imports": 0,
+                "dependencies": 0
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "project",
+            "language",
+            "file",
+            "open",
+            "says",
+            "started",
+            "files",
+            "held",
+            "unsaved",
+            "roles",
+            "written",
+            "namespace",
+            "imports",
+            "dependencies"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "native-project-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "OPENED",
+                "UNREAD",
+                "REFUSED",
+                "UNWRITTEN"
+              ]
+            },
+            "project": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,80}$"
+            },
+            "language": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}$"
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "open": {
+              "type": "boolean"
+            },
+            "says": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "started": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "held": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "unsaved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "roles": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "written": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "namespace": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "imports": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dependencies": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "open-project-in-language": {
+          "says": "openProjectInLanguage",
+          "source": "open-project-in-language",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "openProjectInLanguage",
+      "out": {
+        "openProjectInLanguage": "open-project-in-language"
+      },
+      "construct": [
+        {
+          "port": "open-project-in-language",
+          "type": "function",
+          "params": [
+            {
+              "name": "project",
+              "mode": "value"
+            },
+            {
+              "name": "language",
+              "mode": "value"
+            },
+            {
+              "name": "entry",
+              "mode": "value"
+            },
+            {
+              "name": "files",
+              "mode": "value"
+            },
+            {
+              "name": "template",
+              "mode": "value"
+            },
+            {
+              "name": "started",
+              "mode": "value"
+            },
+            {
+              "name": "read",
+              "mode": "value"
+            },
+            {
+              "name": "refused",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
