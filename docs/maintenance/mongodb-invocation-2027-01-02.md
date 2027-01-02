@@ -102,39 +102,48 @@ about twenty seconds. Each provider runs the program its binding declares, throu
 with the estate's driver version. It also runs the declaration the writer writes for the runner, operation by
 operation. Two things are stood in for: who is asking, and the vault.
 
-## Which host
+## Why MongoDB works from one host and not the other
 
-Staging moved to `https://api-staging.sidefx.io` on 5 December (sfx-api `574e63c`), and the browser and desktop use it.
-The Azure host was kept for rollback and still answers. An installed command line from before the move signs in there.
-Both hosts read the same estate, so a read or a source run is sound from either. On 2 January the Azure host couldn't
-take this work further:
+The same MongoDB capabilities succeed and fail on the same day. The identity database says which host wrote each run.
 
-| Call on the Azure host | Result |
-| --- | --- |
-| `sql-database-reader`, and the pilot's five source cases | ran |
-| `open-project-version`, for the pilot's `selected` head (run `6f8e1651-5277-4d63-b9d1-7a4dea17433b`) | `DECLARED_PROVIDER_TARGET_MISSING:entry` |
-| `keep-project-version`, with an empty request (run `dce18064-b770-4dd3-a686-0fda7840210f`) | the same |
-| `author-provider`, review only | `HOST_TARGET_AUTHORITY_UNAVAILABLE` (X14), on all nine admissions |
+| | Works | Fails |
+| --- | --- | --- |
+| Host | `api-staging.sidefx.io`, written as `sfx-api` | `sidefx-staging-fyfhb9gubneqbpaz`, written as `staging-circuit-capture-v1` |
+| Who uses it | The browser and the desktop | An installed command line older than the move |
+| Newest runs | `keep-project-version` answered `KEPT` at 17:11 (`1aea89c6`), and in every listed run that day | `keep-project-version` at 17:16 (`dce18064`), `open-project-version` at 17:17 (`6f8e1651`) and 18:21 (`bfeed07d`) |
+| First step that differs | `found-opened` opens the credential | `found-opened` finds no entry: `DECLARED_PROVIDER_TARGET_MISSING:entry` |
+| `SFX_PROJECT_STORE_MONGODB` stored there | 30 December, runs `5fa99491` and `d1591327` | never; its last credential write was 30 October |
 
-The first failure is settled. Before a MongoDB step, `sfx-vault-secret-service-reference` looks the credential up by
-name in the host's own sealed store. The step that opens the caller's credential passed, and the one that opens
-MongoDB's (`found-opened`) found no entry. So nothing that reads or writes MongoDB can run there, whoever is signed in.
+**Cause.** Each host keeps its own credential store. The MongoDB reference was stored only through the first. The
+failing step uses the same provider, `sfx-vault-secret-service-reference`, that had just opened
+`SFX_IDENTITY_DATABASE` on that host. So the provider and the caller's sign-in both work there. Only the entry is
+missing. This isn't the 30 December defect, where a fault in the vault handling looked like a missing
+credential: that was in an older provider, and this one is the fix.
 
-The second comes from the host too. Before it starts a run, it reads the capability's providers one by one through a
-procedure service, and answers X14 when one of those reads fails (`run-delivery.mjs` at `30c68c20`, removed from this
-repository on 1 November). Some plain reads met it and passed when pressed again. `author-provider` never did, and
-which of its reads fails is not established. A repeat under the same admission key only returns the first refusal.
+**What the comparison leaves open.** Both hosts read one estate, but the working host's runs keep no circuit digest, so
+that the two ran the same declaration isn't shown by digest. The working step, `found-opened`, is inferred from its
+answer, because its trace couldn't be read from the older host. On 1 January the working host also answered
+`open-project-version` with `MONGODB_REQUEST_REFUSED` (`c653d6d6`). There MongoDB itself refused, and why is not established.
 
-**It can also run the wrong capability.** Run `f7d65c11-8dc8-48b8-ae47-248f0aa055aa` was admitted as `sql-database-reader`.
-The circuit it ran was `append-run-trace-chunks`, for an earlier run, and that answer came back as the read's own. A
-change could be swapped the same way, so none should go through this host. A read from it counts only when the answer
-names its own contract. The five source answers do, and each holds its own case's record.
+**What breaks.** A declared credential reference should resolve the same way on every host that runs the estate. It
+doesn't, because the stores are separate and are reconciled by hand.
 
-`AGENTS.md` still describes the API host as being on Azure staging.
+**An earlier version of this record named the failing host wrongly.** It isn't the one kept for rollback on 5 December. It
+is the composite host, recorded as [retired on 1 November](../kernel-target-deployment.md), and it still answers.
+
+Two more reasons to send it no change:
+
+- It refused `author-provider` on all nine admissions with `HOST_TARGET_AUTHORITY_UNAVAILABLE` (X14). Before a run it reads
+  the capability's providers one by one, and one of those reads fails. Which one is not established.
+- Run `f7d65c11-8dc8-48b8-ae47-248f0aa055aa` was admitted as `sql-database-reader` but ran `append-run-trace-chunks`, and
+  that answer came back as the read's own. The five source answers each name their own contract and case.
+
+**The smallest correction** is to make the remaining calls through the host that holds the reference. Nothing new is
+needed: no credential, no store, no provider change.
 
 ## What is left, in order
 
-1. **Sign the command line in to the current host.** See [Which host](#which-host).
+1. **Use the host that holds the reference.** See [why](#why-mongodb-works-from-one-host-and-not-the-other).
 2. **Declare the provider.** Review it with `author-provider`, then its library, port, identity and binding, one
    receipt at a time. The binding goes on `run-declared-graph`, which every provider-backed capability uses.
    `author-provider` has not yet been asked about a provider with no credential.
@@ -144,13 +153,13 @@ names its own contract. The five source answers do, and each holds its own case'
 6. **Select it**, read it back, and run the five cases again. Open each run in Run analysis.
 7. **Withhold, withdraw and restore**, and confirm that the source is unchanged.
 
-## A limit to decide on
+## What the source estate still supplies
 
-The API host finds the capability a request names in the estate database. That holds for the runner too, so the
-host's own first read of the *runner* still touches SQL Server. Nothing about the *pilot* is read there: not its
-revision, its scenarios or its bindings. Identity also stays in its own database, as the
-[product contract](../sla/product-contract.md#architecture-components-and-vocabulary) says.
+The runner is an ordinary estate capability, called through the same operation as any other, with the pilot's ID as its
+input. The owner chose this route on 2 January and ruled out publishing it through the API catalogue, for its cost.
 
-For the same reason a request names the runner and passes the capability as input. Naming the pilot itself would
-resolve it from the source estate. Whether that meets "the same API operation" and "source estate unreachable" is
-the owner's decision.
+So the source estate still supplies the runner, the shared rules and the host's own session. It supplies nothing about
+the *pilot*: not its revision, its scenarios or its bindings. Identity stays in its own database, as the
+[product contract](../sla/product-contract.md#architecture-components-and-vocabulary) says. The issue's test asks for the
+source estate to be unreachable from the target's execution path. The live evidence has to show exactly which reads were
+made, and this record must not claim more than that.
