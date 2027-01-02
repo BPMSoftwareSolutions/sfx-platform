@@ -16,8 +16,12 @@
  *   browser  { walk, browser, do }       the browser this page is already in, or the desktop client's: a page opened in a window of the
  *                                        walk's own, listed, pressed, typed into, read, photographed and closed in the order asked.
  *                                                                    → { answered, code, did }
+ *   capture  { do, of, capture }         the screen capture the browser offers, or the desktop client's: a source asked of the person and
+ *                                        their answer read back, a capture started, whether sharing still stands, and a capture stopped.
+ *                                        What was captured stays in the browser; the answer carries its digest, not a frame.
+ *                                                                    → { answered, code, capture, allowed, started, stands, stopped, at, seconds, bytes, type, frames }
  *
- *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer, browser, 'walk-one-step' }
+ *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer, browser, capture, 'walk-one-step' }
  */
 import { sha256, canonical } from '../../sej/js/declaration.js';
 import K from '../data/kernel.json' with { type: 'json' };
@@ -331,6 +335,16 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       // In the desktop client the windows are the client's to open and photograph, and any page may be in one. It answers in this same shape.
       const said = await win.sidefx.browser(q);
       return said.ok ? said.value : { answered: false, code: 'BROWSER_NOT_REACHED', did: [] };
+    },
+    /** The screen capture the browser offers. It asks, starts, says whether sharing stands and stops; what a recording holds is
+     * hold-recording.v1's to decide, and nothing of it is decided here. @param {{ do: string, of?: string | null, capture?: string | null }} q */
+    async capture(q) {
+      const win = /** @type {any} */ (doc.defaultView), { drive, screenOf } = await import('./capture.js');
+      if (typeof win?.sidefx?.capture !== 'function') return drive(screenOf(win ?? {}), q);
+      // In the desktop client the capture is the client's own, of a screen a page cannot reach. It answers in this same shape.
+      const said = await win.sidefx.capture(q);
+      return said.ok ? said.value : { answered: false, code: 'CAPTURE_NOT_REACHED', capture: null, allowed: false, started: false,
+        stands: false, stopped: false, at: 0, seconds: 0, bytes: 0, type: null, frames: null };
     },
     /** @param {{ read: 'now' }} _req */
     clock(_req) { return { now: bindings.clock?.now ? bindings.clock.now() : performance.now() }; },

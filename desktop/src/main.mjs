@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { desktopRoot, platformRoot } from './paths.mjs';
 import { startDesktopHost } from './server.mjs';
 import { createIdentity } from './session.mjs';
-import { permits, savesDownload } from './permissions.mjs';
+import { permits, savesDownload, capturesScreen } from './permissions.mjs';
 import { principalWatch } from './principal-watch.mjs';
 import { menuTemplate } from './menu.mjs';
 import { addressOfLink, pageAllowed, walkedMayAsk } from './addresses.mjs';
@@ -69,6 +69,13 @@ else app.whenReady().then(async () => {
     if (process.env.SFX_DESKTOP_DOWNLOADS) item.setSavePath(path.join(process.env.SFX_DESKTOP_DOWNLOADS, name));
     else item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), name) });
   });
+  // The screen capture the frontend kernel's `capture` host asks for (live-circuit/circuit/kernel/js/capture.js). The operating system's own
+  // picker asks the person which screen or window, so the client chooses nothing and names no source: a request from anywhere but one of our
+  // own pages is refused, and so is audio. What is captured stays in the page that asked; nothing of it crosses this bridge.
+  isolated.setDisplayMediaRequestHandler((request, callback) => {
+    if (!capturesScreen(host.origin, request.frame?.url)) return callback({});
+    callback({ useSystemPicker: true, audio: false });
+  }, { useSystemPicker: true });
   await isolated.cookies.set(host.cookie);
   // Packaged pages and same-origin services only. The pages are trusted packaged code; hosted executable UI would
   // require a separate origin/native boundary before it could be enabled.

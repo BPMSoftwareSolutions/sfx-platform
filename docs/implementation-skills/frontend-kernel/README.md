@@ -47,8 +47,8 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    comment, and nothing else of the file: no example, no value a run carried, and nothing at all when a line could hold a
    credential. Given names alone it guessed, and a wrong sentence passes every check, so read what it writes beside the code.
 4. **Nothing converted touches the page on its own.** A source draws only through `embody`, reads the time only through
-   `clock` and sets a timer only through `timer`. The fourteen hosts are embody, measure, clock, timer, chance, keep,
-   address, exchange, stream, clipboard, download, print, file and walk. Each is resolved by its profile
+   `clock` and sets a timer only through `timer`. The sixteen hosts are embody, measure, clock, timer, chance, keep,
+   address, exchange, stream, clipboard, download, print, file, capture, walk-one-step and browser. Each is resolved by its profile
    (`node-page/<host>`), entry and code digest, with its request and answer held to its contracts. A host belongs to the
    page that owns it unless it says `apart` — why it answers without touching the page it was called from. Only a host
    that says it may be called by a project's own circuit in Project code's Live preview, and only `walk` says it: the
@@ -63,7 +63,7 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    writer's boundary, and the kernel's hosts and contracts `kernel/data/kernel.json`. No module names a file, capability or
    source.
 7. **Every circuit stands its kernels.** `sej/data/kernels.json` gains `node-page` and a profile for each of the
-   fourteen hosts. So `kernelOfProvider` stands `node-page` above every host provider in every circuit the view draws,
+   sixteen hosts. So `kernelOfProvider` stands `node-page` above every host provider in every circuit the view draws,
    and every fixture run's resolution names it.
 8. **No frozen panels.** The file's page declares five panels (`agent/frontend/data/look.json`): `circuit`, `reveal`,
    `panes`, `code` and `parity`, each drawn with its handle by the one splitter. The dock is the shell's panel `agent`.

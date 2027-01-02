@@ -841,6 +841,132 @@
       }
     },
     {
+      "id": "capture",
+      "word": "Screen capture",
+      "glyph": "desktop",
+      "effect": "browser",
+      "api": "navigator.mediaDevices.getDisplayMedia, MediaRecorder, a track's own ended event, and the desktop client's own capture",
+      "says": "The screen capture the browser offers: a source asked of the person and their answer read back, a capture started, whether sharing still stands read at any moment, and a capture stopped. Each says what is so. What a recording holds, whether a classified value was masked before the first frame, what a break means and whether the recording came to anything are hold-recording.v1's to decide, and it is handed these answers. What was captured stays in the browser under the id the capture was asked for by: the answer carries its digest, how long it ran and how many bytes it came to, never a frame.",
+      "request": {
+        "type": "object",
+        "required": [
+          "do"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "do": {
+            "enum": [
+              "ask",
+              "start",
+              "stands",
+              "stop"
+            ],
+            "description": "Ask the person for a source and read the answer; start; read whether sharing still stands; stop."
+          },
+          "of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "workspace",
+              "screen",
+              null
+            ],
+            "description": "What to ask the person for. Only ask has one. The person may answer with another, and what was granted is read back."
+          },
+          "capture": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^c[0-9]{1,6}$",
+            "description": "The capture, as ask named it. Every operation but ask has one."
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "answered",
+          "code",
+          "capture",
+          "allowed",
+          "started",
+          "stands",
+          "stopped",
+          "at",
+          "seconds",
+          "bytes",
+          "type",
+          "frames"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "answered": {
+            "type": "boolean",
+            "description": "Whether the browser answered at all."
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^CAPTURE_[A-Z_]+$",
+            "description": "Why nothing was done, in the browser's own terms. Nothing here says what it means for a recording."
+          },
+          "capture": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allowed": {
+            "type": "boolean",
+            "description": "Whether the person allowed this capture."
+          },
+          "started": {
+            "type": "boolean"
+          },
+          "stands": {
+            "type": "boolean",
+            "description": "Whether any track of the capture is still sharing, read at this moment."
+          },
+          "stopped": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Milliseconds the capture has run, or ran."
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the browser wrote it as."
+          },
+          "frames": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The digest of what was captured. Never a frame of it."
+          }
+        }
+      }
+    },
+    {
       "id": "walk-one-step",
       "word": "One step of a walk",
       "glyph": "walkthrough",

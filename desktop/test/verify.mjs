@@ -8,7 +8,7 @@ import * as contracts from '../../live-circuit/circuit/places/contracts.mjs';
 import * as drafts from '../../live-circuit/circuit/places/drafts.mjs';
 const { validateContract, providerDraft } = contracts, { circuitDraft, localDiff, exportable } = drafts;
 import { serviceMap } from '../../live-circuit/circuit/places/service-map.mjs';
-import { permits, savesDownload } from '../src/permissions.mjs';
+import { permits, savesDownload, capturesScreen } from '../src/permissions.mjs';
 
 const permissionOrigin = 'http://127.0.0.1:8792';
 // Each window shows one of the app's pages at its address: that page may put its canvas on the whole screen.
@@ -20,6 +20,12 @@ assert(permits(permissionOrigin, topPage, 'clipboard-sanitized-write', permissio
 for (const permission of ['automatic-fullscreen','media','display-capture','clipboard-read','geolocation','unknown']) assert(!permits(permissionOrigin, topPage, permission, permissionOrigin), permission);
 for (const requestingUrl of ['https://evil.invalid',permissionOrigin + '.evil.invalid','http://127.0.0.1:8793','about:blank',undefined]) assert(!permits(permissionOrigin, topPage, 'fullscreen', requestingUrl));
 for (const top of ['https://evil.invalid/circuit/explorer', permissionOrigin + '/', permissionOrigin + '/workspace/runs']) assert(!permits(permissionOrigin, top, 'fullscreen', permissionOrigin), top);
+// The screen capture the frontend kernel's `capture` host asks for goes to the operating system's own picker, so the person chooses the
+// screen or window and the client chooses nothing. Only one of the app's own pages may ask; `display-capture` above stays denied, because
+// Electron asks this handler and not the permission handler.
+assert(capturesScreen(permissionOrigin, topPage), 'one of the app\'s own pages may ask the person for a capture');
+assert(capturesScreen(permissionOrigin, permissionOrigin + '/circuit/agent'), 'Project code may ask');
+for (const frame of ['https://evil.invalid/circuit/explorer', permissionOrigin + '/', permissionOrigin + '/workspace/runs', 'about:blank', undefined]) assert(!capturesScreen(permissionOrigin, frame), String(frame));
 assert(savesDownload(permissionOrigin, 'blob:' + permissionOrigin + '/2f6c1b7e-0d55-4c1e-9a43-6a1d8c0e9b21'), 'A file the console makes saves');
 for (const url of ['https://evil.invalid/x.json','blob:https://evil.invalid/x','blob:' + permissionOrigin + '.evil.invalid/x',permissionOrigin + '/circuit/x.json','data:application/json,{}',undefined]) assert(!savesDownload(permissionOrigin, url), String(url));
 

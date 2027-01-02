@@ -35,7 +35,7 @@ says what each one is.
 | Turn a rule in your code into a capability | `read-native-rule`. What the reading says is written and proven as [one circuit](../../live-circuit/circuit/agent/js/read-native-rule.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/read-native-rule.v1.feature), and `natDocs` and `natResult` take its answer since 2027-01-02: each branch read at its line and pointer, each left unread at the exact columns the reader stopped at with why, every line between the method's first and its last accounted for exactly once, and the contribute scene ending `UNREAD` while a branch is unread instead of the page writing `EXTRACTED` over it | API catalogue |
 | Compare your method with the circuit read out of it | `compare-native-results`. What the comparison says is written and proven as [one circuit](../../live-circuit/circuit/agent/js/compare-native-results.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/compare-native-results.v1.feature), and `natDocs` takes its answer since 2027-01-02, `verifiedNow` with it: every case the circuit holds and every boundary no case holds covered, a case neither side answers never counted as a pass, and a comparison whose method or circuit has moved on answered `STALE`. Its one clause no success can reach is the gap below | API catalogue |
 | Have an agent do the work while you watch | `guide-walkthrough`, with its page walker `walk-page`. What the agent does next is written and proven as [one circuit](../../live-circuit/circuit/agent/js/guide-walkthrough.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/guide-walkthrough.v1.feature), and `walkDocs` takes its answer since 2027-01-02: nothing named before the engineer says how much the agent does and approves what it may press, nothing named while a control holds the walk or after it is cancelled, a step wanting a hook the approved list leaves out answered `UNAPPROVED`, anything of the walkthrough's project already running live answered `OVERREACHED`, and the walkthrough `COMPLETE` only once every step of it is made. The walker it hands each step to is written and proven as [another circuit](../../live-circuit/circuit/agent/js/walk-page.sej.json) from [its own feature](../../live-circuit/circuit/agent/frontend/data/interface/walk-page.v1.feature) and run by the page itself on the frontend kernel since 2027-01-02: **served**. The need reports unserved until a caller can reach the agent in the active catalogue, because the experience contract kinds it a backend agent | sfx-platform |
-| Record it and write a video | `record-walkthrough`, then `export-walkthrough-video`. What the recording holds is written and proven as [one circuit](../../live-circuit/circuit/agent/js/hold-recording.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/hold-recording.v1.feature), and what the video is written as as [another](../../live-circuit/circuit/agent/js/export-walkthrough-video.sej.json) from [its own](../../live-circuit/circuit/agent/frontend/data/interface/export-walkthrough-video.v1.feature), which `walkDocs` takes the answer of since 2027-01-02: every file these settings write and no other, each by its own digest, frames at the full size the export names, narration spoken only where there are captions to speak from, a chapter with nothing to say answered `UNCAPTIONED`, and anything sent anywhere answered `SENT`. The browser's own capture is the gap named below | sfx-platform |
+| Record it and write a video | `record-walkthrough`, then `export-walkthrough-video`. What the recording holds is written and proven as [one circuit](../../live-circuit/circuit/agent/js/hold-recording.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/hold-recording.v1.feature), and what the video is written as as [another](../../live-circuit/circuit/agent/js/export-walkthrough-video.sej.json) from [its own](../../live-circuit/circuit/agent/frontend/data/interface/export-walkthrough-video.v1.feature), which `walkDocs` takes the answer of since 2027-01-02: every file these settings write and no other, each by its own digest, frames at the full size the export names, narration spoken only where there are captions to speak from, a chapter with nothing to say answered `UNCAPTIONED`, and anything sent anywhere answered `SENT`. The browser's own capture is the kernel's `capture` host, declared and written below since 2027-01-02; the press that calls it is what the recording still waits for | sfx-platform |
 
 A file can't be added, renamed or deleted in this workspace yet. No scenario covers it.
 
@@ -65,26 +65,47 @@ ending `PARTED` with the boundary named. What a refusal cannot do is stand in fo
 otherwise. The clause closes when the experience gives the release scene a success the engineer reaches while a parting
 still stands, or when the design moves the clause to a scene that has one.
 
-### The gap behind the recording
+### The screen capture behind the recording
 
 `hold-recording.v1` decides everything a recording holds: which chapters were made and at what second, what was masked
 before the first frame, where the capture broke off, how long it is, and whether a field the engineer may not unmask is
 bare — in which case no frame is captured at all. Its six outcomes are proven on fixtures whose inputs are the design's
 own walkthrough and recording data, and `native-walk.js` writes no recording of its own any more.
 
-What it cannot do is capture a screen, and nothing here may pretend otherwise: `recording.v1` says `simulated` and this
-answers `true`. The capture is an effect only a browser can drive, so it is a **declared dependency with a declared port**
-that does not exist yet:
+What it cannot do is capture a screen. That is an effect only a browser can drive, so it is a **declared dependency with
+a declared port**, and since 2027-01-02 the kernel declares it:
 
-| What is missing | What it would be |
+| What it is | Where it stands |
 | --- | --- |
-| The dependency | A screen capture the browser offers, beside the fourteen the [kernel declares](../../live-circuit/circuit/kernel/data/kernel.json) |
-| Its operations | Ask for a source and read the answer; start; read whether sharing still stands; stop. Primitives only: nothing that decides |
-| Its host | Written in [`kernel/js/hosts.js`](../../live-circuit/circuit/kernel/js/hosts.js) with the first use case that calls it, as its own header says |
+| The dependency | `capture`, the sixteenth host the [kernel declares](../../live-circuit/circuit/kernel/data/kernel.json), with its own request and answer contracts |
+| Its operations | `ask` the person for a source and read their answer, `start`, read whether sharing `stands`, and `stop`. Primitives only: none of them says what a recording holds |
+| Its host | [`kernel/js/capture.js`](../../live-circuit/circuit/kernel/js/capture.js), the browser's own `getDisplayMedia`, `MediaRecorder` and a track's `ended` event, reached through [`kernel/js/hosts.js`](../../live-circuit/circuit/kernel/js/hosts.js) |
+| Its profile | `node-page/capture` in [`sej/data/kernels.json`](../../live-circuit/circuit/sej/data/kernels.json), pinned at the digest of the hosts module it loads |
 
-Until that host is written the `walkthrough-recording` need stays unserved, and `needs.json` still lists
-`record-walkthrough` as unbuilt. Writing it re-pins every document that holds `hosts.js` and has to be proven with
-`parity.mjs`, so it is qualified on its own and not alongside a capability.
+**What was captured never leaves the browser.** The answer carries the capture's digest, how long it ran and how many
+bytes it came to — never a frame, never the stream. A model or an agent reading the answer reads facts about the
+capture and nothing of the person's screen. The capture itself stays under the id `ask` gave it.
+
+**The host decides nothing.** `capture.test.mjs` holds it to that: every answer is held to the host's own declared
+contract, and no answer carries a status, a chapter, a mask, a break or a `simulated`. A refusal says the browser
+answered and allowed nothing, so the same capture can be asked for again; sharing the person stops from the browser's
+own bar stops standing at the second it ended, and nothing starts after it; stopping says how long it ran and the
+digest of what the browser wrote. What each of those means for a recording is `hold-recording.v1`'s to say.
+
+**Both clients.** The web path is the browser's own. In the desktop client the same module runs, and
+`setDisplayMediaRequestHandler` hands the request to the operating system's own picker
+(`desktop/src/main.mjs`), so the person chooses the screen or window and the client chooses nothing. Only one of the
+app's own pages may ask, and never for audio (`permissions.mjs`, `capturesScreen`; `desktop/test/verify.mjs`).
+`display-capture` stays denied in the permission handler, because Electron asks the display-media handler instead.
+
+#### What the recording still waits for
+
+The host is built and proven; the recording window does not yet call it. The window's presses are a synchronous
+reducer (`native-walk.js` `natWalk`), and a host is awaited, so `rec-ask` and `rec-start` still take the browser's
+answer from the design's own `denies` and `interrupts`, and `recordingOf` still hands `hold-recording.v1`
+`simulated: true`. What closes it is a step of `work-in-project.v1` for those three presses — the page's press path is
+already a circuit answered asynchronously (`project-place.js`) — and until that step is written `needs.json` keeps
+listing `record-walkthrough` as unbuilt and `recording.v1` keeps saying `simulated`.
 
 ## Find a capability and call it
 

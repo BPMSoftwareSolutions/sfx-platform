@@ -985,7 +985,7 @@ SDA runtime kernel's Node rules without calling or changing that kernel. The pro
 estate reader has a separate job. It runs the declared Node operation that translates
 the original file.
 
-`sej/data/kernels.json` lists `node-page` and profiles for its fourteen hosts alongside
+`sej/data/kernels.json` lists `node-page` and profiles for its sixteen hosts alongside
 Node, C# and Python. The design also listed Java. This implementation requires only the
 languages and profiles in the platform's document.
 

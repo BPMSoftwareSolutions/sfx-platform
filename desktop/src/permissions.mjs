@@ -8,6 +8,13 @@ export function permits(origin, topUrl, permission, requestingUrl) {
   try { return new URL(requestingUrl).origin === origin; } catch { return false; }
 }
 
+// The screen capture the frontend kernel's `capture` host asks for, answered by the operating system's own picker: the
+// person chooses which screen or window, and the client chooses nothing. Only one of the app's own pages may ask, and
+// only for video. A frame of another origin, or none, is refused.
+export function capturesScreen(origin, frameUrl) {
+  return pageAllowed(origin, frameUrl);
+}
+
 // The only download is a file a packaged page makes itself, as a blob of its
 // own origin (a run's evidence, an estate playback export, a PDF), saved where the
 // reader chooses. Every other download is refused.
