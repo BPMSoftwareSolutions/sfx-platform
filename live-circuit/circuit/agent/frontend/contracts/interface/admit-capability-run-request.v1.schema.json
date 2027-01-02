@@ -1,0 +1,138 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/admit-capability-run-request.v1.json",
+ "title": "Admit one live run, for exactly what was approved: what is asked",
+ "description": "What is given when the engineer approves one live run.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "capability",
+  "revision",
+  "fixture",
+  "input",
+  "mode",
+  "approved",
+  "scope",
+  "admitted",
+  "run",
+  "simulated"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "admit-capability-run-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "maxLength": 80,
+   "description": "The project that makes the call, by its id."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+   "maxLength": 250,
+   "description": "The capability it calls, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The exact revision it calls, by digest."
+  },
+  "fixture": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "description": "The case to run, by its name."
+  },
+  "input": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The input that case is run on, by digest."
+  },
+  "mode": {
+   "type": "string",
+   "enum": [
+    "FIXTURE",
+    "LIVE"
+   ],
+   "description": "On the case's recorded answers, or live."
+  },
+  "approved": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "fixture",
+    "revision",
+    "input"
+   ],
+   "properties": {
+    "fixture": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "input": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   },
+   "description": "What the engineer approved, as they saw it: the case, the revision and the input by digest. Nothing where they approved none."
+  },
+  "scope": {
+   "type": "string",
+   "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*$",
+   "description": "The authority the capability declares, which the run goes under."
+  },
+  "admitted": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "run",
+     "capability",
+     "revision",
+     "input"
+    ],
+    "properties": {
+     "run": {
+      "type": "string",
+      "pattern": "^(run|live)-[0-9]{4}$"
+     },
+     "capability": {
+      "type": "string",
+      "maxLength": 250
+     },
+     "revision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "input": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "description": "Every live run already admitted: the run, the capability, the revision and the input, each by digest."
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^(run|live)-[0-9]{4}$",
+   "description": "The run this would be, by its id."
+  },
+  "simulated": {
+   "type": "boolean",
+   "description": "Whether nothing is actually run. True in this design, where the product's own admission is POST /runs."
+  }
+ }
+}

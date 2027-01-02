@@ -1,0 +1,1779 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/hold-recording.sej.json",
+  "feature": "agent/frontend/data/interface/hold-recording.v1.feature",
+  "module": {
+    "sources": {
+      "hold-recording": {
+        "id": "hold-recording",
+        "intent": "Nothing is captured until the engineer chooses what to capture and the browser allows it; a browser that blocks it captures nothing and can be asked again. A field of the frame the engineer may not unmask must be masked before the first frame: while one is not, nothing is captured at all. Each step ",
+        "given": [
+          {
+            "name": "walkthrough",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$"
+            }
+          },
+          {
+            "name": "source",
+            "type": "string, null",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "workspace",
+                "screen",
+                null
+              ]
+            }
+          },
+          {
+            "name": "asked",
+            "type": "integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "allowed",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "steps",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "caption",
+                  "seconds",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                  },
+                  "caption": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "seconds": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "captured",
+            "type": "integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "stopped",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              }
+            }
+          },
+          {
+            "name": "fields",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 60,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "class",
+                  "locked"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "class": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "locked": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "masks",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 60,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            }
+          },
+          {
+            "name": "simulated",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "seen",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "must": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "fields"
+                  },
+                  "as": "f",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "f",
+                      "path": "locked"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  }
+                },
+                "bare": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "must",
+                    "path": ""
+                  },
+                  "as": "f",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "path": "masks"
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "id"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "must": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "must",
+                      "path": ""
+                    }
+                  },
+                  "bare": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "bare",
+                      "path": ""
+                    }
+                  },
+                  "field": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "slice",
+                        "value": {
+                          "op": "path",
+                          "from": "bare",
+                          "path": ""
+                        },
+                        "from": {
+                          "op": "literal",
+                          "value": 0
+                        },
+                        "to": {
+                          "op": "literal",
+                          "value": 1
+                        }
+                      },
+                      "as": "f",
+                      "value": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "id"
+                      }
+                    }
+                  },
+                  "class": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "slice",
+                        "value": {
+                          "op": "path",
+                          "from": "bare",
+                          "path": ""
+                        },
+                        "from": {
+                          "op": "literal",
+                          "value": 0
+                        },
+                        "to": {
+                          "op": "literal",
+                          "value": 1
+                        }
+                      },
+                      "as": "f",
+                      "value": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "class"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "cut",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "kept": {
+                  "op": "slice",
+                  "value": {
+                    "op": "path",
+                    "path": "steps"
+                  },
+                  "from": {
+                    "op": "literal",
+                    "value": 0
+                  },
+                  "to": {
+                    "op": "path",
+                    "path": "captured"
+                  }
+                },
+                "end": {
+                  "op": "slice",
+                  "value": {
+                    "op": "path",
+                    "from": "kept",
+                    "path": ""
+                  },
+                  "from": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "kept",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 1
+                    }
+                  },
+                  "to": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "kept",
+                      "path": ""
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "chapters": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "kept",
+                      "path": ""
+                    },
+                    "as": "x",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "id": {
+                          "op": "path",
+                          "from": "x",
+                          "path": "id"
+                        },
+                        "at": {
+                          "op": "path",
+                          "from": "x",
+                          "path": "at"
+                        },
+                        "caption": {
+                          "op": "path",
+                          "from": "x",
+                          "path": "caption"
+                        }
+                      }
+                    }
+                  },
+                  "seconds": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "from": "end",
+                          "path": ""
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "from": "end",
+                        "path": "0.at"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "end",
+                        "path": "0.seconds"
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "breaks": {
+                    "op": "flat-map",
+                    "from": {
+                      "op": "path",
+                      "path": "stopped"
+                    },
+                    "as": "i",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "slice",
+                        "value": {
+                          "op": "path",
+                          "path": "steps"
+                        },
+                        "from": {
+                          "op": "path",
+                          "from": "i",
+                          "path": ""
+                        },
+                        "to": {
+                          "op": "add",
+                          "left": {
+                            "op": "path",
+                            "from": "i",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "as": "x",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "at"
+                      }
+                    }
+                  },
+                  "count": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "kept",
+                      "path": ""
+                    }
+                  },
+                  "all": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "steps"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "source"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "allowed"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "path",
+                          "path": "seen.bare"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "UNMASKED"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "cut.count"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "READY"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "path",
+                              "path": "cut.all"
+                            },
+                            "right": {
+                              "op": "path",
+                              "path": "cut.count"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "STOPPED"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "RECORDED"
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "DENIED"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": "UNCHOSEN"
+                  }
+                },
+                "says": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "RECORDED"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": ""
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "UNCHOSEN"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "Choose what to capture."
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "DENIED"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "The browser blocked the capture. Nothing is captured, and it can be asked again."
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "status",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "UNMASKED"
+                          }
+                        },
+                        "then": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "literal",
+                                "value": "Nothing is captured while "
+                              },
+                              {
+                                "op": "join",
+                                "value": {
+                                  "op": "array",
+                                  "items": [
+                                    {
+                                      "op": "path",
+                                      "path": "seen.field"
+                                    },
+                                    {
+                                      "op": "join",
+                                      "value": {
+                                        "op": "array",
+                                        "items": [
+                                          {
+                                            "op": "literal",
+                                            "value": ", a "
+                                          },
+                                          {
+                                            "op": "join",
+                                            "value": {
+                                              "op": "array",
+                                              "items": [
+                                                {
+                                                  "op": "path",
+                                                  "path": "seen.class"
+                                                },
+                                                {
+                                                  "op": "literal",
+                                                  "value": " value, is not masked."
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "status",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "READY"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "Ready. Nothing is captured yet."
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "Screen sharing stopped part way. The chapters it made are kept."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "kept": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "RECORDED"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "simulated"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "STOPPED"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "simulated"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "says": {
+                    "op": "path",
+                    "from": "says",
+                    "path": ""
+                  },
+                  "kept": {
+                    "op": "path",
+                    "from": "kept",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "recording-reading.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "walkthrough": {
+                  "op": "path",
+                  "path": "walkthrough"
+                },
+                "chapters": {
+                  "op": "path",
+                  "path": "cut.chapters"
+                },
+                "masks": {
+                  "op": "unique",
+                  "value": {
+                    "op": "path",
+                    "path": "masks"
+                  }
+                },
+                "breaks": {
+                  "op": "path",
+                  "path": "cut.breaks"
+                },
+                "seconds": {
+                  "op": "path",
+                  "path": "cut.seconds"
+                },
+                "simulated": {
+                  "op": "path",
+                  "path": "made.kept"
+                },
+                "says": {
+                  "op": "path",
+                  "path": "made.says"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RECORDED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "RECORDED"
+              }
+            }
+          },
+          {
+            "id": "STOPPED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "STOPPED"
+              }
+            }
+          },
+          {
+            "id": "READY",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "READY"
+              }
+            }
+          },
+          {
+            "id": "DENIED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "DENIED"
+              }
+            }
+          },
+          {
+            "id": "UNMASKED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNMASKED"
+              }
+            }
+          },
+          {
+            "id": "UNCHOSEN",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNCHOSEN"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Nothing chosen yet",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "source": null,
+              "asked": 0,
+              "allowed": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "caption": "Open the Counter project, a Node app.",
+                  "seconds": 6,
+                  "at": 0
+                },
+                {
+                  "id": "find",
+                  "caption": "Type what you need where the call goes.",
+                  "seconds": 10,
+                  "at": 6
+                },
+                {
+                  "id": "choose",
+                  "caption": "Choose Checkout’s published packing rule.",
+                  "seconds": 7,
+                  "at": 16
+                },
+                {
+                  "id": "pin",
+                  "caption": "Pin the version so this project stays on it.",
+                  "seconds": 9,
+                  "at": 23
+                },
+                {
+                  "id": "insert",
+                  "caption": "Preview the binding, add the client library and insert it.",
+                  "seconds": 12,
+                  "at": 32
+                },
+                {
+                  "id": "build",
+                  "caption": "Build the project.",
+                  "seconds": 6,
+                  "at": 44
+                },
+                {
+                  "id": "one",
+                  "caption": "One unit goes out on its own.",
+                  "seconds": 8,
+                  "at": 50
+                },
+                {
+                  "id": "two",
+                  "caption": "Two units go out together.",
+                  "seconds": 8,
+                  "at": 58
+                }
+              ],
+              "stopped": [],
+              "fields": [
+                {
+                  "id": "account",
+                  "class": "PII",
+                  "locked": true
+                },
+                {
+                  "id": "secret",
+                  "class": "Secret",
+                  "locked": true
+                },
+                {
+                  "id": "branch",
+                  "class": "Project",
+                  "locked": false
+                }
+              ],
+              "masks": [
+                "account",
+                "secret"
+              ],
+              "simulated": true,
+              "captured": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNCHOSEN",
+              "check": {
+                "status": "UNCHOSEN",
+                "walkthrough": "use-packing-at-the-counter",
+                "chapters": [],
+                "masks": [
+                  "account",
+                  "secret"
+                ],
+                "breaks": [],
+                "seconds": 0,
+                "simulated": false,
+                "says": "Choose what to capture."
+              }
+            }
+          },
+          {
+            "label": "The first request, blocked",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "source": "workspace",
+              "asked": 1,
+              "allowed": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "caption": "Open the Counter project, a Node app.",
+                  "seconds": 6,
+                  "at": 0
+                },
+                {
+                  "id": "find",
+                  "caption": "Type what you need where the call goes.",
+                  "seconds": 10,
+                  "at": 6
+                },
+                {
+                  "id": "choose",
+                  "caption": "Choose Checkout’s published packing rule.",
+                  "seconds": 7,
+                  "at": 16
+                },
+                {
+                  "id": "pin",
+                  "caption": "Pin the version so this project stays on it.",
+                  "seconds": 9,
+                  "at": 23
+                },
+                {
+                  "id": "insert",
+                  "caption": "Preview the binding, add the client library and insert it.",
+                  "seconds": 12,
+                  "at": 32
+                },
+                {
+                  "id": "build",
+                  "caption": "Build the project.",
+                  "seconds": 6,
+                  "at": 44
+                },
+                {
+                  "id": "one",
+                  "caption": "One unit goes out on its own.",
+                  "seconds": 8,
+                  "at": 50
+                },
+                {
+                  "id": "two",
+                  "caption": "Two units go out together.",
+                  "seconds": 8,
+                  "at": 58
+                }
+              ],
+              "stopped": [],
+              "fields": [
+                {
+                  "id": "account",
+                  "class": "PII",
+                  "locked": true
+                },
+                {
+                  "id": "secret",
+                  "class": "Secret",
+                  "locked": true
+                },
+                {
+                  "id": "branch",
+                  "class": "Project",
+                  "locked": false
+                }
+              ],
+              "masks": [
+                "account",
+                "secret"
+              ],
+              "simulated": true,
+              "captured": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "DENIED",
+              "check": {
+                "status": "DENIED",
+                "walkthrough": "use-packing-at-the-counter",
+                "chapters": [],
+                "masks": [
+                  "account",
+                  "secret"
+                ],
+                "breaks": [],
+                "seconds": 0,
+                "simulated": false,
+                "says": "The browser blocked the capture. Nothing is captured, and it can be asked again."
+              }
+            }
+          },
+          {
+            "label": "Asked again, allowed",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "source": "workspace",
+              "asked": 2,
+              "allowed": true,
+              "steps": [
+                {
+                  "id": "open",
+                  "caption": "Open the Counter project, a Node app.",
+                  "seconds": 6,
+                  "at": 0
+                },
+                {
+                  "id": "find",
+                  "caption": "Type what you need where the call goes.",
+                  "seconds": 10,
+                  "at": 6
+                },
+                {
+                  "id": "choose",
+                  "caption": "Choose Checkout’s published packing rule.",
+                  "seconds": 7,
+                  "at": 16
+                },
+                {
+                  "id": "pin",
+                  "caption": "Pin the version so this project stays on it.",
+                  "seconds": 9,
+                  "at": 23
+                },
+                {
+                  "id": "insert",
+                  "caption": "Preview the binding, add the client library and insert it.",
+                  "seconds": 12,
+                  "at": 32
+                },
+                {
+                  "id": "build",
+                  "caption": "Build the project.",
+                  "seconds": 6,
+                  "at": 44
+                },
+                {
+                  "id": "one",
+                  "caption": "One unit goes out on its own.",
+                  "seconds": 8,
+                  "at": 50
+                },
+                {
+                  "id": "two",
+                  "caption": "Two units go out together.",
+                  "seconds": 8,
+                  "at": 58
+                }
+              ],
+              "stopped": [],
+              "fields": [
+                {
+                  "id": "account",
+                  "class": "PII",
+                  "locked": true
+                },
+                {
+                  "id": "secret",
+                  "class": "Secret",
+                  "locked": true
+                },
+                {
+                  "id": "branch",
+                  "class": "Project",
+                  "locked": false
+                }
+              ],
+              "masks": [
+                "account",
+                "secret"
+              ],
+              "simulated": true,
+              "captured": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READY",
+              "check": {
+                "status": "READY",
+                "walkthrough": "use-packing-at-the-counter",
+                "chapters": [],
+                "masks": [
+                  "account",
+                  "secret"
+                ],
+                "breaks": [],
+                "seconds": 0,
+                "simulated": false,
+                "says": "Ready. Nothing is captured yet."
+              }
+            }
+          },
+          {
+            "label": "A secret not masked",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "source": "workspace",
+              "asked": 2,
+              "allowed": true,
+              "steps": [
+                {
+                  "id": "open",
+                  "caption": "Open the Counter project, a Node app.",
+                  "seconds": 6,
+                  "at": 0
+                },
+                {
+                  "id": "find",
+                  "caption": "Type what you need where the call goes.",
+                  "seconds": 10,
+                  "at": 6
+                },
+                {
+                  "id": "choose",
+                  "caption": "Choose Checkout’s published packing rule.",
+                  "seconds": 7,
+                  "at": 16
+                },
+                {
+                  "id": "pin",
+                  "caption": "Pin the version so this project stays on it.",
+                  "seconds": 9,
+                  "at": 23
+                },
+                {
+                  "id": "insert",
+                  "caption": "Preview the binding, add the client library and insert it.",
+                  "seconds": 12,
+                  "at": 32
+                },
+                {
+                  "id": "build",
+                  "caption": "Build the project.",
+                  "seconds": 6,
+                  "at": 44
+                },
+                {
+                  "id": "one",
+                  "caption": "One unit goes out on its own.",
+                  "seconds": 8,
+                  "at": 50
+                },
+                {
+                  "id": "two",
+                  "caption": "Two units go out together.",
+                  "seconds": 8,
+                  "at": 58
+                }
+              ],
+              "stopped": [],
+              "fields": [
+                {
+                  "id": "account",
+                  "class": "PII",
+                  "locked": true
+                },
+                {
+                  "id": "secret",
+                  "class": "Secret",
+                  "locked": true
+                },
+                {
+                  "id": "branch",
+                  "class": "Project",
+                  "locked": false
+                }
+              ],
+              "masks": [
+                "account"
+              ],
+              "simulated": true,
+              "captured": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNMASKED",
+              "check": {
+                "status": "UNMASKED",
+                "walkthrough": "use-packing-at-the-counter",
+                "chapters": [],
+                "masks": [
+                  "account"
+                ],
+                "breaks": [],
+                "seconds": 0,
+                "simulated": false,
+                "says": "Nothing is captured while secret, a Secret value, is not masked."
+              }
+            }
+          },
+          {
+            "label": "Stopped part way",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "source": "workspace",
+              "asked": 2,
+              "allowed": true,
+              "steps": [
+                {
+                  "id": "open",
+                  "caption": "Open the Counter project, a Node app.",
+                  "seconds": 6,
+                  "at": 0
+                },
+                {
+                  "id": "find",
+                  "caption": "Type what you need where the call goes.",
+                  "seconds": 10,
+                  "at": 6
+                },
+                {
+                  "id": "choose",
+                  "caption": "Choose Checkout’s published packing rule.",
+                  "seconds": 7,
+                  "at": 16
+                },
+                {
+                  "id": "pin",
+                  "caption": "Pin the version so this project stays on it.",
+                  "seconds": 9,
+                  "at": 23
+                },
+                {
+                  "id": "insert",
+                  "caption": "Preview the binding, add the client library and insert it.",
+                  "seconds": 12,
+                  "at": 32
+                },
+                {
+                  "id": "build",
+                  "caption": "Build the project.",
+                  "seconds": 6,
+                  "at": 44
+                },
+                {
+                  "id": "one",
+                  "caption": "One unit goes out on its own.",
+                  "seconds": 8,
+                  "at": 50
+                },
+                {
+                  "id": "two",
+                  "caption": "Two units go out together.",
+                  "seconds": 8,
+                  "at": 58
+                }
+              ],
+              "stopped": [
+                5
+              ],
+              "fields": [
+                {
+                  "id": "account",
+                  "class": "PII",
+                  "locked": true
+                },
+                {
+                  "id": "secret",
+                  "class": "Secret",
+                  "locked": true
+                },
+                {
+                  "id": "branch",
+                  "class": "Project",
+                  "locked": false
+                }
+              ],
+              "masks": [
+                "account",
+                "secret"
+              ],
+              "simulated": true,
+              "captured": 5
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "STOPPED",
+              "check": {
+                "status": "STOPPED",
+                "walkthrough": "use-packing-at-the-counter",
+                "chapters": [
+                  {
+                    "id": "open",
+                    "at": 0,
+                    "caption": "Open the Counter project, a Node app."
+                  },
+                  {
+                    "id": "find",
+                    "at": 6,
+                    "caption": "Type what you need where the call goes."
+                  },
+                  {
+                    "id": "choose",
+                    "at": 16,
+                    "caption": "Choose Checkout’s published packing rule."
+                  },
+                  {
+                    "id": "pin",
+                    "at": 23,
+                    "caption": "Pin the version so this project stays on it."
+                  },
+                  {
+                    "id": "insert",
+                    "at": 32,
+                    "caption": "Preview the binding, add the client library and insert it."
+                  }
+                ],
+                "masks": [
+                  "account",
+                  "secret"
+                ],
+                "breaks": [
+                  44
+                ],
+                "seconds": 44,
+                "simulated": true,
+                "says": "Screen sharing stopped part way. The chapters it made are kept."
+              }
+            }
+          },
+          {
+            "label": "Carried on to the end",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "source": "workspace",
+              "asked": 2,
+              "allowed": true,
+              "steps": [
+                {
+                  "id": "open",
+                  "caption": "Open the Counter project, a Node app.",
+                  "seconds": 6,
+                  "at": 0
+                },
+                {
+                  "id": "find",
+                  "caption": "Type what you need where the call goes.",
+                  "seconds": 10,
+                  "at": 6
+                },
+                {
+                  "id": "choose",
+                  "caption": "Choose Checkout’s published packing rule.",
+                  "seconds": 7,
+                  "at": 16
+                },
+                {
+                  "id": "pin",
+                  "caption": "Pin the version so this project stays on it.",
+                  "seconds": 9,
+                  "at": 23
+                },
+                {
+                  "id": "insert",
+                  "caption": "Preview the binding, add the client library and insert it.",
+                  "seconds": 12,
+                  "at": 32
+                },
+                {
+                  "id": "build",
+                  "caption": "Build the project.",
+                  "seconds": 6,
+                  "at": 44
+                },
+                {
+                  "id": "one",
+                  "caption": "One unit goes out on its own.",
+                  "seconds": 8,
+                  "at": 50
+                },
+                {
+                  "id": "two",
+                  "caption": "Two units go out together.",
+                  "seconds": 8,
+                  "at": 58
+                }
+              ],
+              "stopped": [
+                5
+              ],
+              "fields": [
+                {
+                  "id": "account",
+                  "class": "PII",
+                  "locked": true
+                },
+                {
+                  "id": "secret",
+                  "class": "Secret",
+                  "locked": true
+                },
+                {
+                  "id": "branch",
+                  "class": "Project",
+                  "locked": false
+                }
+              ],
+              "masks": [
+                "account",
+                "secret"
+              ],
+              "simulated": true,
+              "captured": 8
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "RECORDED",
+              "check": {
+                "status": "RECORDED",
+                "walkthrough": "use-packing-at-the-counter",
+                "chapters": [
+                  {
+                    "id": "open",
+                    "at": 0,
+                    "caption": "Open the Counter project, a Node app."
+                  },
+                  {
+                    "id": "find",
+                    "at": 6,
+                    "caption": "Type what you need where the call goes."
+                  },
+                  {
+                    "id": "choose",
+                    "at": 16,
+                    "caption": "Choose Checkout’s published packing rule."
+                  },
+                  {
+                    "id": "pin",
+                    "at": 23,
+                    "caption": "Pin the version so this project stays on it."
+                  },
+                  {
+                    "id": "insert",
+                    "at": 32,
+                    "caption": "Preview the binding, add the client library and insert it."
+                  },
+                  {
+                    "id": "build",
+                    "at": 44,
+                    "caption": "Build the project."
+                  },
+                  {
+                    "id": "one",
+                    "at": 50,
+                    "caption": "One unit goes out on its own."
+                  },
+                  {
+                    "id": "two",
+                    "at": 58,
+                    "caption": "Two units go out together."
+                  }
+                ],
+                "masks": [
+                  "account",
+                  "secret"
+                ],
+                "breaks": [
+                  44
+                ],
+                "seconds": 66,
+                "simulated": true,
+                "says": ""
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "walkthrough",
+            "chapters",
+            "masks",
+            "breaks",
+            "seconds",
+            "simulated",
+            "says"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "recording-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "RECORDED",
+                "STOPPED",
+                "READY",
+                "DENIED",
+                "UNMASKED",
+                "UNCHOSEN"
+              ]
+            },
+            "walkthrough": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$",
+              "description": "The walkthrough, by its id."
+            },
+            "chapters": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "at",
+                  "caption"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                    "description": "The step, by its id."
+                  },
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The second it starts at."
+                  },
+                  "caption": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300,
+                    "description": "What the caption says."
+                  }
+                }
+              },
+              "description": "Each chapter the capture made, in order. None where nothing was captured."
+            },
+            "masks": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 60,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The fields masked before the first frame, each by its id and never by its value."
+            },
+            "breaks": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "description": "The seconds the capture broke off at."
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How long the recording is."
+            },
+            "simulated": {
+              "type": "boolean",
+              "description": "Whether no screen was really captured. False where nothing was captured at all."
+            },
+            "says": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "Why nothing was captured, in one sentence. Nothing where every chapter was made."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "hold-recording": {
+          "says": "holdRecording",
+          "source": "hold-recording",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "holdRecording",
+      "out": {
+        "holdRecording": "hold-recording"
+      },
+      "construct": [
+        {
+          "port": "hold-recording",
+          "type": "function",
+          "params": [
+            {
+              "name": "walkthrough",
+              "mode": "value"
+            },
+            {
+              "name": "source",
+              "mode": "value"
+            },
+            {
+              "name": "asked",
+              "mode": "value"
+            },
+            {
+              "name": "allowed",
+              "mode": "value"
+            },
+            {
+              "name": "steps",
+              "mode": "value"
+            },
+            {
+              "name": "captured",
+              "mode": "value"
+            },
+            {
+              "name": "stopped",
+              "mode": "value"
+            },
+            {
+              "name": "fields",
+              "mode": "value"
+            },
+            {
+              "name": "masks",
+              "mode": "value"
+            },
+            {
+              "name": "simulated",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

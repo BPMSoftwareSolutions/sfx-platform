@@ -1,0 +1,146 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/hold-recording-request.v1.json",
+ "title": "Record a walkthrough, with every classified value masked first: what is asked",
+ "description": "What is given when the engineer asks for the capture, starts it or carries on after it stopped.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "walkthrough",
+  "source",
+  "asked",
+  "allowed",
+  "steps",
+  "captured",
+  "stopped",
+  "fields",
+  "masks",
+  "simulated"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "hold-recording-request.v1"
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough being recorded, by its id."
+  },
+  "source": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "workspace",
+    "screen",
+    null
+   ],
+   "description": "What the engineer chose to capture. Nothing where they have chosen none."
+  },
+  "asked": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 100,
+   "description": "How many times the capture has been asked for."
+  },
+  "allowed": {
+   "type": "boolean",
+   "description": "Whether the browser allowed the last request."
+  },
+  "steps": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "caption",
+     "seconds",
+     "at"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+     },
+     "caption": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "seconds": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "at": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "description": "Every step of the walkthrough in order: its id, its caption, how long it plays and the second it starts at."
+  },
+  "captured": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 200,
+   "description": "How many chapters the capture has made so far."
+  },
+  "stopped": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 200
+   },
+   "description": "Each chapter the capture stopped at, counted from the first. None where it never stopped."
+  },
+  "fields": {
+   "type": "array",
+   "maxItems": 60,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "class",
+     "locked"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "class": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "locked": {
+      "type": "boolean"
+     }
+    }
+   },
+   "description": "Every field of the frame: its id, what it is classified as, and whether the engineer may unmask it."
+  },
+  "masks": {
+   "type": "array",
+   "uniqueItems": true,
+   "maxItems": 60,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "description": "The fields the engineer has masked, by their ids, as the request names them."
+  },
+  "simulated": {
+   "type": "boolean",
+   "description": "Whether no screen is actually captured. True in this design, where nothing is."
+  }
+ }
+}

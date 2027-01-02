@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/run-admission-reading.v1.json",
+ "title": "Admit one live run, for exactly what was approved: what it came to",
+ "description": "A live run is admitted for exactly one capability, at one revision, on one input by digest, under the authority that capability declares. The engineer approves that run and no other: where the revision or the input has moved since they approved, nothing is admitted, and where that approval already admitted a run, it admits no second one. A case run on its recorded answers admits nothing at all. The receipt names the run, the revision, the input and the authority it was approved under, and says whether anything was really run.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "run",
+  "capability",
+  "revision",
+  "input",
+  "scope",
+  "simulated",
+  "says"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "run-admission-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "ADMITTED",
+    "UNAPPROVED",
+    "ELSEWHERE",
+    "ALREADY",
+    "NOT_LIVE"
+   ]
+  },
+  "run": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^(run|live)-[0-9]{4}$",
+   "description": "The run admitted. Nothing where none was."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+   "maxLength": 250,
+   "description": "The capability, by its identity."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The exact revision, by digest."
+  },
+  "input": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The input, by digest."
+  },
+  "scope": {
+   "type": "string",
+   "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*$",
+   "description": "The authority the run goes under, as the capability declares it."
+  },
+  "simulated": {
+   "type": "boolean",
+   "description": "Whether nothing was actually run. False where nothing was admitted at all."
+  },
+  "says": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "Why nothing was admitted, in one sentence. Nothing where the run was admitted."
+  }
+ }
+}

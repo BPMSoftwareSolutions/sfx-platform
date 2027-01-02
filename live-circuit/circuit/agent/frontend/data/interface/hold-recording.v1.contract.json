@@ -1,0 +1,73 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Nothing is captured until the engineer chooses what to capture and the browser allows it; a browser that blocks it captures nothing and can be asked again. A field of the frame the engineer may not unmask must be masked before the first frame: while one is not, nothing is captured at all. Each step of the walkthrough is a chapter at the second it starts, with its own caption, and a capture that stops part way keeps the chapters it made and names the second it broke off at. The recording holds the chapters, the masks and the breaks, never a masked value, and it says whether any screen was really captured.",
+ "feature": "frontend/data/interface/hold-recording.v1.feature",
+ "service": {
+  "id": "hold-recording",
+  "title": "Record a walkthrough, with every classified value masked first",
+  "consumer": "An engineer who has just watched the agent work",
+  "goal": "I can show someone what happened, without showing them anything that was never theirs to see.",
+  "surface": "The recording window of Project code, once a walkthrough has been watched.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Screen recorder.",
+    "by": [
+     "hold-recording"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It says what the recording holds. It captures no screen, renders no video, uploads nothing and starts no run."
+ },
+ "consumers": [
+  {
+   "id": "hold-recording",
+   "word": "Screen recorder",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "hold-recording-request.v1"
+   ],
+   "produces": [
+    "recording-reading.v1"
+   ],
+   "serves": [
+    "choose-capture",
+    "recover-denied",
+    "preview-masking",
+    "keep-interrupted",
+    "carry-on"
+   ],
+   "given": [
+    "the engineer has watched a walkthrough through",
+    "the engineer has chosen what to capture",
+    "a field of the frame the engineer may not unmask",
+    "a capture that has made some of its chapters",
+    "a capture that stopped part way and was carried on"
+   ],
+   "when": [
+    "the engineer asks for the capture",
+    "the browser blocks the capture",
+    "that field is not masked",
+    "screen sharing stops",
+    "the last step has its chapter"
+   ],
+   "then": [
+    "Say whether every field the engineer may not unmask is masked, and name the first that isn't with its class.",
+    "Work out the chapters made, where the capture broke off, and how long the recording is.",
+    "Say what the capture came to, and say why in one sentence where nothing was captured.",
+    "Write the recording: its chapters, its masks, its breaks and how long it is."
+   ],
+   "never": [
+    "capture before the engineer starts it",
+    "let a classified value into a frame",
+    "start a run",
+    "keep a masked value"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A live run is admitted for exactly one capability, at one revision, on one input by digest, under the authority that capability declares. The engineer approves that run and no other: where the revision or the input has moved since they approved, nothing is admitted, and where that approval already admitted a run, it admits no second one. A case run on its recorded answers admits nothing at all. The receipt names the run, the revision, the input and the authority it was approved under, and says whether anything was really run.",
+ "feature": "frontend/data/interface/admit-capability-run.v1.feature",
+ "service": {
+  "id": "admit-capability-run",
+  "title": "Admit one live run, for exactly what was approved",
+  "consumer": "An engineer about to call a published capability for real",
+  "goal": "Nothing runs live that I didn't approve, and one approval can never be spent twice.",
+  "surface": "The client's cases in Project code, beside the case the engineer asked about.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Run admission.",
+    "by": [
+     "admit-capability-run"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It says whether one live run may be admitted and writes its receipt. It runs nothing, calls nothing and grants no authority."
+ },
+ "consumers": [
+  {
+   "id": "admit-capability-run",
+   "word": "Run admission",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "admit-capability-run-request.v1"
+   ],
+   "produces": [
+    "run-admission-reading.v1"
+   ],
+   "serves": [
+    "admit-live",
+    "request-live",
+    "admit-once",
+    "another-revision",
+    "another-input",
+    "recorded-answers"
+   ],
+   "given": [
+    "the engineer approved one case of one revision, on the input they saw",
+    "the engineer has asked about a case and approved nothing",
+    "that revision was already run live on that input",
+    "the project was built again after the engineer approved the run",
+    "the case's input was edited after the engineer approved the run",
+    "a case the engineer runs on its recorded answers"
+   ],
+   "when": [
+    "the engineer approves one live run"
+   ],
+   "then": [
+    "Say whether this run was approved, and whether it is the run that was approved.",
+    "Say whether this revision and input were already admitted, and name the run that took them.",
+    "Say whether the run is admitted, and why it isn't in one sentence.",
+    "Write the receipt: the run, the capability, the revision, the input and the authority."
+   ],
+   "never": [
+    "admit a run nobody approved",
+    "admit another revision or input under the same approval",
+    "admit a second run under one approval",
+    "grant authority the capability doesn't declare"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

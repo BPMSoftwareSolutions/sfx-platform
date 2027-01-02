@@ -12,7 +12,7 @@
  * nothing. This module keeps both as state and captures, presses and uploads nothing itself: the agent, the page walker, the recorder and the
  * video writer are the providers their needs name (data/resolution/needs.json), and a project holds neither until they are served.
  *
- *   walkStart() · walkPress(D, s, id, api) · walkType(D, s, f, text) · walkField(D, s, f) · walkData(D, s) · walkDocs(D, s) · walkFrames(D, s, id, press, type)
+ *   walkStart() · walkPress(D, s, id, api) · walkType(D, s, f, text) · walkField(D, s, f) · walkData(D, s) · walkDocs(D, s, api) · walkFrames(D, s, id, press, type)
  *
  * Nothing here compares what a step expected with what the screen showed: every such decision is walk-page.v1's, run as SEJ on the
  * frontend kernel and handed in as api.walkPage (js/native.js HOOKS). The page presses, types and reads the screen back; the circuit says
@@ -148,11 +148,12 @@ export function walkPress(D, s, id, api) {
     case 'walk-at': return api.set({ focus: n.focus === `step:${arg}` ? null : `step:${arg}` });
     // ---- the recording
     // @capability:record-walkthrough.v1 @scenario:choose-capture
-    case 'rec': return r ? api.set({ tool: R.window }) : api.set({ rec: { source: null, asked: 0, status: R.status.idle, masks: R.fields.filter((/** @type {any} */ x) => x.masked).map((/** @type {any} */ x) => x.id), chapters: [], breaks: [], captions: true, narration: false, caption: null, at: null, replays: 0, exported: null }, tool: R.window });
+    case 'rec': return r ? api.set({ tool: R.window }) : api.set({ rec: { source: null, asked: 0, allowed: false, status: R.status.idle, masks: R.fields.filter((/** @type {any} */ x) => x.masked).map((/** @type {any} */ x) => x.id), chapters: [], breaks: [], captions: true, narration: false, caption: null, at: null, replays: 0, exported: null }, tool: R.window });
     // @capability:record-walkthrough.v1 @scenario:choose-capture
     case 'rec-source': return rec({ source: arg });
     // @capability:record-walkthrough.v1 @scenario:recover-denied
-    case 'rec-ask': { const no = r.asked + 1, denied = no <= R.denies; return rec({ asked: no, status: denied ? R.status.denied : R.status.ready }); }
+    // The browser's own answer, which this design gives by denying the first request. What it means for the recording is the recorder's to say.
+    case 'rec-ask': { const no = r.asked + 1, allowed = no > R.denies; return rec({ asked: no, allowed, status: allowed ? R.status.ready : R.status.denied }); }
     // @capability:record-walkthrough.v1 @scenario:preview-masking
     case 'rec-mask': { const f = R.fields.find((/** @type {any} */ x) => x.id === arg); return f.locked ? rec({}, { focus: `mask:${arg}` }) : rec({ masks: r.masks.includes(arg) ? r.masks.filter((/** @type {string} */ x) => x !== arg) : [...r.masks, arg] }); }
     // @capability:record-walkthrough.v1 @scenario:preview-masking @scenario:keep-interrupted
@@ -191,6 +192,18 @@ export function walkType(D, s, f, text) {
 }
 /** A chapter's caption: what its step does, as the walkthrough says it, or as the engineer wrote it over. @param {any} D @param {any} s @param {string} id */
 export const captionAt = (D, s, id) => s.nat.rec?.edits?.[id] ?? walkSteps(D).find((/** @type {any} */ x) => x.id === id)?.says ?? '';
+// @capability:hold-recording.v1 @scenario:choose-capture @scenario:recover-denied @scenario:preview-masking @scenario:keep-interrupted @scenario:carry-on
+/**
+ * What the screen recorder keeps of this walkthrough as it stands: the chapters made, what was masked before the first frame, where the
+ * capture broke off and how long it is. Every rule is hold-recording.v1's, run as SEJ on the frontend kernel; the page chooses the source,
+ * relays what the browser answered and says when sharing stopped, and decides none of it. @param {any} D @param {any} s @param {any} api
+ */
+const recordingOf = (D, s, api) => {
+  const R = D.native.recording, W = D.native.walk, r = s.nat.rec;
+  const steps = walkSteps(D).map((/** @type {any} */ x, /** @type {number} */ i) => ({ id: x.id, caption: captionAt(D, s, x.id), seconds: x.seconds, at: atOf(D, i) }));
+  const fields = R.fields.map((/** @type {any} */ f) => ({ id: f.id, class: f.class, locked: f.locked }));
+  return api.holdRecording(W.id, r.source, r.asked, r.allowed, steps, r.chapters.length, r.breaks, fields, [...r.masks].sort(), true);
+};
 
 /** What the walkthrough and the recording add to what the screens read. @param {any} D @param {any} s */
 export function walkData(D, s) {
@@ -205,7 +218,7 @@ export function walkData(D, s) {
   };
 }
 /** The documents the walkthrough and the recording answer, and what each ends on so far (results, by contract). @param {any} D @param {any} s */
-export function walkDocs(D, s) {
+export function walkDocs(D, s, api) {
   const n = s.nat, C = D.native.contracts, W = D.native.walk, R = D.native.recording, w = n.walk, r = n.rec, results = /** @type {Record<string, any>} */ ({}), out = /** @type {Record<string, any>} */ ({ results }), ref = (/** @type {any} */ x) => ({ contract: x.contractId, digest: sha256(canonical(x)) });
   if (w?.mode) {
     out.walkRequest = { contractId: C.walkRequest, project: W.project, walkthrough: W.id, mode: w.mode, approved: w.approved, allows: W.scope.allows, never: W.scope.never };
@@ -218,7 +231,8 @@ export function walkDocs(D, s) {
   if (r?.source) {
     out.recRequest = { contractId: C.recRequest, project: W.project, walkthrough: W.id, source: r.source, masks: [...r.masks].sort(), captions: r.captions, narration: r.narration };
     if (r.chapters.length) {
-      out.recording = { contractId: C.recording, walkthrough: W.id, chapters: r.chapters.map((/** @type {string} */ id, /** @type {number} */ i) => ({ id, at: atOf(D, i), caption: captionAt(D, s, id) })), masks: [...r.masks].sort(), breaks: r.breaks.map((/** @type {number} */ b) => atOf(D, b)), seconds: atOf(D, r.chapters.length), simulated: true };
+      const { contractId: _c, status: _s, says: _y, ...held } = recordingOf(D, s, api);
+      out.recording = { contractId: C.recording, ...held };
       if (r.exported) out.video = { contractId: C.video, recording: sha256(canonical(out.recording)), files: r.exported.files, width: R.export.width, height: R.export.height, seconds: r.exported.seconds, uploaded: false };
       if (out.video) results[C.recResult] = { status: D.native.outcomes.recorded, project: W.project, recording: ref(out.recording), video: ref(out.video), chapters: r.chapters.length, replays: r.replays, invoked: 0, uploaded: false };
     }

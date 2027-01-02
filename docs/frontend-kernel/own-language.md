@@ -31,12 +31,33 @@ says what each one is.
 | Open a repository of yours here. A GitHub repository opens in Transform today | `open-native-project` | API catalogue |
 | Have the estate read your files, instead of the page's own kernel | `resolve-language-service`, already written and proven as [one circuit](../../live-circuit/circuit/agent/js/resolve-language-service.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature). The page reads through it today on the frontend kernel, and the estate declares it since 2027-01-02 ([the record](../maintenance/resolve-language-service-2027-01-02.md)); the need reports unserved until a caller can reach it there, because the experience contract kinds it a backend capability | estate |
 | Build your code | `build-native-project` | sfx-platform |
-| Ask for one live run and approve it | `admit-capability-run`, over the admission that exists today (`POST /runs`) | sfx-platform |
+| Ask for one live run and approve it | `admit-capability-run`, written and proven as [one circuit](../../live-circuit/circuit/agent/js/admit-capability-run.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/admit-capability-run.v1.feature), and run by the page itself on the frontend kernel since 2027-01-02: **served**. What is still to come is the product's own admission (`POST /runs`), which is why the receipt says `simulated` | sfx-platform |
 | Turn a rule in your code into a capability, or compare one that exists with your rule | `read-native-rule`, then `compare-native-results` | API catalogue |
-| Have an agent do the work while you watch | `guide-walkthrough`, on the page walker of [issue 100](https://github.com/BPMSoftwareSolutions/sfx-platform/issues/100) | sfx-platform |
-| Record it and write a video | `record-walkthrough`, then `export-walkthrough-video` | sfx-platform |
+| Have an agent do the work while you watch | `guide-walkthrough`. Its page walker, `walk-page`, is written and proven as [one circuit](../../live-circuit/circuit/agent/js/walk-page.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/walk-page.v1.feature) and run by the page itself on the frontend kernel since 2027-01-02: **served**. The agent that hands it each step is not | sfx-platform |
+| Record it and write a video | `record-walkthrough`, then `export-walkthrough-video`. What the recording holds is written and proven as [one circuit](../../live-circuit/circuit/agent/js/hold-recording.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/hold-recording.v1.feature) and the page reads through it, but the browser's own capture is a gap named below | sfx-platform |
 
 A file can't be added, renamed or deleted in this workspace yet. No scenario covers it.
+
+### The gap behind the recording
+
+`hold-recording.v1` decides everything a recording holds: which chapters were made and at what second, what was masked
+before the first frame, where the capture broke off, how long it is, and whether a field the engineer may not unmask is
+bare — in which case no frame is captured at all. Its six outcomes are proven on fixtures whose inputs are the design's
+own walkthrough and recording data, and `native-walk.js` writes no recording of its own any more.
+
+What it cannot do is capture a screen, and nothing here may pretend otherwise: `recording.v1` says `simulated` and this
+answers `true`. The capture is an effect only a browser can drive, so it is a **declared dependency with a declared port**
+that does not exist yet:
+
+| What is missing | What it would be |
+| --- | --- |
+| The dependency | A screen capture the browser offers, beside the fourteen the [kernel declares](../../live-circuit/circuit/kernel/data/kernel.json) |
+| Its operations | Ask for a source and read the answer; start; read whether sharing still stands; stop. Primitives only: nothing that decides |
+| Its host | Written in [`kernel/js/hosts.js`](../../live-circuit/circuit/kernel/js/hosts.js) with the first use case that calls it, as its own header says |
+
+Until that host is written the `walkthrough-recording` need stays unserved, and `needs.json` still lists
+`record-walkthrough` as unbuilt. Writing it re-pins every document that holds `hosts.js` and has to be proven with
+`parity.mjs`, so it is qualified on its own and not alongside a capability.
 
 ## Find a capability and call it
 

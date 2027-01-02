@@ -56,6 +56,8 @@ For publication status and observed results, consult the corresponding guide and
 - [Find a capability by what I need](../live-circuit/circuit/agent/frontend/data/interface/find-capability.v1.feature)
 - [Read a file by its own language](../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature)
 - [Make one step of a walkthrough on the page itself](../live-circuit/circuit/agent/frontend/data/interface/walk-page.v1.feature)
+- [Admit one live run, for exactly what was approved](../live-circuit/circuit/agent/frontend/data/interface/admit-capability-run.v1.feature)
+- [Record a walkthrough, with every classified value masked first](../live-circuit/circuit/agent/frontend/data/interface/hold-recording.v1.feature)
 
 ## Conversion and preview
 

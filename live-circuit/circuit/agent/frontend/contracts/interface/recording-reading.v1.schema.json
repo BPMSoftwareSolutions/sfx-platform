@@ -1,0 +1,104 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/recording-reading.v1.json",
+ "title": "Record a walkthrough, with every classified value masked first: what it came to",
+ "description": "Nothing is captured until the engineer chooses what to capture and the browser allows it; a browser that blocks it captures nothing and can be asked again. A field of the frame the engineer may not unmask must be masked before the first frame: while one is not, nothing is captured at all. Each step of the walkthrough is a chapter at the second it starts, with its own caption, and a capture that stops part way keeps the chapters it made and names the second it broke off at. The recording holds the chapters, the masks and the breaks, never a masked value, and it says whether any screen was really captured.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "walkthrough",
+  "chapters",
+  "masks",
+  "breaks",
+  "seconds",
+  "simulated",
+  "says"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "recording-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "RECORDED",
+    "STOPPED",
+    "READY",
+    "DENIED",
+    "UNMASKED",
+    "UNCHOSEN"
+   ]
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough, by its id."
+  },
+  "chapters": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "at",
+     "caption"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$",
+      "description": "The step, by its id."
+     },
+     "at": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The second it starts at."
+     },
+     "caption": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "What the caption says."
+     }
+    }
+   },
+   "description": "Each chapter the capture made, in order. None where nothing was captured."
+  },
+  "masks": {
+   "type": "array",
+   "uniqueItems": true,
+   "maxItems": 60,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "description": "The fields masked before the first frame, each by its id and never by its value."
+  },
+  "breaks": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "description": "The seconds the capture broke off at."
+  },
+  "seconds": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How long the recording is."
+  },
+  "simulated": {
+   "type": "boolean",
+   "description": "Whether no screen was really captured. False where nothing was captured at all."
+  },
+  "says": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "Why nothing was captured, in one sentence. Nothing where every chapter was made."
+  }
+ }
+}

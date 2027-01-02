@@ -33,10 +33,13 @@ import { reservedIn, specificationOf } from './syntax.js';
 import { runOf, projectData, buildKernels } from './build.js';
 import { walkStart, walkPress, walkType, walkData, walkDocs, walkField, walkFrames, noticed } from './native-walk.js';
 
-/** The binding generator, the language service and the page walker. None calls a provider, so each answers at once. */
+/** The binding generator, the language service, the page walker, the run admission and the screen recorder. None calls a provider, so each
+ * answers at once. */
 const { generateCapabilityBinding } = await openSej('agent/js/generate-capability-binding.sej.json');
 const { resolveLanguageService } = await openSej('agent/js/resolve-language-service.sej.json');
 const { walkPage } = await openSej('agent/js/walk-page.sej.json');
+const { admitCapabilityRun } = await openSej('agent/js/admit-capability-run.sej.json');
+const { holdRecording } = await openSej('agent/js/hold-recording.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -50,6 +53,8 @@ export const natStart = () => ({
   query: '', off: /** @type {string[]} */ ([]), sel: /** @type {string | null} */ (null), version: '', chosen: /** @type {Record<string, string>} */ ({}), pins: /** @type {Record<string, any>} */ ({}), held: /** @type {Record<string, any>} */ ({}),
   change: /** @type {any} */ (null), fixed: /** @type {string[]} */ ([]), past: /** @type {any[]} */ ([]), future: /** @type {any[]} */ ([]), again: /** @type {any} */ (null), newer: /** @type {string | null} */ (null),
   built: /** @type {Record<string, any>} */ ({}), runs: /** @type {any[]} */ ([]), run: /** @type {string | null} */ (null), asked: /** @type {string | null} */ (null), into: false,
+  // What the engineer approved, as the ask showed it to them, and what the run admission answered for it.
+  approval: /** @type {any} */ (null), admission: /** @type {any} */ (null),
   part: /** @type {string | null} */ (null), rule: /** @type {any} */ (null), verified: /** @type {any} */ (null), blocked: /** @type {any} */ (null), approving: false, receipt: /** @type {any} */ (null), traced: false,
   found: /** @type {any} */ (null), met: /** @type {Record<string, any>} */ ({}), tool: /** @type {string | null} */ (null), tools: /** @type {string[]} */ ([]), focus: /** @type {string | null} */ (null), ...walkStart(),
 });
@@ -361,7 +366,7 @@ export function reuseOf(D, n) {
 // ------------------------------------------------------------------ the presses
 
 /** The workspace's own hooks, as the walkthrough presses them: the ones a person uses, never another path. */
-const HOOKS = { natPress, natType, natField, natData, walkPage };
+const HOOKS = { natPress, natType, natField, natData, walkPage, holdRecording };
 /** The states a walkthrough's press passes through, each with how long it stands; null where it plays nothing. @param {any} D @param {any} s @param {string} id */
 export const natFrames = (D, s, id) => walkFrames(D, s, id, HOOKS);
 
@@ -379,10 +384,11 @@ const NEEDS = /** @type {Record<string, string>} */ ({
   'rec-ask': 'walkthrough-recording', 'rec-start': 'walkthrough-recording', 'rec-continue': 'walkthrough-recording', 'rec-export': 'walkthrough-video',
 });
 /** The presses of the workspace's that the page runs itself: each step of a walkthrough, made as SEJ on the frontend kernel. */
-const RUNS = new Set(['walk-step', 'walk-play']);
+const RUNS = new Set(['walk-step', 'walk-play', 'ask', 'admit']);
 /**
  * What of the platform's own runtime the page runs for a project of the engineer's own language: each consumer the experience contract kinds as
  * the platform's that a need of a press the page runs itself names. The page runs walk-page.v1 on node-page for every step of a walkthrough
+ * and admit-capability-run.v1 for every live run the engineer approves
  * (js/native-walk.js reading), so what it runs is served. These are what servedOf's `runs` takes. @param {{ needs: any[], experience: any }} o
  * @returns {string[]}
  */
@@ -520,9 +526,28 @@ function pressed(D, s, id) {
     // @capability:run-native-client.v1 @scenario:step-back-out
     case 'back': { const r = runIn(n); return show(entryKey(P[r.project]), { into: false, line: r.line - 1, part: null }); }
     // @capability:run-native-client.v1 @scenario:request-live
-    case 'ask': return set({ asked: n.asked === arg ? null : arg, focus: null });
+    case 'ask': {
+      // The approval is for the run the ask shows: this case, of this revision, on this input. A press that closes it approves nothing.
+      const b = boundOf(n), e = b ? entryOf(D, n, b.key) : null, src = e ? sourceOf(D, n, e) : null, f = casesOf(src).find((/** @type {any} */ x) => x.label === arg);
+      const off = n.asked === arg || !f;
+      return set({ asked: off ? null : arg, admission: null, focus: null,
+        approval: off ? null : { fixture: arg, revision: sourceRevision(src), input: sha256(canonical(f.given)) } });
+    }
     // @capability:run-native-client.v1 @scenario:admit-live
-    case 'admit': { if (!n.asked) return s; const y = runCase(D, n, n.asked, true), r = y.runs.at(-1); return set({ ...y, sel: r.key }, tally('live', r.id, 0, 0, 1, r.calls + 1, 1, 1)); }
+    case 'admit': {
+      if (!n.asked || !n.approval) return s;
+      const b = boundOf(n), e = entryOf(D, n, b.key), src = sourceOf(D, n, e), f = casesOf(src).find((/** @type {any} */ x) => x.label === n.asked);
+      if (!f) return s;
+      const lives = n.runs.filter((/** @type {any} */ r) => r.live);
+      // Whether this run may be admitted at all is the run admission's to say: agent/js/admit-capability-run.sej.json, on the frontend kernel.
+      const reading = admitCapabilityRun(n.project, e.identity, sourceRevision(src), n.asked, sha256(canonical(f.given)), N.modes.live, n.approval, e.authority.scope,
+        lives.map((/** @type {any} */ r) => ({ run: r.id, capability: entryOf(D, n, r.key).identity, revision: r.revision, input: sha256(canonical(r.given)) })),
+        put(N.live.id, { n: String(n.runs.length + 1).padStart(4, '0') }), true);
+      // A receipt that names no run admitted none: nothing is run and the reading says why.
+      if (!reading.run) return set({ admission: reading, focus: 'run' });
+      const y = runCase(D, n, n.asked, true), r = y.runs.at(-1);
+      return set({ ...y, admission: reading, sel: r.key }, tally('live', r.id, 0, 0, 1, r.calls + 1, 1, 1));
+    }
     // @capability:run-native-client.v1 @scenario:tell-runs-apart
     case 'evidence': return set({ focus: n.focus === 'evidence' ? null : 'evidence' }, tally('evidence', n.runs.length, 1, 0, 0, 0, 0, 0));
     // @capability:reuse-capability.v1 @scenario:trace-revision
@@ -645,7 +670,8 @@ export function natDocs(D, s) {
   const r = runIn(n);
   if (r) {
     out.runRequest = { contractId: C.runRequest, project: r.project, capability: entryOf(D, n, r.key).identity, revision: r.revision, fixture: r.label, mode: N.modes[r.live ? 'live' : 'fixture'] };
-    if (r.live) out.admission = { contractId: C.admission, run: r.id, capability: entryOf(D, n, r.key).identity, revision: r.revision, input: sha256(canonical(r.given)), scope: r.scope, simulated: true };
+    // The receipt is what the run admission answered for this run, not a second one of the page's own.
+    if (r.live && n.admission?.run === r.id) { const { contractId: _c, status: _s, says: _y, ...held } = n.admission; out.admission = { contractId: C.admission, ...held }; }
   }
   if (n.rule?.read != null) {
     const x = readRule(D, n.rule.read), src = ruleSource(D, n);
@@ -656,7 +682,7 @@ export function natDocs(D, s) {
   if (n.approving || n.receipt) out.publicationRequest = { contractId: C.publicationRequest, capability: R(D).identity, version: R(D).version, revision: n.receipt?.revision ?? n.verified.revision, scope: R(D).authority.publishes };
   if (n.receipt) out.receipt = { contractId: C.receipt, capability: R(D).identity, version: n.receipt.version, revision: n.receipt.revision, at: n.receipt.at, cases: n.receipt.cases, simulated: true };
   if (here && e?.rule && n.chosen[here.id] === n.sel) out.reuseRequest = { contractId: C.reuseRequest, project: here.id, language: here.language, capability: e.identity, revision: heldRevision(D, n, e) };
-  return { ...out, ...walkDocs(D, s) };
+  return { ...out, ...walkDocs(D, s, HOOKS) };
 }
 /** What a scene ends on: its outcome contract, from the state and what the scene handled. @param {any} D @param {any} s @param {string} contract @param {any} handled */
 export function natResult(D, s, contract, handled) {

@@ -1,0 +1,1078 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/admit-capability-run.sej.json",
+  "feature": "agent/frontend/data/interface/admit-capability-run.v1.feature",
+  "module": {
+    "sources": {
+      "admit-capability-run": {
+        "id": "admit-capability-run",
+        "intent": "A live run is admitted for exactly one capability, at one revision, on one input by digest, under the authority that capability declares. The engineer approves that run and no other: where the revision or the input has moved since they approved, nothing is admitted, and where that approval already a",
+        "given": [
+          {
+            "name": "project",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,80}$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "capability",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+              "maxLength": 250
+            }
+          },
+          {
+            "name": "revision",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "fixture",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "input",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FIXTURE",
+                "LIVE"
+              ]
+            }
+          },
+          {
+            "name": "approved",
+            "type": "object, null",
+            "schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "fixture",
+                "revision",
+                "input"
+              ],
+              "properties": {
+                "fixture": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "revision": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "input": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          {
+            "name": "scope",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*$"
+            }
+          },
+          {
+            "name": "admitted",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "run",
+                  "capability",
+                  "revision",
+                  "input"
+                ],
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "pattern": "^(run|live)-[0-9]{4}$"
+                  },
+                  "capability": {
+                    "type": "string",
+                    "maxLength": 250
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "input": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "run",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^(run|live)-[0-9]{4}$"
+            }
+          },
+          {
+            "name": "simulated",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "asked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "has": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "approved"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "object"
+                  }
+                },
+                "same": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "has",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "approved.revision"
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "revision"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "approved.input"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "input"
+                        }
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "approved.fixture"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "fixture"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "has": {
+                    "op": "path",
+                    "from": "has",
+                    "path": ""
+                  },
+                  "same": {
+                    "op": "path",
+                    "from": "same",
+                    "path": ""
+                  },
+                  "live": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "mode"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "LIVE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "held",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "again": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "admitted"
+                  },
+                  "as": "a",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "a",
+                        "path": "capability"
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "capability"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "a",
+                          "path": "revision"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "revision"
+                        }
+                      },
+                      "then": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "a",
+                          "path": "input"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "input"
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "count": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "again",
+                      "path": ""
+                    }
+                  },
+                  "first": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "slice",
+                        "value": {
+                          "op": "path",
+                          "from": "again",
+                          "path": ""
+                        },
+                        "from": {
+                          "op": "literal",
+                          "value": 0
+                        },
+                        "to": {
+                          "op": "literal",
+                          "value": 1
+                        }
+                      },
+                      "as": "a",
+                      "value": {
+                        "op": "path",
+                        "from": "a",
+                        "path": "run"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "asked.live"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "NOT_LIVE"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "asked.has"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "UNAPPROVED"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "asked.same"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "ELSEWHERE"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "path",
+                            "path": "held.count"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "ALREADY"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "ADMITTED"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "says": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "ADMITTED"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": ""
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "NOT_LIVE"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "This case runs on the answers recorded with it, so no live run is admitted."
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "status",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "UNAPPROVED"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "Nobody approved this run, so nothing is admitted."
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "status",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "ELSEWHERE"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "The approval was for another revision or another input, so nothing is admitted."
+                          },
+                          "else": {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "literal",
+                                  "value": "This revision and input were already admitted as "
+                                },
+                                {
+                                  "op": "join",
+                                  "value": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "path",
+                                        "path": "held.first"
+                                      },
+                                      {
+                                        "op": "literal",
+                                        "value": ", and one approval admits no second run."
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "run-admission-reading.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "run": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "made.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "ADMITTED"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "run"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": null
+                  }
+                },
+                "capability": {
+                  "op": "path",
+                  "path": "capability"
+                },
+                "revision": {
+                  "op": "path",
+                  "path": "revision"
+                },
+                "input": {
+                  "op": "path",
+                  "path": "input"
+                },
+                "scope": {
+                  "op": "path",
+                  "path": "scope"
+                },
+                "simulated": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "made.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "ADMITTED"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "simulated"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "says": {
+                  "op": "path",
+                  "path": "made.says"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "ADMITTED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "ADMITTED"
+              }
+            }
+          },
+          {
+            "id": "UNAPPROVED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNAPPROVED"
+              }
+            }
+          },
+          {
+            "id": "ELSEWHERE",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "ELSEWHERE"
+              }
+            }
+          },
+          {
+            "id": "ALREADY",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "ALREADY"
+              }
+            }
+          },
+          {
+            "id": "NOT_LIVE",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "NOT_LIVE"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "The approved live run",
+            "given": {
+              "project": "checkout",
+              "capability": "shop/place-order",
+              "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+              "fixture": "One shirt",
+              "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+              "mode": "LIVE",
+              "approved": {
+                "fixture": "One shirt",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f"
+              },
+              "scope": "orders:place",
+              "admitted": [],
+              "run": "live-0004",
+              "simulated": true
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "ADMITTED",
+              "check": {
+                "status": "ADMITTED",
+                "run": "live-0004",
+                "capability": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+                "scope": "orders:place",
+                "simulated": true,
+                "says": ""
+              }
+            }
+          },
+          {
+            "label": "Asked about, not approved",
+            "given": {
+              "project": "checkout",
+              "capability": "shop/place-order",
+              "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+              "fixture": "One shirt",
+              "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+              "mode": "LIVE",
+              "approved": null,
+              "scope": "orders:place",
+              "admitted": [],
+              "run": "live-0004",
+              "simulated": true
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNAPPROVED",
+              "check": {
+                "status": "UNAPPROVED",
+                "run": null,
+                "capability": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+                "scope": "orders:place",
+                "simulated": false,
+                "says": "Nobody approved this run, so nothing is admitted."
+              }
+            }
+          },
+          {
+            "label": "Approved again, unchanged",
+            "given": {
+              "project": "checkout",
+              "capability": "shop/place-order",
+              "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+              "fixture": "One shirt",
+              "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+              "mode": "LIVE",
+              "approved": {
+                "fixture": "One shirt",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f"
+              },
+              "scope": "orders:place",
+              "admitted": [
+                {
+                  "run": "live-0004",
+                  "capability": "shop/place-order",
+                  "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                  "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f"
+                }
+              ],
+              "run": "live-0005",
+              "simulated": true
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "ALREADY",
+              "check": {
+                "status": "ALREADY",
+                "run": null,
+                "capability": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+                "scope": "orders:place",
+                "simulated": false,
+                "says": "This revision and input were already admitted as live-0004, and one approval admits no second run."
+              }
+            }
+          },
+          {
+            "label": "Built again after approval",
+            "given": {
+              "project": "checkout",
+              "capability": "shop/place-order",
+              "revision": "sha256:9f1d0d4e4cf3a4a8c3a0a33e4f6b2f0d5ad5b4d2b5ee9b7dcb3f1a44a1a0c2e7",
+              "fixture": "One shirt",
+              "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+              "mode": "LIVE",
+              "approved": {
+                "fixture": "One shirt",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f"
+              },
+              "scope": "orders:place",
+              "admitted": [],
+              "run": "live-0004",
+              "simulated": true
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "ELSEWHERE",
+              "check": {
+                "status": "ELSEWHERE",
+                "run": null,
+                "capability": "shop/place-order",
+                "revision": "sha256:9f1d0d4e4cf3a4a8c3a0a33e4f6b2f0d5ad5b4d2b5ee9b7dcb3f1a44a1a0c2e7",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+                "scope": "orders:place",
+                "simulated": false,
+                "says": "The approval was for another revision or another input, so nothing is admitted."
+              }
+            }
+          },
+          {
+            "label": "Input edited after approval",
+            "given": {
+              "project": "checkout",
+              "capability": "shop/place-order",
+              "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+              "fixture": "One shirt",
+              "input": "sha256:3c6b1f0f4a37ce2b8f4a6e6f3c6b7a1f2d0e9c8b7a6f5e4d3c2b1a09f8e7d6c5",
+              "mode": "LIVE",
+              "approved": {
+                "fixture": "One shirt",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f"
+              },
+              "scope": "orders:place",
+              "admitted": [],
+              "run": "live-0004",
+              "simulated": true
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "ELSEWHERE",
+              "check": {
+                "status": "ELSEWHERE",
+                "run": null,
+                "capability": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:3c6b1f0f4a37ce2b8f4a6e6f3c6b7a1f2d0e9c8b7a6f5e4d3c2b1a09f8e7d6c5",
+                "scope": "orders:place",
+                "simulated": false,
+                "says": "The approval was for another revision or another input, so nothing is admitted."
+              }
+            }
+          },
+          {
+            "label": "On recorded answers",
+            "given": {
+              "project": "checkout",
+              "capability": "shop/place-order",
+              "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+              "fixture": "Pens past the limit",
+              "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+              "mode": "FIXTURE",
+              "approved": null,
+              "scope": "orders:place",
+              "admitted": [],
+              "run": "run-0003",
+              "simulated": true
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "NOT_LIVE",
+              "check": {
+                "status": "NOT_LIVE",
+                "run": null,
+                "capability": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "input": "sha256:fc7f2fee411f492a7f8a61c0bc8b5e37a0aea35a01ffefb2c6f566b0fcaea65f",
+                "scope": "orders:place",
+                "simulated": false,
+                "says": "This case runs on the answers recorded with it, so no live run is admitted."
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "run",
+            "capability",
+            "revision",
+            "input",
+            "scope",
+            "simulated",
+            "says"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "run-admission-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "ADMITTED",
+                "UNAPPROVED",
+                "ELSEWHERE",
+                "ALREADY",
+                "NOT_LIVE"
+              ]
+            },
+            "run": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(run|live)-[0-9]{4}$",
+              "description": "The run admitted. Nothing where none was."
+            },
+            "capability": {
+              "type": "string",
+              "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+              "maxLength": 250,
+              "description": "The capability, by its identity."
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "description": "The exact revision, by digest."
+            },
+            "input": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "description": "The input, by digest."
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*$",
+              "description": "The authority the run goes under, as the capability declares it."
+            },
+            "simulated": {
+              "type": "boolean",
+              "description": "Whether nothing was actually run. False where nothing was admitted at all."
+            },
+            "says": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "Why nothing was admitted, in one sentence. Nothing where the run was admitted."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "admit-capability-run": {
+          "says": "admitCapabilityRun",
+          "source": "admit-capability-run",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "admitCapabilityRun",
+      "out": {
+        "admitCapabilityRun": "admit-capability-run"
+      },
+      "construct": [
+        {
+          "port": "admit-capability-run",
+          "type": "function",
+          "params": [
+            {
+              "name": "project",
+              "mode": "value"
+            },
+            {
+              "name": "capability",
+              "mode": "value"
+            },
+            {
+              "name": "revision",
+              "mode": "value"
+            },
+            {
+              "name": "fixture",
+              "mode": "value"
+            },
+            {
+              "name": "input",
+              "mode": "value"
+            },
+            {
+              "name": "mode",
+              "mode": "value"
+            },
+            {
+              "name": "approved",
+              "mode": "value"
+            },
+            {
+              "name": "scope",
+              "mode": "value"
+            },
+            {
+              "name": "admitted",
+              "mode": "value"
+            },
+            {
+              "name": "run",
+              "mode": "value"
+            },
+            {
+              "name": "simulated",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
