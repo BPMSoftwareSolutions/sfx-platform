@@ -407,7 +407,8 @@
   "frontend/data/interface/walk-page.v1.feature",
   "frontend/data/interface/admit-capability-run.v1.feature",
   "frontend/data/interface/hold-recording.v1.feature",
-  "frontend/data/interface/open-project-in-language.v1.feature"
+  "frontend/data/interface/open-project-in-language.v1.feature",
+  "frontend/data/interface/build-native-project.v1.feature"
  ],
  "interfaceBindings": [
   "frontend/data/interface/converse-with-agent.v1.contract.json",
@@ -442,6 +443,7 @@
   "frontend/data/interface/admit-capability-run.v1.contract.json",
   "frontend/data/interface/hold-recording.v1.contract.json",
   "frontend/data/interface/open-project-in-language.v1.contract.json",
+  "frontend/data/interface/build-native-project.v1.contract.json",
   "frontend/data/interface/page.binding.json"
  ],
  "interfaceContracts": {
@@ -563,6 +565,8 @@
   "recording-reading.v1": "frontend/contracts/interface/recording-reading.v1.schema.json",
   "hold-recording-request.v1": "frontend/contracts/interface/hold-recording-request.v1.schema.json",
   "open-project-in-language-request.v1": "frontend/contracts/interface/open-project-in-language-request.v1.schema.json",
-  "native-project-reading.v1": "frontend/contracts/interface/native-project-reading.v1.schema.json"
+  "native-project-reading.v1": "frontend/contracts/interface/native-project-reading.v1.schema.json",
+  "build-native-project-request.v1": "frontend/contracts/interface/build-native-project-request.v1.schema.json",
+  "native-build-reading.v1": "frontend/contracts/interface/native-build-reading.v1.schema.json"
  }
 }

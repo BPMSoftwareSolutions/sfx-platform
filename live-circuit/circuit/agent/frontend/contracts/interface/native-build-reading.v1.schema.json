@@ -1,0 +1,95 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/native-build-reading.v1.json",
+ "title": "Build the client the engineer wrote: what it came to",
+ "description": "A build is of the source as it stands: every file by digest, under one digest of its own, and the capability revision the client calls. A build that stands on another digest is stale, and the client run from it would not be the code in front of the engineer. Where the binding left something missing, there is nothing to compile: the answer names what is missing and the file it is missing from. Where nothing says which capability the client calls, there is nothing to build against.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "project",
+  "language",
+  "entry",
+  "holds",
+  "says",
+  "files",
+  "compiled",
+  "identity",
+  "revision",
+  "rules",
+  "changed",
+  "missing",
+  "kind",
+  "where"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "native-build-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "BUILT",
+    "STALE",
+    "BLOCKED",
+    "UNBOUND"
+   ]
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$"
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$"
+  },
+  "entry": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300
+  },
+  "holds": {
+   "type": "boolean"
+  },
+  "says": {
+   "type": "string",
+   "maxLength": 300
+  },
+  "files": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "compiled": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "identity": {
+   "type": "string",
+   "maxLength": 250
+  },
+  "revision": {
+   "type": "string",
+   "maxLength": 80
+  },
+  "rules": {
+   "type": "string",
+   "maxLength": 80
+  },
+  "changed": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "missing": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "kind": {
+   "type": "string",
+   "maxLength": 40
+  },
+  "where": {
+   "type": "string",
+   "maxLength": 200
+  }
+ }
+}

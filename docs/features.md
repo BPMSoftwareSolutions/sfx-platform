@@ -59,6 +59,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Admit one live run, for exactly what was approved](../live-circuit/circuit/agent/frontend/data/interface/admit-capability-run.v1.feature)
 - [Record a walkthrough, with every classified value masked first](../live-circuit/circuit/agent/frontend/data/interface/hold-recording.v1.feature)
 - [Open a project in the language it is written in](../live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.feature)
+- [Build the client the engineer wrote](../live-circuit/circuit/agent/frontend/data/interface/build-native-project.v1.feature)
 
 ## Conversion and preview
 

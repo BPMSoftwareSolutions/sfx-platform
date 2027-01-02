@@ -2,8 +2,23 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "f89fd3faab8de74249d969f68c24840ce41703b9",
-  "changed": []
+  "commit": "6620934a2c85f678f3ea85a5674c25fa6317eb6a",
+  "changed": [
+   "docs/features.md",
+   "docs/frontend-kernel/own-language.md",
+   "live-circuit/circuit/agent/frontend/contracts/interface/build-native-project-request.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/native-build-reading.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/data/interface/build-native-project.v1.contract.json",
+   "live-circuit/circuit/agent/frontend/data/interface/build-native-project.v1.feature",
+   "live-circuit/circuit/agent/js/build-native-project.sej.json",
+   "live-circuit/circuit/agent/js/native.js",
+   "live-circuit/circuit/agent/registry.json",
+   "live-circuit/circuit/web-assets.mjs",
+   "tools/frontend-kernel/page/consumer-bases.mjs",
+   "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
+   "tools/frontend-kernel/page/fixtures/consumers/build-native-project.json",
+   "tools/fulfillment/rules.json"
+  ]
  },
  "experience": {
   "path": "live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json",
@@ -188,6 +203,10 @@
      "sha256": "406375c5b76d4f8cd0dbb6de07fc7caa105ba998d607b3122e9d561f5d80e990"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/build-native-project.json",
+     "sha256": "87d4adfb7c7b0ec65b873a75350cf20a9f18d4ee7aeda3a470cea99f3c2ad5f5"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/compile-gherkin.json",
      "sha256": "c39456e3b58a5edbcf418cb3bbfa8ce7f88f8663937fb612049637ce603448fb"
     },
@@ -272,7 +291,7 @@
      "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
     }
    ],
-   "ok": 278,
+   "ok": 281,
    "failed": 0,
    "todo": 4
   }
@@ -458,6 +477,27 @@
    "consumer": "bound-kernel",
    "clause": "/proven",
    "id": "kernel-other-contract",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "build-native-project",
+   "clause": "/then/0",
+   "id": "builder-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "build-native-project",
+   "clause": "/then/1",
+   "id": "builder-names-the-call",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "build-native-project",
+   "clause": "/never/0",
+   "id": "builder-own-files",
    "result": "ok"
   },
   {

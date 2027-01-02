@@ -1,0 +1,1382 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/build-native-project.sej.json",
+  "feature": "agent/frontend/data/interface/build-native-project.v1.feature",
+  "module": {
+    "sources": {
+      "build-native-project": {
+        "id": "build-native-project",
+        "intent": "A build is of the source as it stands: every file by digest, under one digest of its own, and the capability revision the client calls. A build that stands on another digest is stale, and the client run from it would not be the code in front of the engineer. Where the binding left something missing,",
+        "given": [
+          {
+            "name": "project",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,80}$"
+            }
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}$"
+            }
+          },
+          {
+            "name": "entry",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "files",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 400,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "digest"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "calls",
+            "type": "object",
+            "schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "identity",
+                "revision"
+              ],
+              "properties": {
+                "identity": {
+                  "type": "string",
+                  "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+                  "maxLength": 250
+                },
+                "revision": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          {
+            "name": "rules",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9-]*-r[0-9]+$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "wrote",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "lines"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "lines": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "findings",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "name",
+                  "in"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "dependency",
+                      "access",
+                      "version",
+                      "unpublished",
+                      "place"
+                    ],
+                    "maxLength": 40
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "in": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "built",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "asked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "pairs": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "files"
+                  },
+                  "as": "f",
+                  "value": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "from": "f",
+                        "path": "path"
+                      },
+                      {
+                        "op": "path",
+                        "from": "f",
+                        "path": "digest"
+                      }
+                    ]
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "pairs": {
+                    "op": "path",
+                    "from": "pairs",
+                    "path": ""
+                  },
+                  "digest": {
+                    "op": "sha256",
+                    "value": {
+                      "op": "json-canonical",
+                      "value": {
+                        "op": "path",
+                        "from": "pairs",
+                        "path": ""
+                      }
+                    }
+                  },
+                  "count": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "files"
+                    }
+                  },
+                  "paths": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "files"
+                    },
+                    "as": "f",
+                    "value": {
+                      "op": "path",
+                      "from": "f",
+                      "path": "path"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "checked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "first": {
+                  "op": "slice",
+                  "value": {
+                    "op": "path",
+                    "path": "findings"
+                  },
+                  "from": {
+                    "op": "literal",
+                    "value": 0
+                  },
+                  "to": {
+                    "op": "literal",
+                    "value": 1
+                  }
+                },
+                "added": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "wrote"
+                  },
+                  "as": "w",
+                  "value": {
+                    "op": "path",
+                    "from": "w",
+                    "path": "lines"
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "missing": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "findings"
+                    }
+                  },
+                  "kind": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "x",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "kind"
+                      }
+                    }
+                  },
+                  "name": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "x",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "name"
+                      }
+                    }
+                  },
+                  "where": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "x",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "in"
+                      }
+                    }
+                  },
+                  "changed": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "wrote"
+                    }
+                  },
+                  "stale": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "built"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "built"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "asked.digest"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "path",
+                      "path": "checked.missing"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "BLOCKED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "calls"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "object"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "UNBOUND"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "checked.stale"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "STALE"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "BUILT"
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "holds": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "BUILT"
+                    }
+                  },
+                  "says": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "status",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "BLOCKED"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "checked.name"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "status",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "STALE"
+                        }
+                      },
+                      "then": {
+                        "op": "path",
+                        "path": "built"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "status",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "UNBOUND"
+                          }
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "entry"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": ""
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "native-build-reading.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "project": {
+                  "op": "path",
+                  "path": "project"
+                },
+                "language": {
+                  "op": "path",
+                  "path": "language"
+                },
+                "entry": {
+                  "op": "path",
+                  "path": "entry"
+                },
+                "holds": {
+                  "op": "path",
+                  "path": "made.holds"
+                },
+                "says": {
+                  "op": "path",
+                  "path": "made.says"
+                },
+                "files": {
+                  "op": "path",
+                  "path": "asked.digest"
+                },
+                "compiled": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "made.holds"
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "asked.count"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": 0
+                  }
+                },
+                "identity": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "calls"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "calls.identity"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "revision": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "calls"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "calls.revision"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "rules": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "rules"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "rules"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "changed": {
+                  "op": "path",
+                  "path": "checked.changed"
+                },
+                "missing": {
+                  "op": "path",
+                  "path": "checked.missing"
+                },
+                "kind": {
+                  "op": "path",
+                  "path": "checked.kind"
+                },
+                "where": {
+                  "op": "path",
+                  "path": "checked.where"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "BUILT",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "BUILT"
+              }
+            }
+          },
+          {
+            "id": "STALE",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "STALE"
+              }
+            }
+          },
+          {
+            "id": "BLOCKED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "BLOCKED"
+              }
+            }
+          },
+          {
+            "id": "UNBOUND",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNBOUND"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Build Checkout",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "digest": "sha256:2fc8da496a034b688ce1545eaa98f0a786285e2bd12e4d26849634a8ea0d1144"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "digest": "sha256:2dd529aeed26952eb6592711bc85e3b594553ffc8a0b9b23f489a8bdb0233ec9"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/capabilities/PlaceOrder.java",
+                  "digest": "sha256:a435659c2e9fe5562af60f98caaa259750fca4ff9009531d6578aafdf9315198"
+                }
+              ],
+              "calls": {
+                "identity": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d"
+              },
+              "rules": null,
+              "wrote": [],
+              "findings": [],
+              "built": "ad48f47ba6a164fed3b603b5c4874db26f8e9774dba8e4f9145959b8dfc7b7b1"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "BUILT",
+              "check": {
+                "status": "BUILT",
+                "project": "checkout",
+                "language": "java",
+                "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+                "holds": true,
+                "says": "",
+                "files": "ad48f47ba6a164fed3b603b5c4874db26f8e9774dba8e4f9145959b8dfc7b7b1",
+                "compiled": 6,
+                "identity": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "rules": "",
+                "changed": 0,
+                "missing": 0,
+                "kind": "",
+                "where": ""
+              }
+            }
+          },
+          {
+            "label": "Build the reused client",
+            "given": {
+              "project": "fulfilment",
+              "language": "python",
+              "entry": "src/fulfilment/bench.py",
+              "files": [
+                {
+                  "path": "pyproject.toml",
+                  "digest": "sha256:2065cd09ee5a12b4c50b09c7f0e242ce525e23f39117fb5dbf14ecbb5436afce"
+                },
+                {
+                  "path": "src/fulfilment/bench.py",
+                  "digest": "sha256:4446ef2e892c6ae9166dd4f1a205d9bcc6144ab59d5bdfd56a56279ed5fb947e"
+                },
+                {
+                  "path": "src/fulfilment/capabilities/choose_packing.py",
+                  "digest": "sha256:443c6672b0451bda987f62b979c62c94e74aed3c0e97482099b0526162ac4e7c"
+                }
+              ],
+              "calls": {
+                "identity": "checkout/choose-packing",
+                "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+              },
+              "rules": null,
+              "wrote": [],
+              "findings": [],
+              "built": "4d0215e3b89c5e70ae42e810850e247f6edcacc34be4370ca8495f04797d6cac"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "BUILT",
+              "check": {
+                "status": "BUILT",
+                "project": "fulfilment",
+                "language": "python",
+                "entry": "src/fulfilment/bench.py",
+                "holds": true,
+                "says": "",
+                "files": "4d0215e3b89c5e70ae42e810850e247f6edcacc34be4370ca8495f04797d6cac",
+                "compiled": 3,
+                "identity": "checkout/choose-packing",
+                "revision": "sha256:304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+                "rules": "",
+                "changed": 0,
+                "missing": 0,
+                "kind": "",
+                "where": ""
+              }
+            }
+          },
+          {
+            "label": "Built after the arm",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "digest": "sha256:2fc8da496a034b688ce1545eaa98f0a786285e2bd12e4d26849634a8ea0d1144"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "digest": "sha256:337d627e2625f17636130962db1fab8f5e50d613d7a38be883b3c17d33395d7c"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/capabilities/PlaceOrder.java",
+                  "digest": "sha256:a435659c2e9fe5562af60f98caaa259750fca4ff9009531d6578aafdf9315198"
+                }
+              ],
+              "calls": {
+                "identity": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d"
+              },
+              "rules": null,
+              "wrote": [],
+              "findings": [],
+              "built": "c1b3fb4b805a1ea0d3418cd3b4810427f9fe31c6e321ee09dd0156dc98c971fd"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "BUILT",
+              "check": {
+                "status": "BUILT",
+                "project": "checkout",
+                "language": "java",
+                "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+                "holds": true,
+                "says": "",
+                "files": "c1b3fb4b805a1ea0d3418cd3b4810427f9fe31c6e321ee09dd0156dc98c971fd",
+                "compiled": 6,
+                "identity": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "rules": "",
+                "changed": 0,
+                "missing": 0,
+                "kind": "",
+                "where": ""
+              }
+            }
+          },
+          {
+            "label": "Typed since built",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "digest": "sha256:2fc8da496a034b688ce1545eaa98f0a786285e2bd12e4d26849634a8ea0d1144"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "digest": "sha256:337d627e2625f17636130962db1fab8f5e50d613d7a38be883b3c17d33395d7c"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/capabilities/PlaceOrder.java",
+                  "digest": "sha256:a435659c2e9fe5562af60f98caaa259750fca4ff9009531d6578aafdf9315198"
+                }
+              ],
+              "calls": {
+                "identity": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d"
+              },
+              "rules": null,
+              "wrote": [],
+              "findings": [],
+              "built": "ad48f47ba6a164fed3b603b5c4874db26f8e9774dba8e4f9145959b8dfc7b7b1"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "STALE",
+              "check": {
+                "status": "STALE",
+                "project": "checkout",
+                "language": "java",
+                "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+                "holds": false,
+                "says": "ad48f47ba6a164fed3b603b5c4874db26f8e9774dba8e4f9145959b8dfc7b7b1",
+                "files": "c1b3fb4b805a1ea0d3418cd3b4810427f9fe31c6e321ee09dd0156dc98c971fd",
+                "compiled": 0,
+                "identity": "shop/place-order",
+                "revision": "sha256:02798f2bc2cb360e0873e2666242570ab588c4c94629413c36b693802ff0be1d",
+                "rules": "",
+                "changed": 0,
+                "missing": 0,
+                "kind": "",
+                "where": ""
+              }
+            }
+          },
+          {
+            "label": "The dependency is missing",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "digest": "sha256:ed2bcbe2b162d44459f432d5f48ae334c317400212b2f49f78e83443c216e2dc"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "digest": "sha256:e047a491240832458901ac5a62ff356892c348fa68904009b399c74900949ff8"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216"
+                }
+              ],
+              "calls": null,
+              "rules": "java-binding-r1",
+              "wrote": [
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "lines": 13
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/capabilities/PlaceOrder.java",
+                  "lines": 25
+                }
+              ],
+              "findings": [
+                {
+                  "kind": "dependency",
+                  "name": "io.sidefx:sidefx-client",
+                  "in": "pom.xml"
+                },
+                {
+                  "kind": "access",
+                  "name": "orders:place",
+                  "in": "Checkout"
+                }
+              ],
+              "built": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "BLOCKED",
+              "check": {
+                "status": "BLOCKED",
+                "project": "checkout",
+                "language": "java",
+                "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+                "holds": false,
+                "says": "io.sidefx:sidefx-client",
+                "files": "682d0937e0cf0749814af1996c2716edace8be11d86fbc462a966075ef15aeda",
+                "compiled": 0,
+                "identity": "",
+                "revision": "",
+                "rules": "java-binding-r1",
+                "changed": 2,
+                "missing": 2,
+                "kind": "dependency",
+                "where": "pom.xml"
+              }
+            }
+          },
+          {
+            "label": "The authority is missing",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "digest": "sha256:ed2bcbe2b162d44459f432d5f48ae334c317400212b2f49f78e83443c216e2dc"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "digest": "sha256:e047a491240832458901ac5a62ff356892c348fa68904009b399c74900949ff8"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216"
+                }
+              ],
+              "calls": null,
+              "rules": "java-binding-r1",
+              "wrote": [
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "lines": 13
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/capabilities/PlaceOrder.java",
+                  "lines": 25
+                },
+                {
+                  "path": "pom.xml",
+                  "lines": 5
+                }
+              ],
+              "findings": [
+                {
+                  "kind": "access",
+                  "name": "orders:place",
+                  "in": "Checkout"
+                }
+              ],
+              "built": null
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "BLOCKED",
+              "check": {
+                "status": "BLOCKED",
+                "project": "checkout",
+                "language": "java",
+                "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+                "holds": false,
+                "says": "orders:place",
+                "files": "682d0937e0cf0749814af1996c2716edace8be11d86fbc462a966075ef15aeda",
+                "compiled": 0,
+                "identity": "",
+                "revision": "",
+                "rules": "java-binding-r1",
+                "changed": 3,
+                "missing": 1,
+                "kind": "access",
+                "where": "Checkout"
+              }
+            }
+          },
+          {
+            "label": "Nothing is pinned",
+            "given": {
+              "project": "checkout",
+              "language": "java",
+              "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+              "files": [
+                {
+                  "path": "pom.xml",
+                  "digest": "sha256:2fc8da496a034b688ce1545eaa98f0a786285e2bd12e4d26849634a8ea0d1144"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/Cart.java",
+                  "digest": "sha256:319bc6af9cb0711c5259bd8c92f7f87cc14a8b8dc4e54ccc985444a70e6f2af3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/CheckoutService.java",
+                  "digest": "sha256:2dd529aeed26952eb6592711bc85e3b594553ffc8a0b9b23f489a8bdb0233ec9"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/LabelPrinter.java",
+                  "digest": "sha256:b3e5c103e7dec1fdde1fa02c9cd02e6dc42dda4cafbdcfc5dc871813c5f98df3"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/PackingRule.java",
+                  "digest": "sha256:bad18998308a377d0de972e2a34e9face5e611ef975eb641daa27bcc68395216"
+                },
+                {
+                  "path": "src/main/java/com/example/checkout/capabilities/PlaceOrder.java",
+                  "digest": "sha256:a435659c2e9fe5562af60f98caaa259750fca4ff9009531d6578aafdf9315198"
+                }
+              ],
+              "calls": null,
+              "rules": null,
+              "wrote": [],
+              "findings": [],
+              "built": "ad48f47ba6a164fed3b603b5c4874db26f8e9774dba8e4f9145959b8dfc7b7b1"
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNBOUND",
+              "check": {
+                "status": "UNBOUND",
+                "project": "checkout",
+                "language": "java",
+                "entry": "src/main/java/com/example/checkout/CheckoutService.java",
+                "holds": false,
+                "says": "src/main/java/com/example/checkout/CheckoutService.java",
+                "files": "ad48f47ba6a164fed3b603b5c4874db26f8e9774dba8e4f9145959b8dfc7b7b1",
+                "compiled": 0,
+                "identity": "",
+                "revision": "",
+                "rules": "",
+                "changed": 0,
+                "missing": 0,
+                "kind": "",
+                "where": ""
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "project",
+            "language",
+            "entry",
+            "holds",
+            "says",
+            "files",
+            "compiled",
+            "identity",
+            "revision",
+            "rules",
+            "changed",
+            "missing",
+            "kind",
+            "where"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "native-build-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "BUILT",
+                "STALE",
+                "BLOCKED",
+                "UNBOUND"
+              ]
+            },
+            "project": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,80}$"
+            },
+            "language": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}$"
+            },
+            "entry": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "holds": {
+              "type": "boolean"
+            },
+            "says": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "files": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "compiled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "identity": {
+              "type": "string",
+              "maxLength": 250
+            },
+            "revision": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "rules": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "changed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "kind": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "where": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "build-native-project": {
+          "says": "buildNativeProject",
+          "source": "build-native-project",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "buildNativeProject",
+      "out": {
+        "buildNativeProject": "build-native-project"
+      },
+      "construct": [
+        {
+          "port": "build-native-project",
+          "type": "function",
+          "params": [
+            {
+              "name": "project",
+              "mode": "value"
+            },
+            {
+              "name": "language",
+              "mode": "value"
+            },
+            {
+              "name": "entry",
+              "mode": "value"
+            },
+            {
+              "name": "files",
+              "mode": "value"
+            },
+            {
+              "name": "calls",
+              "mode": "value"
+            },
+            {
+              "name": "rules",
+              "mode": "value"
+            },
+            {
+              "name": "wrote",
+              "mode": "value"
+            },
+            {
+              "name": "findings",
+              "mode": "value"
+            },
+            {
+              "name": "built",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

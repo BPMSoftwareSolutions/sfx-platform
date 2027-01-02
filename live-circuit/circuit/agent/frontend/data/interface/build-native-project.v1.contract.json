@@ -1,0 +1,68 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A build is of the source as it stands: every file by digest, under one digest of its own, and the capability revision the client calls. A build that stands on another digest is stale, and the client run from it would not be the code in front of the engineer. Where the binding left something missing, there is nothing to compile: the answer names what is missing and the file it is missing from. Where nothing says which capability the client calls, there is nothing to build against.",
+ "feature": "frontend/data/interface/build-native-project.v1.feature",
+ "service": {
+  "id": "build-native-project",
+  "title": "Build the client the engineer wrote",
+  "consumer": "An engineer",
+  "goal": "The client I run is the code I wrote, and I am told what is missing instead of being handed a stale build.",
+  "surface": "Project code, each time the engineer builds the client of a project written in their own language.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Native builds.",
+    "by": [
+     "build-native-project"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It decides what a build is of and whether it holds, from the files, the binding and the capability the client calls. It compiles nothing itself, runs nothing, and calls no model."
+ },
+ "consumers": [
+  {
+   "id": "build-native-project",
+   "word": "Native builds",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "build-native-project-request.v1"
+   ],
+   "produces": [
+    "native-build-reading.v1"
+   ],
+   "serves": [
+    "build-client",
+    "source-moved-on",
+    "handle-outcome",
+    "binding-left-something",
+    "nothing-to-call"
+   ],
+   "given": [
+    "a project whose binding is written and whose files are saved",
+    "a build that stands on a digest the source no longer holds",
+    "a client whose code now takes the outcome it raised, saved and built again",
+    "a binding that could not add the library the call needs",
+    "a project with no capability pinned"
+   ],
+   "when": [
+    "the client of a project is built"
+   ],
+   "then": [
+    "Read the source apart: every file by what it holds, and the one digest a build of them all stands on.",
+    "Say what the binding left missing, and whether a build that stands is of this source.",
+    "Say where the build ends, and what it names where it does not hold.",
+    "Answer this one build, naming the source it compiled by digest and the revision it calls."
+   ],
+   "never": [
+    "build on files other than the ones it names",
+    "hand back a build the source has moved past",
+    "compile where the binding left something missing"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

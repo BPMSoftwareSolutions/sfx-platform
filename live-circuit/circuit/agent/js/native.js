@@ -41,6 +41,7 @@ const { walkPage } = await openSej('agent/js/walk-page.sej.json');
 const { admitCapabilityRun } = await openSej('agent/js/admit-capability-run.sej.json');
 const { holdRecording } = await openSej('agent/js/hold-recording.sej.json');
 const { openProjectInLanguage } = await openSej('agent/js/open-project-in-language.sej.json');
+const { buildNativeProject } = await openSej('agent/js/build-native-project.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -282,6 +283,22 @@ export function changeOf(D, n, p, key, assumed = n.change?.assumed) {
 export const boundOf = (n, p = n.project) => (p ? n.pins[p] ?? null : null);
 /** The project's files by digest: what a build is of. @param {any} D @param {any} n @param {string} p */
 const buildOf = (D, n, p) => sha256(canonical(filesOf(D, n, p).map((f) => [f, sha256(/** @type {any} */ (fileOf(D, n, `${p}/${f}`)).text)])));
+// @capability:build-native-project.v1 @scenario:build-client @scenario:handle-outcome @scenario:source-moved-on @scenario:binding-left-something @scenario:nothing-to-call
+/**
+ * What a build is of and whether it holds, worked out by its own circuit: every source file by digest, the capability revision the client
+ * calls, the binding's own rules and what it could not do, and the digest the build that stands was taken on. The page decides none of it.
+ * @param {any} D @param {any} n @param {any} P the project @param {any} b what the project is pinned to @param {any} ch the binding change, or null
+ */
+function builtOf(D, n, P, b, ch) {
+  const e = b ? entryOf(D, n, b.key) : null;
+  return buildNativeProject(P.id, P.language, P.entry,
+    filesOf(D, n, P.id).map((f) => ({ path: f, digest: sha256(/** @type {any} */ (fileOf(D, n, `${P.id}/${f}`)).text) })),
+    e ? { identity: e.identity, revision: b.revision } : null, ch ? ch.rules : null,
+    ch ? ch.files.map((/** @type {any} */ x) => ({ path: x.path, lines: x.hunks.reduce((/** @type {number} */ m, /** @type {any} */ h) => m + h.added.length, 0) })) : [],
+    ch ? ch.findings.map((/** @type {any} */ x) => ({ kind: x.kind, name: x.name, in: x.in })) : [],
+    n.built[P.id] ? String(n.built[P.id].digest).replace(/^sha256:/, '') : null);
+}
+
 /** Is the client built as it stands. @param {any} D @param {any} n @param {string | null} [p] */
 export const builtNow = (D, n, p = n.project) => !!p && n.built[p]?.digest === buildOf(D, n, p);
 /** What the client does with an outcome: the arm of its code that takes it, or the error it raises where no arm does. @param {any} D @param {any} n @param {string} p @param {any} e @param {string | null} outcome */
@@ -684,7 +701,8 @@ export function natDocs(D, s) {
     out.bindingRequest = { contractId: C.bindingRequest, project: to.id, language: to.language, capability: entryOf(D, n, ch.key).identity, revision: ch.revision };
     out.change = { contractId: C.change, project: to.id, capability: entryOf(D, n, ch.key).identity, revision: ch.revision, rules: N.bindings[to.language].revision, files: ch.files.map((x) => ({ path: x.path, before: x.before == null ? null : sha256(x.before), after: sha256(x.after), lines: sum(x.hunks.map((/** @type {any} */ h) => h.added.length)) })), findings: ch.findings };
   }
-  if (here && n.built[here.id]) out.build = { contractId: C.build, project: here.id, files: n.built[here.id].digest, compiled: n.built[here.id].files, capability: bound ? { identity: entryOf(D, n, bound.key).identity, revision: bound.revision } : null };
+  // What a build is of, and whether it holds, is the circuit's answer: the page hands it the source, the binding and the call.
+  if (here && n.built[here.id]) { const r = builtOf(D, n, here, bound, ch); out.build = { contractId: C.build, project: r.project, files: `sha256:${r.files}`, compiled: r.compiled, capability: r.identity ? { identity: r.identity, revision: r.revision } : null }; }
   const r = runIn(n);
   if (r) {
     out.runRequest = { contractId: C.runRequest, project: r.project, capability: entryOf(D, n, r.key).identity, revision: r.revision, fixture: r.label, mode: N.modes[r.live ? 'live' : 'fixture'] };

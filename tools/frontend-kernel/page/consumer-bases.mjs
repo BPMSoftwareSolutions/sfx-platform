@@ -55,6 +55,7 @@ import { program as gherkinLeaf } from '../../../docs/coding-agent/compile-gherk
 import { fileOf as nativeFile, filesOf as nativeFiles, namesOf, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, put, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
 import NATIVE_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-request.v1.schema.json' with { type: 'json' };
 import NATIVE_CONTEXT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-source-context.v1.schema.json' with { type: 'json' };
+import NATIVE_BUILD from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-build.v1.schema.json' with { type: 'json' };
 import PROJECT_RESULT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-result.v1.schema.json' with { type: 'json' };
 import WALK_STEP from '../../../live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-step.v1.schema.json' with { type: 'json' };
 import WALK_SEEN from '../../../live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-observation.v1.schema.json' with { type: 'json' };
@@ -854,7 +855,7 @@ async function serviceOf({ scene, change }) {
 
 // ------------------------------------------------------------------ the walkthrough, the live run and the recording
 
-const FLOW = { project: inlined(NATIVE_REQUEST), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
+const FLOW = { project: inlined(NATIVE_REQUEST), built: inlined(NATIVE_BUILD), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
 /** The scene played to a beat, then the presses a change names made through the page's own hooks. @param {string} scene @param {any} change */
 function played(scene, change) {
   const beats = beatsOf(D.scenes[scene]), i = change.beat ? beats.findIndex((/** @type {any} */ b) => b.id === change.beat) : 0;
@@ -902,6 +903,30 @@ async function openerOf({ scene, change }) {
     if (!read || read.file !== P.entry) throw Error('OPENED_UNREAD');
   }
   return { answer: { ...end, status: end.status, reason: end.refused?.check ?? null } };
+}
+
+/**
+ * The client of a project built (build-native-project, whose rules are build-native-project.v1): the scene played to a beat. What the
+ * build is of is held to native-build.v1, so an unchanged case crosses its handoff with the workspace's own product. Two guards earn the
+ * labels: the digest the build names is the digest of the files the project holds as they stand, and a build that holds names the
+ * capability revision the client calls.
+ */
+async function builderOf({ scene, change }) {
+  const s = played(scene, change), n = s.nat, docs = natDocs(D, s);
+  if (!n.project) throw Error('NO_PROJECT_OPEN');
+  holding(docs, [['build', FLOW.built, 'NATIVE_BUILD_INVALID']]);
+  if (docs.build) {
+    // It builds on the files it names: the digest it answers is of the project's own files, as they stand.
+    const pairs = nativeFiles(D, n, n.project).map((/** @type {string} */ f) => [f, sha256(/** @type {any} */ (nativeFile(D, n, `${n.project}/${f}`)).text)]);
+    if (docs.build.files !== sha256(canonical(pairs))) throw Error('BUILT_ON_OTHER_FILES');
+    if (docs.build.compiled !== pairs.length) throw Error('COMPILED_ANOTHER_COUNT');
+    // A build that holds names the capability revision the client calls, and that revision is the one the project is pinned to.
+    const b = n.pins[n.project];
+    if (!docs.build.capability !== !b) throw Error('BUILT_AGAINST_NOTHING');
+    if (b && docs.build.capability.revision !== b.revision) throw Error('BUILT_AGAINST_ANOTHER_REVISION');
+  }
+  const end = nativeEnd(D, s);
+  return { answer: { status: end.status, project: n.project, built: docs.build ? docs.build.files.slice(7, 17) : null, compiled: docs.build?.compiled ?? 0, reason: end.refused?.check ?? null } };
 }
 
 /**
@@ -1000,7 +1025,7 @@ const atOf = (i) => D.native.walk.steps.slice(0, i).reduce((/** @type {number} *
 
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
 export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
-  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

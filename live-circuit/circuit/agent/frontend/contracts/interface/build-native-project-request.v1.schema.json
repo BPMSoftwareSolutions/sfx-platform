@@ -1,0 +1,167 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/build-native-project-request.v1.json",
+ "title": "Build the client the engineer wrote: what is asked",
+ "description": "What is given when the client of a project is built.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "language",
+  "entry",
+  "files",
+  "calls",
+  "rules",
+  "wrote",
+  "findings",
+  "built"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "build-native-project-request.v1"
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,80}$",
+   "description": "The project being built, by its id."
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "The language its source is written in."
+  },
+  "entry": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The file the client is built from, by its path in the project."
+  },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 400,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "digest"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "description": "Every source file to compile, as it stands: its path and what it holds by digest."
+  },
+  "calls": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "identity",
+    "revision"
+   ],
+   "properties": {
+    "identity": {
+     "type": "string",
+     "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+     "maxLength": 250
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+   },
+   "description": "The capability revision the client calls, or nothing where nothing says which."
+  },
+  "rules": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[a-z][a-z0-9-]*-r[0-9]+$",
+   "maxLength": 80,
+   "description": "The language's binding rules the call was written by, by revision, or nothing where no binding was written."
+  },
+  "wrote": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "lines"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "lines": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "description": "Each file the binding changed: its path and how many lines it added."
+  },
+  "findings": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "name",
+     "in"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "dependency",
+       "access",
+       "version",
+       "unpublished",
+       "place"
+      ],
+      "maxLength": 40
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "in": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     }
+    }
+   },
+   "description": "What the binding could not do: what is missing, by name, and the file it is missing from."
+  },
+  "built": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The digest a build of this project already stands on, or nothing where none does."
+  }
+ }
+}
