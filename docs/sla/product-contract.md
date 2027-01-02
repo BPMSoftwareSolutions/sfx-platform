@@ -188,6 +188,46 @@ use until a project replaces it. Don't extend it, copy it or build anything new 
 
 This repository's own tests, release builds and documentation checks are not steps of SideFX's work. They stay scripts.
 
+## A declared capability is SEJ in the estate
+
+Owner's decision, 2027-01-01: “Everything that can be expressed in code can be expressed in SEJ. So, the
+behavior I need architecturally is that when we declare a capability, it must be purely managed as SEJ
+within the estate, period.”
+
+**There is no limitation of SEJ, and none may be claimed.** Not of its built-in operations, which are one kind
+of step (the owner's correction of 2026-12-09, on a capability said to want maths SEJ lacked), and not of
+effects. A circuit expresses the step; a declared provider drives the effect. Where something cannot be done
+today, the gap is a declaration that has not been written — a dependency, a port, a provider, an operation —
+and it is named as that. “SEJ can't express it” is never the reason, wherever the thing in question sits.
+
+**So a capability declared in the estate has no code file behind it.** Every rule it applies — what it accepts,
+what it refuses, which of its parts answers, in what order, what counts as done — is in its canonical feature
+and the circuit generated from it, selected by revision in the estate. A module that a person wrote and that
+the capability's answer depends on is the capability partly living outside the estate, whatever the module is
+called and whichever repository holds it.
+
+**What an environment alone can drive is declared, not written.** A browser, a clock, a socket, a file system:
+each is a dependency the estate declares, with a port whose operations the declaration names, realized from
+that declaration by the language within the runtime kernel's boundary. The operations are the primitives of
+the thing itself. Nothing that decides anything belongs among them.
+
+**The test, applied to any declared capability:** take away every module a person wrote, keep its feature, its
+circuit and its declarations, and ask whether it still says what it does and still refuses what it refuses.
+Where the answer is no, name the rules that live in code and the declarations that would hold them. That
+naming is the work; a passing fixture over the code does not settle it, because the code is the thing in
+question.
+
+**Walk A Page is the first case and is not yet conformant** (`docs/maintenance/walk-a-page-2027-01-01.md`). Its
+`walked` step resolves to a host provider whose body, `live-circuit/circuit/kernel/js/walking.js`, holds rules
+and not only primitives: what counts as offered, which names a control answers to and in what order they are
+tried, whether a step did what it was asked, and two refusals written as strings. Those belong in
+`walk-a-page.feature` as scenarios with named outcomes. The browser itself belongs in a declared dependency
+and port whose operations are a control found, pressed, typed into, read and photographed, and a wait.
+
+This does not reach the frontend kernel's host providers as such: a converted page of this repository is the
+platform's own consumer code, not a declared estate capability. It reaches them wherever a declared
+capability's answer depends on one.
+
 ## Transform writes the features from the code
 
 Owner's decision, 2026-12-26. Transform's job is to understand legacy code and turn it into an SEJ project.

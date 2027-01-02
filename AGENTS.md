@@ -16,6 +16,19 @@ The owner, 2026-12-26: “The tools we should be writing are deterministic tools
 - If a tool is missing, build its project or name the gap. Never fill the gap with a script.
 - An existing script that does a step is a gap to close. Never extend it, copy it or build on it.
 
+**A [declared capability is SEJ in the estate](docs/sla/product-contract.md#a-declared-capability-is-sej-in-the-estate).**
+The owner, 2027-01-01: “Everything that can be expressed in code can be expressed in SEJ. So, the behavior I need
+architecturally is that when we declare a capability, it must be purely managed as SEJ within the estate, period.”
+- There is no limitation of SEJ, and none may be claimed — not of its operations, not of effects. Where something
+  cannot be done today, the gap is a declaration not yet written: name the dependency, port, provider or operation.
+- A capability declared in the estate has no code file behind it. Every rule it applies lives in its canonical
+  feature and the circuit generated from it.
+- What an environment alone can drive — a browser, a clock, a socket, a file system — is a declared dependency with
+  a declared port, realized from the declaration inside the runtime kernel's boundary. Its operations are that
+  thing's primitives. Nothing that decides anything belongs among them.
+- Take away every module a person wrote: the feature, circuit and declarations must still say what the capability
+  does and still refuse what it refuses. Where they don't, name the rules in code and the declarations to hold them.
+
 Every repair starts with [canonical Gherkin in Project code](docs/sla/product-contract.md#canonical-gherkin-starts-every-repair).
 Open the owning scenario and preserve the failing case before editing the implementation.
 Build reusable repair providers as SEJ projects there. Keep [every Transform checkpoint
