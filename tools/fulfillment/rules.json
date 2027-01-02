@@ -99,6 +99,25 @@
         ["native-project-js", "native-project-request.v1", "resolve-language-service"],
         ["resolve-language-service", "native-source-context.v1", "native-project-js"]
       ]
+    },
+    "walker": {
+      "injects": ["design-state"],
+      "says": "One step of the design's own walkthrough made through the page's own hooks, the step held to walkthrough-step.v1 and the answer to walkthrough-observation.v1 (consumer-bases.mjs, walkerOf).",
+      "crosses": [
+        ["guide-walkthrough", "walkthrough-step.v1", "walk-page"]
+      ]
+    },
+    "admission": {
+      "injects": ["design-state"],
+      "says": "A live run of the design's own workspace asked for and approved, the request held to native-run-request.v1 and the receipt to run-admission.v1 (consumer-bases.mjs, admissionOf). The design's starting state holds no run, so no unchanged case hands either document across.",
+      "crosses": []
+    },
+    "recorder": {
+      "injects": ["design-state"],
+      "says": "The design's own walkthrough recorded, what to capture held to recording-request.v1 and what was kept to recording.v1 (consumer-bases.mjs, recorderOf). The starting state holds what to capture and nothing captured, so only the first of the two crosses unchanged.",
+      "crosses": [
+        ["native-project-js", "recording-request.v1", "record-walkthrough"]
+      ]
     }
   },
   "plans": {

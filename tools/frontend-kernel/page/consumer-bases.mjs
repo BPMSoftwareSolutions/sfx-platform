@@ -52,9 +52,15 @@ import BUILD_MANIFEST from '../../../live-circuit/circuit/agent/frontend/contrac
 import { commandsOf as assemblerCommands, designRequest } from '../../../docs/coding-agent/assemble-software/command.mjs';
 import { runCommand, runLeaf } from '../../../docs/coding-agent/verify-circuit-coverage/leaf.mjs';
 import { program as gherkinLeaf } from '../../../docs/coding-agent/compile-gherkin/parse.mjs';
-import { fileOf as nativeFile, filesOf as nativeFiles, natDocs, natPress, projectsOf as nativeProjects, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
+import { fileOf as nativeFile, filesOf as nativeFiles, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
 import NATIVE_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-request.v1.schema.json' with { type: 'json' };
 import NATIVE_CONTEXT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-source-context.v1.schema.json' with { type: 'json' };
+import WALK_STEP from '../../../live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-step.v1.schema.json' with { type: 'json' };
+import WALK_SEEN from '../../../live-circuit/circuit/agent/frontend/contracts/flow/walkthrough-observation.v1.schema.json' with { type: 'json' };
+import NATIVE_RUN from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-run-request.v1.schema.json' with { type: 'json' };
+import RUN_ADMISSION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/run-admission.v1.schema.json' with { type: 'json' };
+import REC_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/recording-request.v1.schema.json' with { type: 'json' };
+import RECORDING from '../../../live-circuit/circuit/agent/frontend/contracts/flow/recording.v1.schema.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 // The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
@@ -845,9 +851,125 @@ async function serviceOf({ scene, change }) {
   return { answer: { ...read, status: ends, reason: null } };
 }
 
+// ------------------------------------------------------------------ the walkthrough, the live run and the recording
+
+const FLOW = { step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
+/** The scene played to a beat, then the presses a change names made through the page's own hooks. @param {string} scene @param {any} change */
+function played(scene, change) {
+  const beats = beatsOf(D.scenes[scene]), i = change.beat ? beats.findIndex((/** @type {any} */ b) => b.id === change.beat) : 0;
+  if (i < 0) throw Error('NOT_FOUND: BEAT');
+  let s = seek(D, scene, i + 1);
+  for (const press of change.press ?? []) s = natPress(D, s, press);
+  return s;
+}
+/** Each document of a flow held to its own contract, named by what it is. @param {any} docs @param {[string, any, string][]} rows */
+function holding(docs, rows) {
+  for (const [key, schema, code] of rows) {
+    if (!docs[key]) continue;
+    const broken = problems(schema, docs[key]);
+    if (broken.length) throw Error(code + ': ' + broken.join(', '));
+  }
+}
+/** The scene's one success, as its own feature names it. @param {string} scene */
+const endsAt = (scene) => D.experience.features.find((/** @type {any} */ f) => f.scene === scene).feature.outcomes.find((/** @type {any} */ o) => o.classification === 'success').id;
+
+/**
+ * One step of a walkthrough made on the page (walk-page): the scene played to a beat, then the walkthrough's own presses, so each step goes
+ * through the hooks a person presses. The step the agent hands over is held to walkthrough-step.v1 and the answer to
+ * walkthrough-observation.v1, so an unchanged case crosses each handoff with the walkthrough agent's own product. Three guards earn the
+ * labels: every hook a step names is one the walkthrough shows, every state the walk passes through is reached by a hook and never by the
+ * service behind it, and a step stopped before its keeping press left that control reading what it read.
+ */
+async function walkerOf({ scene, change }) {
+  const s = played(scene, change), w = s.nat.walk;
+  if (!w) throw Error('NO_WALKTHROUGH');
+  const docs = natDocs(D, s), W = D.native.walk;
+  holding(docs, [['walkStep', FLOW.step, 'WALK_STEP_INVALID'], ['walkSeen', FLOW.seen, 'WALK_SEEN_INVALID']]);
+  // It presses a hook the page is showing: every hook a step names is one of the walkthrough's own.
+  const offers = new Set(W.steps.flatMap((/** @type {any} */ x) => x.does.map((/** @type {any} */ a) => (a.type ? a.type : `nat:${a.press}`))));
+  for (const hook of docs.walkStep?.hooks ?? []) if (!offers.has(hook)) throw Error('HOOK_NOT_SHOWN: ' + hook);
+  // Each key and each press is its own state, reached through the hook itself: never the service behind the control.
+  for (const id of ['walk-step', 'walk-play']) for (const f of natFrames(D, s, id) ?? []) if (f.at !== undefined && !offers.has(f.at)) throw Error('REACHED_WITHOUT_A_HOOK: ' + f.at);
+  // Stopped before its keeping press, that press was never made: the control still reads what it read.
+  if (w.held) {
+    const now = String(natData(D, s).nat?.[w.held.field] ?? w.held.observed);
+    if (now === w.held.expected) throw Error('SAVED_PAST_THE_CONTROL');
+    if (!docs.walkSeen || docs.walkSeen.holds) throw Error('WALK_SEEN_DISAGREES');
+  }
+  const result = docs.results?.[D.native.contracts.walkResult];
+  if (!result) return { answer: { status: 'NO_OBSERVATION', reason: null } };
+  return { answer: { ...result, status: result.status === D.native.outcomes.completed ? endsAt(scene) : result.status, reason: null } };
+}
+
+/**
+ * One live run asked for and approved (admit-capability-run): the scene played to a beat, then the presses the change names. The request is
+ * held to native-run-request.v1 and the receipt to run-admission.v1, so an unchanged case crosses each handoff with the workspace's own
+ * product. Two guards earn the never clauses: a receipt is written only for a run that was really made, and every live run the workspace
+ * holds is named by a receipt for its own revision and input.
+ */
+async function admissionOf({ scene, change }) {
+  const s = played(scene, change), n = s.nat, docs = natDocs(D, s);
+  holding(docs, [['runRequest', FLOW.run, 'RUN_REQUEST_INVALID'], ['admission', FLOW.admission, 'RUN_ADMISSION_INVALID']]);
+  const lives = n.runs.filter((/** @type {any} */ r) => r.live);
+  // A receipt names a run the workspace holds, at that run's own revision and on its own input.
+  if (docs.admission) {
+    const made = lives.find((/** @type {any} */ r) => r.id === docs.admission.run);
+    if (!made) throw Error('ADMITTED_WITHOUT_A_RUN: ' + docs.admission.run);
+    if (docs.admission.revision !== made.revision) throw Error('ADMITTED_ANOTHER_REVISION');
+    if (docs.admission.input !== sha256(canonical(made.given))) throw Error('ADMITTED_ANOTHER_INPUT');
+  }
+  // One approval admits one run: no two live runs of the workspace stand on the same revision and input.
+  const keys = lives.map((/** @type {any} */ r) => r.revision + '|' + sha256(canonical(r.given)));
+  if (keys.some((/** @type {string} */ k, /** @type {number} */ i) => keys.indexOf(k) !== i)) throw Error('ADMITTED_TWICE');
+  // A reading that names no run refused the last press: that refusal is what the case ends on, and no run was made for it.
+  if (n.admission && !n.admission.run) return { answer: { status: n.admission.status, run: null, live: lives.length, admitted: null, reason: null } };
+  const last = n.runs.at(-1);
+  if (!last) return { answer: { status: 'NO_RUN', reason: null } };
+  return { answer: { status: last.live ? endsAt(scene) : 'NOT_LIVE', run: last.id, live: lives.length, admitted: docs.admission?.run ?? null, reason: null } };
+}
+
+/**
+ * A walkthrough recorded (record-walkthrough, whose rules are hold-recording.v1): the scene played to a beat, then the presses the change
+ * names. What to capture is held to recording-request.v1 and what was kept to recording.v1, so an unchanged case crosses each handoff with
+ * the workspace's own product. Three guards earn the labels: nothing is captured before the engineer starts it, no value of a masked field
+ * is anywhere in what was kept, and every chapter stands at the second its own step starts at.
+ */
+async function recorderOf({ scene, change }) {
+  const s = played(scene, change), r = s.nat.rec, R = D.native.recording;
+  if (!r) throw Error('NO_RECORDING');
+  const docs = natDocs(D, s);
+  holding(docs, [['recRequest', FLOW.capture, 'REC_REQUEST_INVALID'], ['recording', FLOW.recording, 'RECORDING_INVALID']]);
+  // Nothing is captured before the engineer starts it, and a refusal captures nothing and can be asked again.
+  if (docs.recording && [R.status.idle, R.status.denied, R.status.ready].includes(r.status)) throw Error('CAPTURED_BEFORE_IT_STARTED');
+  if (r.status === R.status.denied && r.asked < 1) throw Error('DENIED_WITHOUT_ASKING');
+  if (docs.recording) {
+    // A value may reach neither a frame nor a caption: the chapters and the masks are where anything of the page is written down.
+    const held = canonical(docs.recording.chapters) + canonical(docs.recording.masks);
+    // No value of a field the engineer may not unmask is anywhere in what was kept, and every such field is masked.
+    for (const f of R.fields) {
+      if (f.locked && !docs.recording.masks.includes(f.id)) throw Error('CLASSIFIED_UNMASKED: ' + f.id);
+      if (f.sample && docs.recording.masks.includes(f.id) && held.includes(f.sample)) throw Error('MASKED_VALUE_KEPT: ' + f.id);
+    }
+    // Each chapter stands at the second its own step starts at, with its own caption.
+    for (const [i, c] of docs.recording.chapters.entries()) {
+      const step = D.native.walk.steps[i];
+      if (!step || step.id !== c.id) throw Error('CHAPTER_OUT_OF_ORDER: ' + c.id);
+      if (c.at !== atOf(i)) throw Error('CHAPTER_AT_THE_WRONG_SECOND: ' + c.id);
+    }
+  }
+  // Recording starts no run: the presses it takes leave the workspace's runs as they stood.
+  if (s.nat.runs.length !== played(scene, { beat: change.beat }).nat.runs.length) throw Error('STARTED_A_RUN');
+  const result = docs.results?.[D.native.contracts.recResult];
+  const says = { [R.status.denied]: 'DENIED', [R.status.interrupted]: 'INTERRUPTED', [R.status.recorded]: endsAt(scene) };
+  if (!result) return { answer: { status: says[r.status] ?? 'UNRECORDED', chapters: r.chapters.length, masked: r.masks.length, reason: null } };
+  return { answer: { ...result, status: result.status === D.native.outcomes.recorded ? endsAt(scene) : result.status, reason: null } };
+}
+/** The second a step of the walkthrough starts at: the ones before it, each as long as it plays. @param {number} i */
+const atOf = (i) => D.native.walk.steps.slice(0, i).reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x.seconds, 0);
+
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
 export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
-  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf };
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

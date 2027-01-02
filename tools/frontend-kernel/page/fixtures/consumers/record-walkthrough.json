@@ -1,0 +1,88 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "record-walkthrough",
+  "about": "A walkthrough recorded (live-circuit/circuit/agent/js/hold-recording.sej.json, from frontend/data/interface/hold-recording.v1.feature): the record scene played to a beat. What to capture is held to recording-request.v1 and what was kept to recording.v1 (consumer-bases.mjs, recorderOf). Three guards earn the labels: nothing is captured before the engineer starts it, no value of a field the engineer may not unmask is anywhere in what was kept, and every chapter stands at the second its own step starts at. The presses it takes leave the workspace's runs as they stood. A case ends on the scene's success where the walkthrough was recorded, else on DENIED where the browser refused, INTERRUPTED where sharing stopped, or the scene's own failure where nothing was captured.",
+  "fixtures": [
+    {
+      "id": "rec-base",
+      "label": "Nothing is captured while the engineer is still choosing what to capture",
+      "clause": "/never/0",
+      "scene": "record",
+      "subject": "recorder",
+      "change": {},
+      "expect": "UNRECORDED"
+    },
+    {
+      "id": "rec-denied",
+      "label": "The browser refused the first ask: nothing was captured and it can be asked again",
+      "clause": "/never/0",
+      "scene": "record",
+      "subject": "recorder",
+      "change": { "beat": "recover-denied" },
+      "expect": "DENIED"
+    },
+    {
+      "id": "rec-asked-again",
+      "label": "Asked a second time the browser allowed it, and the walkthrough was recorded",
+      "clause": "/then/0",
+      "scene": "record",
+      "subject": "recorder",
+      "change": { "beat": "carry-on" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "rec-masked-first",
+      "label": "Every field the engineer may not unmask was masked before the first chapter, captions and all",
+      "clause": "/then/1",
+      "scene": "record",
+      "subject": "recorder",
+      "change": { "beat": "review-captions" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "rec-interrupted",
+      "label": "Sharing stopped at the fifth step, and the chapters already made were kept",
+      "clause": "/then/2",
+      "scene": "record",
+      "subject": "recorder",
+      "change": { "beat": "keep-interrupted" },
+      "expect": "INTERRUPTED"
+    },
+    {
+      "id": "rec-chapters",
+      "label": "Each step is a chapter at the second it starts at, with its own caption",
+      "clause": "/then/2",
+      "scene": "record",
+      "subject": "recorder",
+      "change": { "beat": "replay-recording" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "rec-kept",
+      "label": "What is handed on holds the chapters, the masks and the break, and no masked value",
+      "clause": "/then/3",
+      "scene": "record",
+      "subject": "recorder",
+      "change": { "beat": "export-video" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "rec-no-classified",
+      "label": "No value of a classified field is in any chapter or mask, at the end as at the start",
+      "clause": "/never/1",
+      "scene": "record",
+      "subject": "recorder",
+      "change": { "beat": "record-savings" },
+      "expect": "RECORDED"
+    },
+    {
+      "id": "rec-no-run",
+      "label": "Jumping from a chapter to the run it came from starts no run",
+      "clause": "/never/2",
+      "scene": "record",
+      "subject": "recorder",
+      "change": { "beat": "jump-to-evidence" },
+      "expect": "RECORDED"
+    }
+  ]
+}

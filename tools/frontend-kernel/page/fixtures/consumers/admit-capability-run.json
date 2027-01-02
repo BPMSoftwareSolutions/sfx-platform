@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "admit-capability-run",
+  "about": "One live run asked for and approved (live-circuit/circuit/agent/js/admit-capability-run.sej.json, from frontend/data/interface/admit-capability-run.v1.feature): the run scene played to a beat, then the presses the change names. The request is held to native-run-request.v1 and the receipt to run-admission.v1 (consumer-bases.mjs, admissionOf). Two guards earn the never clauses: a receipt is written only for a run the workspace really holds, at that run's own revision and on its own input, and no two live runs stand on the same revision and input. A case ends on the scene's success where a live run was made, else on the refusal the circuit answered the last press with.",
+  "fixtures": [
+    {
+      "id": "admit-once",
+      "label": "The approved run is admitted, once, for exactly that revision and that input",
+      "clause": "/then/0",
+      "scene": "run",
+      "subject": "admission",
+      "change": { "beat": "admit-live" },
+      "expect": "REACHED"
+    },
+    {
+      "id": "admit-receipt",
+      "label": "The receipt names the run, the revision, the input and the authority it was approved under",
+      "clause": "/then/1",
+      "scene": "run",
+      "subject": "admission",
+      "change": { "beat": "tell-runs-apart" },
+      "expect": "REACHED"
+    },
+    {
+      "id": "admit-unapproved",
+      "label": "Admit pressed with nothing approved admits no run",
+      "clause": "/never/0",
+      "scene": "run",
+      "subject": "admission",
+      "change": { "beat": "handle-outcome", "press": ["admit"] },
+      "expect": "NOT_LIVE"
+    },
+    {
+      "id": "admit-no-second",
+      "label": "Approved again on the same revision and the same input, no second run is admitted",
+      "clause": "/never/1",
+      "scene": "run",
+      "subject": "admission",
+      "change": { "beat": "admit-live", "press": ["ask:One shirt", "admit"] },
+      "expect": "ALREADY"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Computed by `node tools/fulfillment/fulfillment.mjs project-code` from the experience contract (`live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json`), its write-ups, its contracts, the design replay (`docs/coverage/scenario-resolution.evidence.json`, 148 scenarios held when collected) and the kept results of the suites it ran. The rules are [rules.json](../../tools/fulfillment/rules.json); [the README](README.md) says how a level is reached. Nothing here is typed: change the evidence and run the gate again.
 
-Evidence collected at `a42aff63`. Suite `consumer-fixtures`: 255 ok, 0 failed, 4 todo.
+Evidence collected at `d29478e0` with 6 paths changed in the working tree (`tools/frontend-kernel/page/consumer-bases.mjs`, `tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json`, `tools/frontend-kernel/page/fixtures/consumers/admit-capability-run.json`, `tools/frontend-kernel/page/fixtures/consumers/record-walkthrough.json`, `tools/frontend-kernel/page/fixtures/consumers/walk-page.json`, `tools/fulfillment/rules.json`). Suite `consumer-fixtures`: 273 ok, 0 failed, 4 todo.
 
 ## The experience: MISSING
 
@@ -324,12 +324,12 @@ A scenario’s own evidence is the design replay until an acceptance run walks i
 | find-capability | 6 UNPROVEN | 3 MISSING | MISSING | handoff native-project-js → capability-search-request.v1 → find-capability › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 | generate-capability-binding | 7 UNPROVEN | 3 MISSING | MISSING | handoff native-project-js → capability-binding-request.v1 → generate-capability-binding › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 | build-native-project | 4 UNPROVEN | 2 MISSING | MISSING | handoff native-project-js → native-run-request.v1 → build-native-project › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
-| admit-capability-run | 4 UNPROVEN | 1 MISSING | MISSING | handoff native-project-js → native-run-request.v1 → admit-capability-run › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
+| admit-capability-run | 4 COMPUTATIONAL | 1 MISSING | MISSING | handoff native-project-js → native-run-request.v1 → admit-capability-run › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 | read-native-rule | 6 UNPROVEN | 1 MISSING | MISSING | handoff native-project-js → rule-extraction-request.v1 → read-native-rule › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 | compare-native-results | 5 UNPROVEN | 2 MISSING | MISSING | handoff native-project-js → rule-publication-request.v1 → compare-native-results › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 | guide-walkthrough | 8 UNPROVEN | 2 MISSING | MISSING | handoff native-project-js → walkthrough-request.v1 → guide-walkthrough › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
-| walk-page | 5 UNPROVEN | 1 MISSING | MISSING | handoff guide-walkthrough → walkthrough-step.v1 → walk-page › consumer guide-walkthrough › handoff native-project-js → walkthrough-request.v1 → guide-walkthrough › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
-| record-walkthrough | 7 UNPROVEN | 2 MISSING | MISSING | handoff native-project-js → recording-request.v1 → record-walkthrough › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
+| walk-page | 5 COMPUTATIONAL | 1 MISSING | MISSING | handoff guide-walkthrough → walkthrough-step.v1 → walk-page › consumer guide-walkthrough › handoff native-project-js → walkthrough-request.v1 → guide-walkthrough › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
+| record-walkthrough | 7 COMPUTATIONAL | 2 MISSING | MISSING | handoff native-project-js → recording-request.v1 → record-walkthrough › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 | export-walkthrough-video | 5 UNPROVEN | 1 MISSING | MISSING | handoff record-walkthrough → recording.v1 → export-walkthrough-video › consumer record-walkthrough › handoff native-project-js → recording-request.v1 → record-walkthrough › consumer native-project-js › handoff resolve-language-service → native-source-context.v1 → native-project-js › consumer resolve-language-service › handoff native-project-js → native-project-request.v1 → resolve-language-service: 1 unchanged case crosses it with native-project-js's own product |
 
 ## Clauses (371)
@@ -669,10 +669,10 @@ A then clause is reached only by a case that ends in its scene’s success. A ne
 | build-native-project/then/1 | native-build.v1 names the files it built by digest and the capability revision they call | UNPROVEN | no case |
 | build-native-project/then/2 | an error names its file and line | UNPROVEN | no case |
 | build-native-project/never/0 | run a build on files other than the ones it names | UNPROVEN | no case |
-| admit-capability-run/then/0 | the run is admitted through the existing run admission, once, for exactly that revision and input | UNPROVEN | no case |
-| admit-capability-run/then/1 | run-admission.v1 names the run, the revision, the input and the authority it was approved under | UNPROVEN | no case |
-| admit-capability-run/never/0 | admit a run nobody approved | UNPROVEN | no case |
-| admit-capability-run/never/1 | admit another revision or input under the same approval | UNPROVEN | no case |
+| admit-capability-run/then/0 | the run is admitted through the existing run admission, once, for exactly that revision and input | COMPUTATIONAL | 1 case reaches it |
+| admit-capability-run/then/1 | run-admission.v1 names the run, the revision, the input and the authority it was approved under | COMPUTATIONAL | 1 case reaches it |
+| admit-capability-run/never/0 | admit a run nobody approved | COMPUTATIONAL | 1 case reaches it |
+| admit-capability-run/never/1 | admit another revision or input under the same approval | COMPUTATIONAL | 1 case reaches it |
 | read-native-rule/then/0 | each branch that answers an outcome is read into that outcome’s condition in SEJ, each at its line and pointer | UNPROVEN | no case |
 | read-native-rule/then/1 | a branch the profile can’t read is left at its exact range with why, and counted | UNPROVEN | no case |
 | read-native-rule/then/2 | every other statement is listed as staying in the method, so every line is accounted for | UNPROVEN | no case |
@@ -692,18 +692,18 @@ A then clause is reached only by a case that ends in its scene’s success. A ne
 | guide-walkthrough/never/1 | press a control the approved list leaves out | UNPROVEN | no case |
 | guide-walkthrough/never/2 | run anything live, grant an authority, publish or upload | UNPROVEN | no case |
 | guide-walkthrough/never/3 | see a secret’s value: it holds only its reference | UNPROVEN | no case |
-| walk-page/then/0 | it presses and types into the page’s own controls, each key shown as it lands | UNPROVEN | no case |
-| walk-page/then/1 | it reads the control back before the press that saves, and answers what the page shows beside what was expected | UNPROVEN | no case |
-| walk-page/then/2 | paused in the middle of a step, it puts back what that step had begun | UNPROVEN | no case |
-| walk-page/never/0 | call the service behind a control instead of pressing it | UNPROVEN | no case |
-| walk-page/never/1 | press a hook the page isn’t showing | UNPROVEN | no case |
-| record-walkthrough/then/0 | the browser asks the engineer, and a refusal captures nothing and can be asked again | UNPROVEN | no case |
-| record-walkthrough/then/1 | every classified value is masked before the first frame | UNPROVEN | no case |
-| record-walkthrough/then/2 | each step is a chapter at its time with its caption, and a capture that stops keeps the chapters made | UNPROVEN | no case |
-| record-walkthrough/then/3 | recording.v1 holds the chapters, the masks and the breaks, never a masked value | UNPROVEN | no case |
-| record-walkthrough/never/0 | capture before the engineer starts it | UNPROVEN | no case |
-| record-walkthrough/never/1 | let a classified value into a frame | UNPROVEN | no case |
-| record-walkthrough/never/2 | start a run | UNPROVEN | no case |
+| walk-page/then/0 | it presses and types into the page’s own controls, each key shown as it lands | COMPUTATIONAL | 1 case reaches it |
+| walk-page/then/1 | it reads the control back before the press that saves, and answers what the page shows beside what was expected | COMPUTATIONAL | 1 case reaches it |
+| walk-page/then/2 | paused in the middle of a step, it puts back what that step had begun | COMPUTATIONAL | 1 case reaches it |
+| walk-page/never/0 | call the service behind a control instead of pressing it | COMPUTATIONAL | 1 case reaches it |
+| walk-page/never/1 | press a hook the page isn’t showing | COMPUTATIONAL | 1 case reaches it |
+| record-walkthrough/then/0 | the browser asks the engineer, and a refusal captures nothing and can be asked again | COMPUTATIONAL | 1 case reaches it |
+| record-walkthrough/then/1 | every classified value is masked before the first frame | COMPUTATIONAL | 1 case reaches it |
+| record-walkthrough/then/2 | each step is a chapter at its time with its caption, and a capture that stops keeps the chapters made | COMPUTATIONAL | 1 case reaches it |
+| record-walkthrough/then/3 | recording.v1 holds the chapters, the masks and the breaks, never a masked value | COMPUTATIONAL | 1 case reaches it |
+| record-walkthrough/never/0 | capture before the engineer starts it | COMPUTATIONAL | 1 case reaches it |
+| record-walkthrough/never/1 | let a classified value into a frame | COMPUTATIONAL | 1 case reaches it |
+| record-walkthrough/never/2 | start a run | COMPUTATIONAL | 1 case reaches it |
 | export-walkthrough-video/then/0 | the video is written at full size with its captions and chapters as files of their own | UNPROVEN | no case |
 | export-walkthrough-video/then/1 | a spoken caption is measured against the narration’s rules before it’s spoken | UNPROVEN | no case |
 | export-walkthrough-video/then/2 | walkthrough-video.v1 names each file by digest and the recording it came from | UNPROVEN | no case |
@@ -954,8 +954,8 @@ A handoff reaches what a case crossing it with the producer’s own product reac
 | read-native-rule | rule-extraction-result.v1 | compare-native-results | STRUCTURAL | MISSING | its contract's 1 example holds; no unchanged case crosses it |
 | native-project-js | walkthrough-request.v1 | guide-walkthrough | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
 | walk-page | walkthrough-observation.v1 | guide-walkthrough | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
-| guide-walkthrough | walkthrough-step.v1 | walk-page | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
-| native-project-js | recording-request.v1 | record-walkthrough | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
+| guide-walkthrough | walkthrough-step.v1 | walk-page | COMPUTATIONAL | MISSING | 1 unchanged case crosses it with guide-walkthrough's own product |
+| native-project-js | recording-request.v1 | record-walkthrough | COMPUTATIONAL | MISSING | 1 unchanged case crosses it with native-project-js's own product |
 | guide-walkthrough | walkthrough-result.v1 | record-walkthrough | STRUCTURAL | MISSING | its contract's 1 example holds; no unchanged case crosses it |
 | record-walkthrough | recording.v1 | export-walkthrough-video | STRUCTURAL | MISSING | its contract's 2 examples hold; no unchanged case crosses it |
 

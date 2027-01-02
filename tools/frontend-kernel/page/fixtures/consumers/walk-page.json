@@ -1,0 +1,52 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "walk-page",
+  "about": "One step of a walkthrough made on the page (live-circuit/circuit/agent/js/walk-page.sej.json, from frontend/data/interface/walk-page.v1.feature): the direct scene played to a beat, each step made through the hooks a person presses. The step the agent hands over is held to walkthrough-step.v1 and the answer to walkthrough-observation.v1 (consumer-bases.mjs, walkerOf). Three guards earn the labels: every hook a step names is one the walkthrough shows, every state the walk passes through is reached by a hook and never by the service behind it, and a step stopped before its keeping press left that control reading what it read. A case ends on the scene's own success where the walkthrough was made or cancelled, else on NO_OBSERVATION where no step has been made yet.",
+  "fixtures": [
+    {
+      "id": "walk-base",
+      "label": "Every hook the agent hands over is one the walkthrough shows, from the first step it is given",
+      "clause": "/never/1",
+      "scene": "direct",
+      "subject": "walker",
+      "change": {},
+      "expect": "NO_OBSERVATION"
+    },
+    {
+      "id": "walk-each-key",
+      "label": "Each press and each key is made through the page's own control, and every step of the walkthrough was made",
+      "clause": "/then/0",
+      "scene": "direct",
+      "subject": "walker",
+      "change": { "beat": "hand-back" },
+      "expect": "COMPLETED"
+    },
+    {
+      "id": "walk-read-back",
+      "label": "The version field was read back before the press that saves, and the answer carries what the page showed beside what was expected",
+      "clause": "/then/1",
+      "scene": "direct",
+      "subject": "walker",
+      "change": { "beat": "walk-savings" },
+      "expect": "COMPLETED"
+    },
+    {
+      "id": "walk-put-back",
+      "label": "Cancelled in the middle of a step, what that step had begun was put back",
+      "clause": "/then/2",
+      "scene": "direct",
+      "subject": "walker",
+      "change": { "beat": "cancel-walkthrough" },
+      "expect": "CANCELLED"
+    },
+    {
+      "id": "walk-through-hooks",
+      "label": "Every state the walk passed through was reached by a hook, never by the service behind the control",
+      "clause": "/never/0",
+      "scene": "direct",
+      "subject": "walker",
+      "change": { "beat": "hand-back" },
+      "expect": "COMPLETED"
+    }
+  ]
+}

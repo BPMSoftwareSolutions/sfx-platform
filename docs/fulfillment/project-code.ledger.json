@@ -2,8 +2,15 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "a42aff634b4dcbb205f56dce1b26a714bac1ecd8",
-  "changed": []
+  "commit": "d29478e06341ba7bcf89d8363aaad50de3e7e06e",
+  "changed": [
+   "tools/frontend-kernel/page/consumer-bases.mjs",
+   "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
+   "tools/frontend-kernel/page/fixtures/consumers/admit-capability-run.json",
+   "tools/frontend-kernel/page/fixtures/consumers/record-walkthrough.json",
+   "tools/frontend-kernel/page/fixtures/consumers/walk-page.json",
+   "tools/fulfillment/rules.json"
+  ]
  },
  "experience": {
   "path": "live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json",
@@ -168,6 +175,10 @@
    "id": "consumer-fixtures",
    "files": [
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/admit-capability-run.json",
+     "sha256": "6e467c8837d8cd257bf0723bd8d7c47d2abc6c30258f94b5ad8be12711c93f56"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/apply-circuit-edit.json",
      "sha256": "ff5527097bbf263ac74dcc8c1e31c809abcd933302d10c20ea91e1a80d9a9f69"
     },
@@ -220,6 +231,10 @@
      "sha256": "b62140f0ee0f0484214f924897c1f504000b973cb1784d727ac72171d142776b"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/record-walkthrough.json",
+     "sha256": "36f33cc8487cdd151f83fe340a3f5d5694c21b97b7d1a6e399331afb28d53e8b"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/resolve-language-service.json",
      "sha256": "63395f3cc3fb01eae2fef702cda5ed4d4c502acb3553b82654ab3779d15bb2bd"
     },
@@ -252,16 +267,48 @@
      "sha256": "5ebc36bc48ad9c701795ab493c458c563f70f4d20d3f0582ebf817546f02497e"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/walk-page.json",
+     "sha256": "55858700f5c9bb2fa9daeacc149bc4f53f6840db779817d931bf0e4f76b088f1"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/wording-model.json",
      "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
     }
    ],
-   "ok": 255,
+   "ok": 273,
    "failed": 0,
    "todo": 4
   }
  ],
  "cases": [
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "admit-capability-run",
+   "clause": "/then/0",
+   "id": "admit-once",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "admit-capability-run",
+   "clause": "/then/1",
+   "id": "admit-receipt",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "admit-capability-run",
+   "clause": "/never/0",
+   "id": "admit-unapproved",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "admit-capability-run",
+   "clause": "/never/1",
+   "id": "admit-no-second",
+   "result": "ok"
+  },
   {
    "suite": "consumer-fixtures",
    "consumer": "apply-circuit-edit",
@@ -981,6 +1028,69 @@
    "consumer": "read-expression-into-sej",
    "clause": "/never/2",
    "id": "read-undeclared-provider",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/never/0",
+   "id": "rec-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/never/0",
+   "id": "rec-denied",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/then/0",
+   "id": "rec-asked-again",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/then/1",
+   "id": "rec-masked-first",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/then/2",
+   "id": "rec-interrupted",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/then/2",
+   "id": "rec-chapters",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/then/3",
+   "id": "rec-kept",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/never/1",
+   "id": "rec-no-classified",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "record-walkthrough",
+   "clause": "/never/2",
+   "id": "rec-no-run",
    "result": "ok"
   },
   {
@@ -2038,6 +2148,41 @@
    "consumer": "verify-scenario",
    "clause": "/never/2",
    "id": "debug-downstream-unchecked",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "walk-page",
+   "clause": "/never/1",
+   "id": "walk-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "walk-page",
+   "clause": "/then/0",
+   "id": "walk-each-key",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "walk-page",
+   "clause": "/then/1",
+   "id": "walk-read-back",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "walk-page",
+   "clause": "/then/2",
+   "id": "walk-put-back",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "walk-page",
+   "clause": "/never/0",
+   "id": "walk-through-hooks",
    "result": "ok"
   },
   {
