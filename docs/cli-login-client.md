@@ -1,7 +1,9 @@
 # Installed CLI sign-in
 
-The installed CLI signs in at `POST /sfx/v1/session`, keeps the token in the OS secure store, verifies it at
-`GET /sfx/v1/session`, and revokes it at `POST /sfx/v1/session/logout`.
+The installed CLI, built 22 October, keeps the token in the OS secure store, verifies it at `GET /auth/v1/session`
+and revokes it at `/auth/v1/logout`. It starts and reads runs at `/v1/runs`. The copy in this repository uses
+`/sfx/v1/*` instead and [can't use the same session](../clients/api/README.md#the-copy-in-this-repository-picks-another-address).
+
 Run `sfx login` once at a private terminal. It asks for a username and password, never a URL. Run
 `sfx-api whoami --json` to check the session.
 After that, call a capability by name: `sfx-api capability observe <capability> --input <input> --json`.

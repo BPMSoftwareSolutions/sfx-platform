@@ -526,6 +526,10 @@ doesn't. Don't conflate the two.”
   and the first step that failed, compare it with a run that worked, and repair that cause.
 - **Ask for a CLI sign-in only when there is no CLI session.** `sfx-api whoami`, with no endpoint, answers that. A
   `LOGIN_REQUIRED` that came from naming another endpoint says nothing about the session the person has.
+- **Use the installed `sfx-api`, never the copy in this repository.** The copy, `clients/api/sfx-api.mjs`, treats the
+  address `sfx login` saves as retired. It answers `LOGIN_REQUIRED` or `WORKSPACE_RETIRED` while the person is signed in.
+  The tools here that import it do the same. [That is a fault in the copy](../../clients/api/README.md#the-copy-in-this-repository-picks-another-address),
+  never a reason to ask for a sign-in. Never run `login` or `logout` with it: both break the installed CLI's session.
 - **A missing credential is stored, never routed around.** When a credential reference doesn't resolve, the person who
   holds the value stores it with `store-credential`.
 - **Before calling the command line or the sign-in broken, run a capability known to work:**

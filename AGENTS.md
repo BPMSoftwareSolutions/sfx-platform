@@ -44,7 +44,9 @@ The owner, 2027-01-02: “I had already signed in and can run capabilities throu
   where it is, starting from its run and the first step that failed.
 - The CLI and the desktop sign in differently. `sfx login` asks for no URL; the desktop's sign-in sheet asks for the
   workspace's URL. Never describe one as the other, or read one's session from the other.
-- Ask for a CLI sign-in only when `sfx-api whoami`, with no endpoint, says there is no session.
+- Ask for a CLI sign-in only when the installed `sfx-api whoami`, with no endpoint, says there is no session. The copy in
+  `clients/api/` and the tools that import it can ask for one while the person is signed in. That is
+  [their fault to repair](clients/api/README.md#the-copy-in-this-repository-picks-another-address). Never run `login` or `logout` with the copy.
 - An address in a deployment guide, measurement or dated record says where something ran. It is never an instruction.
 
 Every repair starts with [canonical Gherkin in Project code](docs/sla/product-contract.md#canonical-gherkin-starts-every-repair).

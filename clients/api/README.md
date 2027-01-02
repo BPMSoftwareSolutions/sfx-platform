@@ -44,6 +44,29 @@ built-in default (`stagedApi` in `sfx-api.mjs`). `--endpoint` and `SFX_API_ENDPO
 it for deployment and tests only. They are never a fix for a failing capability. Each address
 has its own session, so naming another one can answer `LOGIN_REQUIRED` while you are signed in.
 
+#### The copy in this repository picks another address
+
+Use the installed `sfx-api`. Checked on 2 January 2027, with a person signed in:
+
+| Client | Address it used | Result |
+| --- | --- | --- |
+| Installed `sfx-api`, built 22 October | The one `sfx login` saved | Signed in |
+| `clients/api/sfx-api.mjs`, from this repository | `stagedApi`, in place of the saved one | No session there, so `LOGIN_REQUIRED` |
+| The same, with the saved address in `SFX_API_ENDPOINT` | None | `WORKSPACE_RETIRED` |
+
+Two things in the copy cause this:
+
+- `configuredEndpoint` lists the saved address as `retiredHost`.
+- The copy calls `/sfx/v1/*`. The saved address answers 404 to those routes. It serves `/auth/v1/*` and `/v1/runs`,
+  which the installed build calls. Removing the `retiredHost` check alone won't repair the copy.
+
+Until that is repaired:
+
+- Never answer either message by asking for a sign-in.
+- Never run `login` or `logout` with the copy. Both share the installed CLI's saved address and change it to
+  `stagedApi`, even when the sign-in is cancelled. The installed CLI then reports `LOGIN_REQUIRED` too.
+- Never install the copy over the installed build.
+
 The desktop signs in differently. Its sheet asks for the workspace's URL as well. See
 [desktop sign-in](../../docs/desktop-sign-in.md).
 
