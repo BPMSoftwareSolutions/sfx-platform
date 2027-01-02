@@ -1723,6 +1723,60 @@ this application is walked as the person it signed in as. It does not. `sfx logi
 line's session under `%LOCALAPPDATA%\sfx`; the app keeps its own, encrypted, under `sessions` in the
 place it runs in (`desktop/src/session.mjs`). Neither reads the other's.
 
+### Walked from the Project code IDE
+
+The owner asked to see it walk from the Project code IDE. It does. The saved project `840bb551-0fac-035b-dd37-f6b532c1f794`
+was opened at its own address on the deployed web app, **Run** was pressed, and this request was typed into Live
+preview and sent:
+
+```json
+{"address":"/circuit/estate-foundry","ready":"main","presses":["view:inspect"],"settle":3,"browser":"mine"}
+```
+
+The Response panel answered `WALKED`:
+
+```json
+{"contractId":"walk-a-page-result.v1","status":"WALKED","why":null,
+ "address":"/circuit/estate-foundry","ready":"main","browser":"mine","ranIn":"mine",
+ "at":"https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+ "opened":{"controls":["connect","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"]},
+ "presses":[{"control":"view:inspect","does":"press","offered":true,"done":true,"text":null,
+   "at":"https://sidefx-web-staging.azurewebsites.net/circuit/estate-foundry",
+   "controls":["ask:go","input:ask","view:estate","view:inspect","view:modules","view:repository","view:verify","view:work"]}],
+ "notOffered":null}
+```
+
+It walked: Foundry opened on **Estate**, `view:inspect` was offered and pressed, and the screen that came back is
+**Inspect** — *"Nothing to inspect yet"*, with `ask:go` and `input:ask` now on it and `connect` gone. The words of both
+screens came back with it. Nothing was typed into the page by hand: the request went in, the walk came out.
+
+The project's `walked` step is bound to the declared provider **`walk`**, the frontend kernel host, and the page's
+panel says so; the estate port is not in it. A host answers in the page, and that is how.
+
+#### What the saved project is still behind on
+
+Asked for an outside page from the same panel, the same project answers:
+
+```json
+{"contractId":"walk-a-page-result.v1","status":"REFUSED",
+ "why":"Name the page's address in this application, such as /circuit/agent.",
+ "address":"https://www.sidefx.io/","ready":"main","browser":"mine","ranIn":null,"at":null,
+ "opened":null,"presses":[],"notOffered":null}
+```
+
+That is the **old** reason, word for word. The repository and the estate both say *"Name the page's address: one of this
+application's, such as /circuit/agent, or a web address beginning with http:// or https://."* The project's panel reads
+**Fixtures · 14**, and among them *Another application* and *An address off this origin*, both retired. So one thing,
+and only one, is behind: the project's saved Gherkin, at revision `f24f5b8b26`. Its binding is current, its provider is
+current, and it runs.
+
+Correcting it is done in that project and never in a new one. The IDE holds a feature read-only
+(`project-files.js:103` marks the circuit and the bindings editable and the feature not), and opens it for editing only
+in a repair: `editor.js:166` allows an estate file at `ide.repairPath`, and `project-file-presses.js:436` sets that path
+when a step of a verb's run is opened for repair. So the path is to run the verb, open the step that refused, correct
+the Gherkin there, save the repair and run it again — which is also the only path that puts the correction back where
+the project reads it from.
+
 #### What a press promises, and what it does not
 
 Asked five times for the same walk of Yahoo Finance — fill the ticker field, press **Search** — four
