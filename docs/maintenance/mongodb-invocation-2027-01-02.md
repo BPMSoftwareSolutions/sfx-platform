@@ -114,12 +114,16 @@ take this work further:
 | `sql-database-reader`, and the pilot's five source cases | ran |
 | `open-project-version`, for the pilot's `selected` head (run `6f8e1651-5277-4d63-b9d1-7a4dea17433b`) | `DECLARED_PROVIDER_TARGET_MISSING:entry` |
 | `keep-project-version`, with an empty request (run `dce18064-b770-4dd3-a686-0fda7840210f`) | the same |
-| `author-provider`, review only | `HOST_TARGET_AUTHORITY_UNAVAILABLE` (X14), on all eight admissions |
+| `author-provider`, review only | `HOST_TARGET_AUTHORITY_UNAVAILABLE` (X14), on all nine admissions |
 
-The first failure is settled. The MongoDB rule looks its credential up by name in the host's own sealed store, and this
-host's store has no entry under that name. So nothing that reads or writes MongoDB can run there, whoever is signed in.
-The second is not settled. Some plain reads met the same refusal and passed when pressed again, and `author-provider`
-never did. A repeat under the same admission key only returns the first refusal.
+The first failure is settled. Before a MongoDB step, `sfx-vault-secret-service-reference` looks the credential up by
+name in the host's own sealed store. The step that opens the caller's credential passed, and the one that opens
+MongoDB's (`found-opened`) found no entry. So nothing that reads or writes MongoDB can run there, whoever is signed in.
+
+The second comes from the host too. Before it starts a run, it reads the capability's providers one by one through a
+procedure service, and answers X14 when one of those reads fails (`run-delivery.mjs` at `30c68c20`, removed from this
+repository on 1 November). Some plain reads met it and passed when pressed again. `author-provider` never did, and
+which of its reads fails is not established. A repeat under the same admission key only returns the first refusal.
 
 **It can also run the wrong capability.** Run `f7d65c11-8dc8-48b8-ae47-248f0aa055aa` was admitted as `sql-database-reader`.
 The circuit it ran was `append-run-trace-chunks`, for an earlier run, and that answer came back as the read's own. A
