@@ -1,0 +1,1713 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/guide-walkthrough.sej.json",
+  "feature": "agent/frontend/data/interface/guide-walkthrough.v1.feature",
+  "module": {
+    "sources": {
+      "guide-walkthrough": {
+        "id": "guide-walkthrough",
+        "intent": "Nothing is named until the engineer has asked for guidance and approved the list: until then the walkthrough waits and nothing is pressed. Once they have, the next step is the first step not yet made, named with every hook it uses and the one fact the screen must show after it. Every hook it names i",
+        "given": [
+          {
+            "name": "walkthrough",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$"
+            }
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-z][a-z0-9-]{0,39}$"
+            }
+          },
+          {
+            "name": "approved",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cancelled",
+            "type": "boolean",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "steps",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "hooks",
+                  "fact",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                  },
+                  "hooks": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 40,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "fact": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "value": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "done",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "by",
+                  "expected",
+                  "observed",
+                  "holds"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                  },
+                  "by": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                  },
+                  "expected": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "observed": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "holds": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "held",
+            "type": "object",
+            "schema": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "step",
+                "field",
+                "window",
+                "expected",
+                "observed"
+              ],
+              "properties": {
+                "step": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "window": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "expected": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "observed": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            }
+          },
+          {
+            "name": "offers",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          {
+            "name": "agent",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}$"
+            }
+          },
+          {
+            "name": "ran",
+            "type": "integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "asked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "ids": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "done"
+                  },
+                  "as": "d",
+                  "value": {
+                    "op": "path",
+                    "from": "d",
+                    "path": "id"
+                  }
+                },
+                "rest": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "steps"
+                  },
+                  "as": "x",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "from": "ids",
+                        "path": ""
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "id"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "next": {
+                  "op": "slice",
+                  "value": {
+                    "op": "path",
+                    "from": "rest",
+                    "path": ""
+                  },
+                  "from": {
+                    "op": "literal",
+                    "value": 0
+                  },
+                  "to": {
+                    "op": "literal",
+                    "value": 1
+                  }
+                },
+                "hooks": {
+                  "op": "flat-map",
+                  "from": {
+                    "op": "path",
+                    "from": "next",
+                    "path": ""
+                  },
+                  "as": "x",
+                  "value": {
+                    "op": "path",
+                    "from": "x",
+                    "path": "hooks"
+                  }
+                },
+                "outside": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "hooks",
+                    "path": ""
+                  },
+                  "as": "h",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "path": "offers"
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "h",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "holds": {
+                  "op": "filter",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "path": "held"
+                      }
+                    ]
+                  },
+                  "as": "h",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "h",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "ids": {
+                    "op": "path",
+                    "from": "ids",
+                    "path": ""
+                  },
+                  "left": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "rest",
+                      "path": ""
+                    }
+                  },
+                  "next": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "next",
+                        "path": ""
+                      },
+                      "as": "x",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "id"
+                      }
+                    }
+                  },
+                  "hooks": {
+                    "op": "path",
+                    "from": "hooks",
+                    "path": ""
+                  },
+                  "outside": {
+                    "op": "path",
+                    "from": "outside",
+                    "path": ""
+                  },
+                  "fact": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "next",
+                        "path": ""
+                      },
+                      "as": "x",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "fact"
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "next",
+                        "path": ""
+                      },
+                      "as": "x",
+                      "value": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "value"
+                      }
+                    }
+                  },
+                  "field": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "holds",
+                        "path": ""
+                      },
+                      "as": "h",
+                      "value": {
+                        "op": "path",
+                        "from": "h",
+                        "path": "field"
+                      }
+                    }
+                  },
+                  "window": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "holds",
+                        "path": ""
+                      },
+                      "as": "h",
+                      "value": {
+                        "op": "path",
+                        "from": "h",
+                        "path": "window"
+                      }
+                    }
+                  },
+                  "byAgent": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "done"
+                      },
+                      "as": "d",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "d",
+                          "path": "by"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "agent"
+                        }
+                      }
+                    }
+                  },
+                  "byEngineer": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "done"
+                      },
+                      "as": "d",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "d",
+                            "path": "by"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "agent"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "checked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "wanted": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "mode"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "string"
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "wanted": {
+                    "op": "path",
+                    "from": "wanted",
+                    "path": ""
+                  },
+                  "ready": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "wanted",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "approved"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "stopped": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "held"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "over": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "path",
+                      "path": "ran"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "unknown": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.outside"
+                    }
+                  },
+                  "kept": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "done"
+                    }
+                  },
+                  "all": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "steps"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "checked.over"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "OVERREACHED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "checked.ready"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "WAITING"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "cancelled"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "CANCELLED"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "checked.stopped"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": true
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "STOPPED"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "path": "asked.left"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 0
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "COMPLETE"
+                          },
+                          "else": {
+                            "op": "if",
+                            "when": {
+                              "op": "greater-than",
+                              "left": {
+                                "op": "path",
+                                "path": "checked.unknown"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 0
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": "UNAPPROVED"
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": "STEPPING"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "acts": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "status",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "STEPPING"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "walkthrough-guidance.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "walkthrough": {
+                  "op": "path",
+                  "path": "walkthrough"
+                },
+                "step": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "made.acts"
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "asked.next"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "hooks": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "made.acts"
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "asked.hooks"
+                  },
+                  "else": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "fact": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "made.acts"
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "asked.fact"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "made.acts"
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "asked.value"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": ""
+                  }
+                },
+                "acts": {
+                  "op": "path",
+                  "path": "made.acts"
+                },
+                "made": {
+                  "op": "path",
+                  "path": "checked.kept"
+                },
+                "steps": {
+                  "op": "path",
+                  "path": "checked.all"
+                },
+                "left": {
+                  "op": "path",
+                  "path": "asked.left"
+                },
+                "byAgent": {
+                  "op": "path",
+                  "path": "asked.byAgent"
+                },
+                "byEngineer": {
+                  "op": "path",
+                  "path": "asked.byEngineer"
+                },
+                "field": {
+                  "op": "path",
+                  "path": "asked.field"
+                },
+                "window": {
+                  "op": "path",
+                  "path": "asked.window"
+                },
+                "unapproved": {
+                  "op": "join",
+                  "value": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.outside"
+                    },
+                    "from": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "to": {
+                      "op": "literal",
+                      "value": 1
+                    }
+                  }
+                },
+                "ran": {
+                  "op": "path",
+                  "path": "ran"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "STEPPING",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "STEPPING"
+              }
+            }
+          },
+          {
+            "id": "COMPLETE",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "COMPLETE"
+              }
+            }
+          },
+          {
+            "id": "CANCELLED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "CANCELLED"
+              }
+            }
+          },
+          {
+            "id": "WAITING",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "WAITING"
+              }
+            }
+          },
+          {
+            "id": "STOPPED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "STOPPED"
+              }
+            }
+          },
+          {
+            "id": "UNAPPROVED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNAPPROVED"
+              }
+            }
+          },
+          {
+            "id": "OVERREACHED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "OVERREACHED"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Still choosing how much",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": "teach",
+              "approved": false,
+              "cancelled": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                },
+                {
+                  "id": "find",
+                  "hooks": [
+                    "input:nat-file"
+                  ],
+                  "fact": "search.first",
+                  "value": "checkout/choose-packing@1.0.0"
+                }
+              ],
+              "done": [],
+              "held": null,
+              "offers": [
+                "nat:open:counter",
+                "input:nat-file"
+              ],
+              "agent": "agent",
+              "ran": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "WAITING",
+              "check": {
+                "status": "WAITING",
+                "acts": false,
+                "step": "",
+                "hooks": [],
+                "made": 0,
+                "left": 2
+              }
+            }
+          },
+          {
+            "label": "Nothing asked for at all",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": null,
+              "approved": false,
+              "cancelled": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                }
+              ],
+              "done": [],
+              "held": null,
+              "offers": [
+                "nat:open:counter"
+              ],
+              "agent": "agent",
+              "ran": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "WAITING",
+              "check": {
+                "status": "WAITING",
+                "acts": false
+              }
+            }
+          },
+          {
+            "label": "Approved, open first",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": "teach",
+              "approved": true,
+              "cancelled": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                },
+                {
+                  "id": "find",
+                  "hooks": [
+                    "input:nat-file"
+                  ],
+                  "fact": "search.first",
+                  "value": "checkout/choose-packing@1.0.0"
+                }
+              ],
+              "done": [],
+              "held": null,
+              "offers": [
+                "nat:open:counter",
+                "input:nat-file"
+              ],
+              "agent": "agent",
+              "ran": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "STEPPING",
+              "check": {
+                "status": "STEPPING",
+                "acts": true,
+                "step": "open",
+                "hooks": [
+                  "nat:open:counter"
+                ],
+                "fact": "project",
+                "value": "Counter",
+                "made": 0,
+                "left": 2
+              }
+            }
+          },
+          {
+            "label": "Three steps in, pin next",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": "do",
+              "approved": true,
+              "cancelled": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                },
+                {
+                  "id": "find",
+                  "hooks": [
+                    "input:nat-file"
+                  ],
+                  "fact": "search.first",
+                  "value": "checkout/choose-packing@1.0.0"
+                },
+                {
+                  "id": "choose",
+                  "hooks": [
+                    "nat:choose"
+                  ],
+                  "fact": "chosen.key",
+                  "value": "checkout/choose-packing@1.0.0"
+                },
+                {
+                  "id": "pin",
+                  "hooks": [
+                    "input:nat-version",
+                    "nat:pin"
+                  ],
+                  "fact": "pinned.version",
+                  "value": "1.0.0"
+                }
+              ],
+              "done": [
+                {
+                  "id": "open",
+                  "by": "agent",
+                  "expected": "Counter",
+                  "observed": "Counter",
+                  "holds": true
+                },
+                {
+                  "id": "find",
+                  "by": "engineer",
+                  "expected": "checkout/choose-packing@1.0.0",
+                  "observed": "checkout/choose-packing@1.0.0",
+                  "holds": true
+                },
+                {
+                  "id": "choose",
+                  "by": "agent",
+                  "expected": "checkout/choose-packing@1.0.0",
+                  "observed": "checkout/choose-packing@1.0.0",
+                  "holds": true
+                }
+              ],
+              "held": null,
+              "offers": [
+                "nat:open:counter",
+                "input:nat-file",
+                "nat:choose",
+                "input:nat-version",
+                "nat:pin"
+              ],
+              "agent": "agent",
+              "ran": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "STEPPING",
+              "check": {
+                "status": "STEPPING",
+                "step": "pin",
+                "hooks": [
+                  "input:nat-version",
+                  "nat:pin"
+                ],
+                "fact": "pinned.version",
+                "value": "1.0.0",
+                "made": 3,
+                "left": 1,
+                "byAgent": 2,
+                "byEngineer": 1
+              }
+            }
+          },
+          {
+            "label": "The version field landed short",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": "do",
+              "approved": true,
+              "cancelled": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                },
+                {
+                  "id": "pin",
+                  "hooks": [
+                    "input:nat-version",
+                    "nat:pin"
+                  ],
+                  "fact": "pinned.version",
+                  "value": "1.0.0"
+                }
+              ],
+              "done": [
+                {
+                  "id": "open",
+                  "by": "agent",
+                  "expected": "Counter",
+                  "observed": "Counter",
+                  "holds": true
+                }
+              ],
+              "held": {
+                "step": "pin",
+                "field": "Version",
+                "window": "change",
+                "expected": "1.0.0",
+                "observed": "1.0"
+              },
+              "offers": [
+                "nat:open:counter",
+                "input:nat-version",
+                "nat:pin"
+              ],
+              "agent": "agent",
+              "ran": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "STOPPED",
+              "check": {
+                "status": "STOPPED",
+                "acts": false,
+                "step": "",
+                "field": "Version",
+                "window": "change",
+                "made": 1
+              }
+            }
+          },
+          {
+            "label": "Cancelled at three",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": "do",
+              "approved": true,
+              "cancelled": true,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                },
+                {
+                  "id": "find",
+                  "hooks": [
+                    "input:nat-file"
+                  ],
+                  "fact": "search.first",
+                  "value": "checkout/choose-packing@1.0.0"
+                },
+                {
+                  "id": "choose",
+                  "hooks": [
+                    "nat:choose"
+                  ],
+                  "fact": "chosen.key",
+                  "value": "checkout/choose-packing@1.0.0"
+                },
+                {
+                  "id": "pin",
+                  "hooks": [
+                    "input:nat-version",
+                    "nat:pin"
+                  ],
+                  "fact": "pinned.version",
+                  "value": "1.0.0"
+                }
+              ],
+              "done": [
+                {
+                  "id": "open",
+                  "by": "agent",
+                  "expected": "Counter",
+                  "observed": "Counter",
+                  "holds": true
+                },
+                {
+                  "id": "find",
+                  "by": "agent",
+                  "expected": "checkout/choose-packing@1.0.0",
+                  "observed": "checkout/choose-packing@1.0.0",
+                  "holds": true
+                },
+                {
+                  "id": "choose",
+                  "by": "agent",
+                  "expected": "checkout/choose-packing@1.0.0",
+                  "observed": "checkout/choose-packing@1.0.0",
+                  "holds": true
+                }
+              ],
+              "held": null,
+              "offers": [
+                "nat:open:counter",
+                "input:nat-file",
+                "nat:choose",
+                "input:nat-version",
+                "nat:pin"
+              ],
+              "agent": "agent",
+              "ran": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "CANCELLED",
+              "check": {
+                "status": "CANCELLED",
+                "acts": false,
+                "step": "",
+                "made": 3,
+                "left": 1,
+                "byAgent": 3
+              }
+            }
+          },
+          {
+            "label": "All eight made",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": "do",
+              "approved": true,
+              "cancelled": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                },
+                {
+                  "id": "pin",
+                  "hooks": [
+                    "nat:pin"
+                  ],
+                  "fact": "pinned.version",
+                  "value": "1.0.0"
+                }
+              ],
+              "done": [
+                {
+                  "id": "open",
+                  "by": "agent",
+                  "expected": "Counter",
+                  "observed": "Counter",
+                  "holds": true
+                },
+                {
+                  "id": "pin",
+                  "by": "engineer",
+                  "expected": "1.0.0",
+                  "observed": "1.0.0",
+                  "holds": true
+                }
+              ],
+              "held": null,
+              "offers": [
+                "nat:open:counter",
+                "nat:pin"
+              ],
+              "agent": "agent",
+              "ran": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "COMPLETE",
+              "check": {
+                "status": "COMPLETE",
+                "acts": false,
+                "step": "",
+                "made": 2,
+                "steps": 2,
+                "left": 0,
+                "byAgent": 1,
+                "byEngineer": 1
+              }
+            }
+          },
+          {
+            "label": "A hook nobody approved",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": "do",
+              "approved": true,
+              "cancelled": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                },
+                {
+                  "id": "publish",
+                  "hooks": [
+                    "nat:publish"
+                  ],
+                  "fact": "published",
+                  "value": "true"
+                }
+              ],
+              "done": [
+                {
+                  "id": "open",
+                  "by": "agent",
+                  "expected": "Counter",
+                  "observed": "Counter",
+                  "holds": true
+                }
+              ],
+              "held": null,
+              "offers": [
+                "nat:open:counter"
+              ],
+              "agent": "agent",
+              "ran": 0
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNAPPROVED",
+              "check": {
+                "status": "UNAPPROVED",
+                "acts": false,
+                "step": "",
+                "hooks": [],
+                "unapproved": "nat:publish"
+              }
+            }
+          },
+          {
+            "label": "One live run",
+            "given": {
+              "walkthrough": "use-packing-at-the-counter",
+              "mode": "do",
+              "approved": true,
+              "cancelled": false,
+              "steps": [
+                {
+                  "id": "open",
+                  "hooks": [
+                    "nat:open:counter"
+                  ],
+                  "fact": "project",
+                  "value": "Counter"
+                }
+              ],
+              "done": [],
+              "held": null,
+              "offers": [
+                "nat:open:counter"
+              ],
+              "agent": "agent",
+              "ran": 1
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "OVERREACHED",
+              "check": {
+                "status": "OVERREACHED",
+                "acts": false,
+                "step": "",
+                "ran": 1
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "walkthrough",
+            "step",
+            "hooks",
+            "fact",
+            "value",
+            "acts",
+            "made",
+            "steps",
+            "left",
+            "byAgent",
+            "byEngineer",
+            "field",
+            "window",
+            "unapproved",
+            "ran"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "walkthrough-guidance.v1"
+            },
+            "status": {
+              "enum": [
+                "STEPPING",
+                "COMPLETE",
+                "CANCELLED",
+                "WAITING",
+                "STOPPED",
+                "UNAPPROVED",
+                "OVERREACHED"
+              ]
+            },
+            "walkthrough": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,79}$",
+              "description": "The walkthrough being guided."
+            },
+            "step": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "The step to hand over. Nothing where none is named."
+            },
+            "hooks": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "Every hook that step uses, in the order it uses them. Empty where no step is named."
+            },
+            "fact": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The one thing the screen must show after it. Nothing where no step is named."
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "What that thing must say."
+            },
+            "acts": {
+              "type": "boolean",
+              "description": "Whether the walkthrough hands a step over at all."
+            },
+            "made": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many steps have been made."
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many steps the walkthrough has."
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many are not yet made."
+            },
+            "byAgent": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many of them the agent made."
+            },
+            "byEngineer": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many of them the engineer made."
+            },
+            "field": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The control that read back something else. Nothing where none did."
+            },
+            "window": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "The window that control is in."
+            },
+            "unapproved": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The first hook the walkthrough does not show. Nothing where it shows them all."
+            },
+            "ran": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many runs it made live. Never more than none."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "guide-walkthrough": {
+          "says": "guideWalkthrough",
+          "source": "guide-walkthrough",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "guideWalkthrough",
+      "out": {
+        "guideWalkthrough": "guide-walkthrough"
+      },
+      "construct": [
+        {
+          "port": "guide-walkthrough",
+          "type": "function",
+          "params": [
+            {
+              "name": "walkthrough",
+              "mode": "value"
+            },
+            {
+              "name": "mode",
+              "mode": "value"
+            },
+            {
+              "name": "approved",
+              "mode": "value"
+            },
+            {
+              "name": "cancelled",
+              "mode": "value"
+            },
+            {
+              "name": "steps",
+              "mode": "value"
+            },
+            {
+              "name": "done",
+              "mode": "value"
+            },
+            {
+              "name": "held",
+              "mode": "value"
+            },
+            {
+              "name": "offers",
+              "mode": "value"
+            },
+            {
+              "name": "agent",
+              "mode": "value"
+            },
+            {
+              "name": "ran",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

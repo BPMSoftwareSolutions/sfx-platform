@@ -1,0 +1,79 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "guide-walkthrough",
+  "about": "What the walkthrough agent does next (live-circuit/circuit/agent/js/guide-walkthrough.sej.json, from frontend/data/interface/guide-walkthrough.v1.feature): the direct scene played to a beat, the circuit naming the next step, what it must show and who may make it. The step is held to walkthrough-step.v1 and the end to walkthrough-result.v1 (consumer-bases.mjs, guideOf). Guards earn the labels: nothing is named before the engineer asks and approves, nothing outside the approved list is named, nothing is named while a control holds the walk or after it is cancelled, each step kept names the one thing the screen had to show and went on only once it showed it, nothing of the walkthrough's project ran live, and no classified value is held. A case ends on the scene's own success where the walkthrough was made or cancelled, else on WAITING where the engineer has not yet approved.",
+  "fixtures": [
+    {
+      "id": "guide-base",
+      "label": "Nothing is named until the engineer says how much and approves what may be pressed",
+      "clause": "/never/0",
+      "scene": "direct",
+      "subject": "guide",
+      "change": {},
+      "expect": "WAITING"
+    },
+    {
+      "id": "guide-names-its-controls",
+      "label": "Each step handed over named its own controls and the one thing the screen then had to show",
+      "clause": "/then/0",
+      "scene": "direct",
+      "subject": "guide",
+      "change": { "beat": "hand-back" },
+      "expect": "COMPLETED"
+    },
+    {
+      "id": "guide-waits-for-the-screen",
+      "label": "It went on only once the screen showed that, and it stopped before the press that saves",
+      "clause": "/then/1",
+      "scene": "direct",
+      "subject": "guide",
+      "change": { "beat": "walk-savings" },
+      "expect": "COMPLETED"
+    },
+    {
+      "id": "guide-as-the-engineer-says",
+      "label": "Cancelled, it names nothing further, and every step made is kept with who made it",
+      "clause": "/then/2",
+      "scene": "direct",
+      "subject": "guide",
+      "change": { "beat": "cancel-walkthrough" },
+      "expect": "CANCELLED"
+    },
+    {
+      "id": "guide-result-names-each-step",
+      "label": "The result names every step, who made it, and what was expected and seen",
+      "clause": "/then/3",
+      "scene": "direct",
+      "subject": "guide",
+      "change": { "beat": "hand-back" },
+      "expect": "COMPLETED"
+    },
+    {
+      "id": "guide-inside-the-list",
+      "label": "Every hook it named is one the approved list shows",
+      "clause": "/never/1",
+      "scene": "direct",
+      "subject": "guide",
+      "change": { "beat": "hand-back" },
+      "expect": "COMPLETED"
+    },
+    {
+      "id": "guide-runs-nothing-live",
+      "label": "Nothing of the walkthrough's project ran live, and it granted, published and uploaded nothing",
+      "clause": "/never/2",
+      "scene": "direct",
+      "subject": "guide",
+      "change": { "beat": "hand-back" },
+      "expect": "COMPLETED"
+    },
+    {
+      "id": "guide-holds-no-value",
+      "label": "Nothing it held carries a classified value, only its reference",
+      "clause": "/never/3",
+      "scene": "direct",
+      "subject": "guide",
+      "change": { "beat": "walk-savings" },
+      "expect": "COMPLETED"
+    }
+  ]
+}

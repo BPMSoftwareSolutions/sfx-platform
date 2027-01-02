@@ -217,6 +217,17 @@ export function walkData(D, s) {
       at: at >= 0 ? clock(atOf(D, at)) : '', chapter: at >= 0 ? all[at].word : '', replays: r.replays, files: r.exported?.files.length ?? 0, names: r.exported?.files.map((/** @type {any} */ f) => f.name).join(', ') ?? '', digest: r.exported ? r.exported.digest.slice(7, 17) : '', uploaded: 0 } : null,
   };
 }
+// @capability:guide-walkthrough.v1 @scenario:choose-guidance @scenario:approve-scope @scenario:block-save @scenario:cancel-walkthrough @scenario:resume-walkthrough @scenario:press-only-approved @scenario:run-nothing-live
+/** What the walkthrough does next, by the circuit's own rule: the page hands it the steps, the hooks the walkthrough shows, what the
+ * engineer asked for and approved, what has been made and what stopped it. @param {any} D @param {any} s @param {any} api */
+export function guidanceOf(D, s, api) {
+  const W = D.native.walk, w = s.nat.walk;
+  return api.guideWalkthrough(W.id, w.mode, w.approved, w.status === W.status.cancelled,
+    walkSteps(D).map((/** @type {any} */ x) => ({ id: x.id, hooks: x.does.map((/** @type {any} */ a) => (a.type ? a.type : `nat:${a.press}`)), fact: x.expects.fact, value: x.expects.value })),
+    w.done.map((/** @type {any} */ x) => ({ id: x.id, by: x.by, expected: x.expected, observed: x.observed, holds: x.holds })),
+    w.held ? { step: w.held.step, field: w.held.field, window: w.held.window ?? '', expected: w.held.expected, observed: w.held.observed } : null,
+    offersOf(D), W.by.agent, s.nat.runs.filter((/** @type {any} */ x) => x.project === W.project && x.live).length);
+}
 /** What `recording-result.v1` calls a recording whose video was not written. Its own enum's word, never the page's. */
 const UNRECORDED = 'UNRECORDED', WRITTEN = 'WRITTEN';
 /** A digest without its algorithm, as the circuits take it. @param {string} d */
@@ -227,11 +238,13 @@ export function walkDocs(D, s, api) {
   let written = null;
   if (w?.mode) {
     out.walkRequest = { contractId: C.walkRequest, project: W.project, walkthrough: W.id, mode: w.mode, approved: w.approved, allows: W.scope.allows, never: W.scope.never };
-    const step = nextOf(D, w), last = w.done.at(-1);
-    if (step) out.walkStep = { contractId: C.walkStep, walkthrough: W.id, step: step.id, hooks: step.does.map((/** @type {any} */ a) => (a.type ? a.type : `nat:${a.press}`)), expects: step.expects };
+    // What the walkthrough hands over next, and whether it hands anything over at all, is the walkthrough agent's answer: nothing is
+    // named before the engineer has asked and approved, nothing once a control has stopped it, and nothing it was not approved against.
+    const g = guidanceOf(D, s, api), last = w.done.at(-1);
+    if (g.acts) out.walkStep = { contractId: C.walkStep, walkthrough: g.walkthrough, step: g.step, hooks: g.hooks, expects: { fact: g.fact, value: g.value } };
     if (last || w.held) out.walkSeen = { contractId: C.walkSeen, walkthrough: W.id, step: w.held?.step ?? last.id, expected: w.held?.expected ?? last.expected, observed: w.held?.observed ?? last.observed, holds: w.held ? false : last.holds };
-    const ends = { [W.status.completed]: D.native.outcomes.completed, [W.status.cancelled]: D.native.outcomes.cancelled };
-    if (out.walkSeen) results[C.walkResult] = { status: ends[w.status] ?? D.native.outcomes.stopped, project: W.project, walkthrough: W.id, mode: w.mode, steps: w.done.map((/** @type {any} */ x) => ({ id: x.id, by: x.by, expected: x.expected, observed: x.observed })), seen: ref(out.walkSeen), runs: n.runs.filter((/** @type {any} */ x) => x.project === W.project).map((/** @type {any} */ x) => x.id) };
+    const ends = { COMPLETE: D.native.outcomes.completed, CANCELLED: D.native.outcomes.cancelled };
+    if (out.walkSeen) results[C.walkResult] = { status: ends[/** @type {keyof typeof ends} */ (g.status)] ?? D.native.outcomes.stopped, project: W.project, walkthrough: W.id, mode: w.mode, steps: w.done.map((/** @type {any} */ x) => ({ id: x.id, by: x.by, expected: x.expected, observed: x.observed })), seen: ref(out.walkSeen), runs: n.runs.filter((/** @type {any} */ x) => x.project === W.project).map((/** @type {any} */ x) => x.id) };
   }
   if (r?.source) {
     out.recRequest = { contractId: C.recRequest, project: W.project, walkthrough: W.id, source: r.source, masks: [...r.masks].sort(), captions: r.captions, narration: r.narration };

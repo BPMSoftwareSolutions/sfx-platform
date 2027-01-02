@@ -1,0 +1,73 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Nothing is named until the engineer has asked for guidance and approved the list: until then the walkthrough waits and nothing is pressed. Once they have, the next step is the first step not yet made, named with every hook it uses and the one fact the screen must show after it. Every hook it names is one the walkthrough itself shows, which is the list that was approved; a step naming any other is named at all. A control that read back something else stops the walkthrough where it stands, and the engineer holds the keyboard until they hand it back. A cancelled walkthrough names nothing further, and one whose every step is made is over. It runs nothing live, ever.",
+ "feature": "frontend/data/interface/guide-walkthrough.v1.feature",
+ "service": {
+  "id": "guide-walkthrough",
+  "title": "Say what the walkthrough does next, and that it only ever does what was approved",
+  "consumer": "An engineer watching an agent work my own project",
+  "goal": "I can see what it is about to do, stop it, take it over, and know it never went past what I approved.",
+  "surface": "The walkthrough window of Project code, between one step's observation and the next step being handed over.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Walkthrough agent.",
+    "by": [
+     "guide-walkthrough"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It decides what the walkthrough does next, from what it is, what was approved and what has been made. It presses nothing, types nothing and runs nothing: the steps, the hooks and the observations are handed to it."
+ },
+ "consumers": [
+  {
+   "id": "guide-walkthrough",
+   "word": "Walkthrough agent",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "guide-walkthrough-request.v1"
+   ],
+   "produces": [
+    "walkthrough-guidance.v1"
+   ],
+   "serves": [
+    "choose-guidance",
+    "approve-scope",
+    "block-save",
+    "cancel-walkthrough",
+    "resume-walkthrough",
+    "press-only-approved",
+    "run-nothing-live"
+   ],
+   "given": [
+    "the engineer has not approved the list of what the walkthrough may do",
+    "the engineer has asked for guidance and approved the list",
+    "a field that dropped part of what was typed into it",
+    "a walkthrough the engineer cancelled part way through",
+    "a walkthrough whose every step has been made, some by the agent and some by the engineer",
+    "a next step that names a hook outside the list the engineer approved it against",
+    "a walkthrough that ran something live"
+   ],
+   "when": [
+    "the walkthrough's next step is worked out"
+   ],
+   "then": [
+    "Say which step is next, the hooks it uses, the one fact the screen must then show, and which hook the walkthrough does not show.",
+    "Say whether the engineer has asked and approved, whether a control stopped it, and whether it ran anything live.",
+    "Say what the walkthrough does next: step, wait, stop, end, or nothing at all.",
+    "Answer the guidance: the step to hand over, and every step made with who made it."
+   ],
+   "never": [
+    "act before the engineer asks and approves",
+    "press a control the approved list leaves out",
+    "run anything live, grant an authority, publish or upload",
+    "see a secret's value: it holds only its reference"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

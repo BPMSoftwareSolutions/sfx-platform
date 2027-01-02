@@ -52,7 +52,7 @@ import BUILD_MANIFEST from '../../../live-circuit/circuit/agent/frontend/contrac
 import { commandsOf as assemblerCommands, designRequest } from '../../../docs/coding-agent/assemble-software/command.mjs';
 import { runCommand, runLeaf } from '../../../docs/coding-agent/verify-circuit-coverage/leaf.mjs';
 import { program as gherkinLeaf } from '../../../docs/coding-agent/compile-gherkin/parse.mjs';
-import { fileOf as nativeFile, filesOf as nativeFiles, namesOf, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, put, readRule, ruleKey, ruleSource, sourceContext, sourceRevision, verifiedNow, comparisonOf } from '../../../live-circuit/circuit/agent/js/native.js';
+import { fileOf as nativeFile, filesOf as nativeFiles, namesOf, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, put, readRule, ruleKey, ruleSource, sourceContext, sourceRevision, verifiedNow, comparisonOf, natGuidance } from '../../../live-circuit/circuit/agent/js/native.js';
 import NATIVE_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-request.v1.schema.json' with { type: 'json' };
 import NATIVE_CONTEXT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-source-context.v1.schema.json' with { type: 'json' };
 import NATIVE_BUILD from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-build.v1.schema.json' with { type: 'json' };
@@ -1038,6 +1038,48 @@ async function walkerOf({ scene, change }) {
 }
 
 /**
+ * The walkthrough agent's loop (guide-walkthrough, whose rules are guide-walkthrough.v1): the direct scene played to a beat, then the
+ * presses the change names. The step it hands over is held to walkthrough-step.v1 and its end to walkthrough-result.v1, so an unchanged
+ * case crosses each handoff with the workspace's own product. Five guards earn the labels: it hands over nothing before the engineer has
+ * asked for guidance and approved the list, every hook a step it hands over names is one the walkthrough itself shows, it hands over
+ * nothing while a control reads back something else, every step made is kept with who made it, and it made no run live, granted no
+ * authority, published nothing and uploaded nothing — nor does anything it hands over hold a value the engineer may not unmask.
+ */
+async function guideOf({ scene, change }) {
+  const s = played(scene, change), w = s.nat.walk, W = D.native.walk;
+  if (!w) throw Error('NO_WALKTHROUGH');
+  const docs = natDocs(D, s);
+  holding(docs, [['walkStep', FLOW.step, 'WALK_STEP_INVALID'], ['walkSeen', FLOW.seen, 'WALK_SEEN_INVALID']]);
+  // It hands over nothing before the engineer has asked for guidance and approved the list.
+  if (docs.walkStep && !(w.mode && w.approved)) throw Error('ACTED_BEFORE_IT_WAS_APPROVED');
+  // Every hook a step it hands over names is one the walkthrough itself shows, which is the list the engineer approved it against.
+  const offers = new Set(W.steps.flatMap((/** @type {any} */ x) => x.does.map((/** @type {any} */ a) => (a.type ? a.type : `nat:${a.press}`))));
+  for (const hook of docs.walkStep?.hooks ?? []) if (!offers.has(hook)) throw Error('OUTSIDE_THE_APPROVED_LIST: ' + hook);
+  // While a control reads back something else, or the engineer has cancelled, it hands over nothing at all.
+  if (docs.walkStep && (w.held || w.status === W.status.cancelled)) throw Error('HANDED_OVER_WHILE_STOPPED');
+  // Every step made is kept with who made it, and the step it hands over is one not yet made.
+  for (const x of w.done) if (![W.by.agent, W.by.engineer].includes(x.by)) throw Error('MADE_BY_NOBODY: ' + x.id);
+  if (docs.walkStep && w.done.some((/** @type {any} */ x) => x.id === docs.walkStep.step)) throw Error('HANDED_OVER_TWICE: ' + docs.walkStep.step);
+  // Each step it handed over was named with that step's own hooks and the one thing the screen then had to show, which is what was
+  // expected of it, and it went on only once the screen showed that.
+  for (const x of w.done) {
+    const step = W.steps.find((/** @type {any} */ y) => y.id === x.id);
+    if (!step) throw Error('MADE_A_STEP_THE_WALKTHROUGH_HAS_NOT: ' + x.id);
+    if (x.expected !== step.expects.value) throw Error('NAMED_ANOTHER_THING_TO_SHOW: ' + x.id);
+    for (const a of step.does) if (!offers.has(a.type ? a.type : `nat:${a.press}`)) throw Error('USED_A_HOOK_OUTSIDE_THE_LIST: ' + x.id);
+    if (!x.holds || x.observed !== x.expected) throw Error('WENT_ON_WITHOUT_IT: ' + x.id);
+  }
+  // It runs nothing live, and nothing it hands over or keeps holds a value the engineer may not unmask.
+  if (s.nat.runs.some((/** @type {any} */ x) => x.project === W.project && x.live)) throw Error('RAN_SOMETHING_LIVE');
+  const held = canonical([docs.walkStep ?? null, docs.walkSeen ?? null, w.done]);
+  for (const f of D.native.recording.fields) if (f.sample && f.locked && held.includes(f.sample)) throw Error('HOLDS_A_CLASSIFIED_VALUE: ' + f.id);
+  const result = docs.results?.[D.native.contracts.walkResult], said = natGuidance(D, s);
+  if (!result) return { answer: { status: said.status, step: said.step || null, made: said.made, reason: null } };
+  return { answer: { ...result, status: result.status === D.native.outcomes.completed ? endsAt(scene) : result.status,
+    step: said.step || null, made: said.made, byAgent: said.byAgent, byEngineer: said.byEngineer, reason: null } };
+}
+
+/**
  * One live run asked for and approved (admit-capability-run): the scene played to a beat, then the presses the change names. The request is
  * held to native-run-request.v1 and the receipt to run-admission.v1, so an unchanged case crosses each handoff with the workspace's own
  * product. Two guards earn the never clauses: a receipt is written only for a run that was really made, and every live run the workspace
@@ -1136,7 +1178,7 @@ const atOf = (i) => D.native.walk.steps.slice(0, i).reduce((/** @type {number} *
 
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
 export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
-  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, extractor: extractorOf, comparer: comparerOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf, producer: producerOf };
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, extractor: extractorOf, comparer: comparerOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf, producer: producerOf, guide: guideOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

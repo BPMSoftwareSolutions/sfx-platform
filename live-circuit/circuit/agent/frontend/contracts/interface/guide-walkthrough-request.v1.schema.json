@@ -1,0 +1,183 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/guide-walkthrough-request.v1.json",
+ "title": "Say what the walkthrough does next, and that it only ever does what was approved: what is asked",
+ "description": "What is given when the walkthrough's next step is worked out.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "walkthrough",
+  "mode",
+  "approved",
+  "cancelled",
+  "steps",
+  "done",
+  "held",
+  "offers",
+  "agent",
+  "ran"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "guide-walkthrough-request.v1"
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough being guided, by its id."
+  },
+  "mode": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "How much the engineer asked it to do. Nothing while they are still choosing."
+  },
+  "approved": {
+   "type": "boolean",
+   "description": "Whether the engineer approved the list of what it may and may never do."
+  },
+  "cancelled": {
+   "type": "boolean",
+   "description": "Whether the engineer cancelled it."
+  },
+  "steps": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "hooks",
+     "fact",
+     "value"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+     },
+     "hooks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     },
+     "fact": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "value": {
+      "type": "string",
+      "maxLength": 300
+     }
+    }
+   },
+   "description": "Every step of the walkthrough, in order: the hooks it uses, and the one fact the screen must show after it."
+  },
+  "done": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "by",
+     "expected",
+     "observed",
+     "holds"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+     },
+     "by": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+     },
+     "expected": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "observed": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "holds": {
+      "type": "boolean"
+     }
+    }
+   },
+   "description": "Every step made, in the order it was made, with who made it and what was expected and seen."
+  },
+  "held": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "step",
+    "field",
+    "window",
+    "expected",
+    "observed"
+   ],
+   "properties": {
+    "step": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{0,79}$"
+    },
+    "field": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "window": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "expected": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "observed": {
+     "type": "string",
+     "maxLength": 300
+    }
+   },
+   "description": "The control that read back something else, and what it said. Nothing where none did."
+  },
+  "offers": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "Every hook the walkthrough itself shows, which is the list the engineer approved it against."
+  },
+  "agent": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "The word this walkthrough uses for a step the agent made."
+  },
+  "ran": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many runs it made live."
+  }
+ }
+}

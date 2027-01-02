@@ -1,0 +1,122 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/walkthrough-guidance.v1.json",
+ "title": "Say what the walkthrough does next, and that it only ever does what was approved: what it came to",
+ "description": "Nothing is named until the engineer has asked for guidance and approved the list: until then the walkthrough waits and nothing is pressed. Once they have, the next step is the first step not yet made, named with every hook it uses and the one fact the screen must show after it. Every hook it names is one the walkthrough itself shows, which is the list that was approved; a step naming any other is named at all. A control that read back something else stops the walkthrough where it stands, and the engineer holds the keyboard until they hand it back. A cancelled walkthrough names nothing further, and one whose every step is made is over. It runs nothing live, ever.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "walkthrough",
+  "step",
+  "hooks",
+  "fact",
+  "value",
+  "acts",
+  "made",
+  "steps",
+  "left",
+  "byAgent",
+  "byEngineer",
+  "field",
+  "window",
+  "unapproved",
+  "ran"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "walkthrough-guidance.v1"
+  },
+  "status": {
+   "enum": [
+    "STEPPING",
+    "COMPLETE",
+    "CANCELLED",
+    "WAITING",
+    "STOPPED",
+    "UNAPPROVED",
+    "OVERREACHED"
+   ]
+  },
+  "walkthrough": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,79}$",
+   "description": "The walkthrough being guided."
+  },
+  "step": {
+   "type": "string",
+   "maxLength": 80,
+   "description": "The step to hand over. Nothing where none is named."
+  },
+  "hooks": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200
+   },
+   "description": "Every hook that step uses, in the order it uses them. Empty where no step is named."
+  },
+  "fact": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "The one thing the screen must show after it. Nothing where no step is named."
+  },
+  "value": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "What that thing must say."
+  },
+  "acts": {
+   "type": "boolean",
+   "description": "Whether the walkthrough hands a step over at all."
+  },
+  "made": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many steps have been made."
+  },
+  "steps": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many steps the walkthrough has."
+  },
+  "left": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many are not yet made."
+  },
+  "byAgent": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many of them the agent made."
+  },
+  "byEngineer": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many of them the engineer made."
+  },
+  "field": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "The control that read back something else. Nothing where none did."
+  },
+  "window": {
+   "type": "string",
+   "maxLength": 80,
+   "description": "The window that control is in."
+  },
+  "unapproved": {
+   "type": "string",
+   "maxLength": 200,
+   "description": "The first hook the walkthrough does not show. Nothing where it shows them all."
+  },
+  "ran": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many runs it made live. Never more than none."
+  }
+ }
+}

@@ -31,7 +31,7 @@ import { sha256, canonical } from '../../sej/js/declaration.js';
 import { openSej } from '../../kernel/js/open-sej.js';
 import { reservedIn, specificationOf } from './syntax.js';
 import { runOf, projectData, buildKernels } from './build.js';
-import { walkStart, walkPress, walkType, walkData, walkDocs, walkField, walkFrames, noticed } from './native-walk.js';
+import { walkStart, walkPress, walkType, walkData, walkDocs, walkField, walkFrames, noticed, guidanceOf } from './native-walk.js';
 
 /** The binding generator, the language service, the page walker, the run admission and the screen recorder. None calls a provider, so each
  * answers at once. */
@@ -45,6 +45,7 @@ const { buildNativeProject } = await openSej('agent/js/build-native-project.sej.
 const { readNativeRule } = await openSej('agent/js/read-native-rule.sej.json');
 const { compareNativeResults } = await openSej('agent/js/compare-native-results.sej.json');
 const { exportWalkthroughVideo } = await openSej('agent/js/export-walkthrough-video.sej.json');
+const { guideWalkthrough } = await openSej('agent/js/guide-walkthrough.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -428,9 +429,11 @@ export function reuseOf(D, n) {
 // ------------------------------------------------------------------ the presses
 
 /** The workspace's own hooks, as the walkthrough presses them: the ones a person uses, never another path. */
-const HOOKS = { natPress, natType, natField, natData, walkPage, holdRecording, exportWalkthroughVideo };
+const HOOKS = { natPress, natType, natField, natData, walkPage, holdRecording, exportWalkthroughVideo, guideWalkthrough };
 /** The states a walkthrough's press passes through, each with how long it stands; null where it plays nothing. @param {any} D @param {any} s @param {string} id */
 export const natFrames = (D, s, id) => walkFrames(D, s, id, HOOKS);
+/** What the walkthrough does next: the walkthrough agent's own answer, on the circuit the page runs. @param {any} D @param {any} s */
+export const natGuidance = (D, s) => guidanceOf(D, s, HOOKS);
 
 /** A run key with what the step handled: compared, placed, checked, traced, proved, stored. @param {string} what @param {any} id @param {number[]} c */
 const tally = (what, id, ...c) => `nat|${what}|${id}|${c.join(':')}`;

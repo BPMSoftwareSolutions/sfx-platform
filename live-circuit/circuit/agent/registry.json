@@ -411,7 +411,8 @@
   "frontend/data/interface/build-native-project.v1.feature",
   "frontend/data/interface/read-native-rule.v1.feature",
   "frontend/data/interface/compare-native-results.v1.feature",
-  "frontend/data/interface/export-walkthrough-video.v1.feature"
+  "frontend/data/interface/export-walkthrough-video.v1.feature",
+  "frontend/data/interface/guide-walkthrough.v1.feature"
  ],
  "interfaceBindings": [
   "frontend/data/interface/converse-with-agent.v1.contract.json",
@@ -450,6 +451,7 @@
   "frontend/data/interface/read-native-rule.v1.contract.json",
   "frontend/data/interface/compare-native-results.v1.contract.json",
   "frontend/data/interface/export-walkthrough-video.v1.contract.json",
+  "frontend/data/interface/guide-walkthrough.v1.contract.json",
   "frontend/data/interface/page.binding.json"
  ],
  "interfaceContracts": {
@@ -579,6 +581,8 @@
   "compare-native-results-request.v1": "frontend/contracts/interface/compare-native-results-request.v1.schema.json",
   "native-comparison-reading.v1": "frontend/contracts/interface/native-comparison-reading.v1.schema.json",
   "export-walkthrough-video-request.v1": "frontend/contracts/interface/export-walkthrough-video-request.v1.schema.json",
-  "walkthrough-video-reading.v1": "frontend/contracts/interface/walkthrough-video-reading.v1.schema.json"
+  "walkthrough-video-reading.v1": "frontend/contracts/interface/walkthrough-video-reading.v1.schema.json",
+  "guide-walkthrough-request.v1": "frontend/contracts/interface/guide-walkthrough-request.v1.schema.json",
+  "walkthrough-guidance.v1": "frontend/contracts/interface/walkthrough-guidance.v1.schema.json"
  }
 }

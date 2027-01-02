@@ -63,6 +63,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Say what was read of the engineer's method, and what is left of it](../live-circuit/circuit/agent/frontend/data/interface/read-native-rule.v1.feature)
 - [Say whether the engineer's method and its circuit answer the same thing](../live-circuit/circuit/agent/frontend/data/interface/compare-native-results.v1.feature)
 - [Say what a walkthrough's video is written as, and that nothing left the machine](../live-circuit/circuit/agent/frontend/data/interface/export-walkthrough-video.v1.feature)
+- [Say what the walkthrough does next, and that it only ever does what was approved](../live-circuit/circuit/agent/frontend/data/interface/guide-walkthrough.v1.feature)
 
 ## Conversion and preview
 

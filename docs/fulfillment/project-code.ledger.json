@@ -2,21 +2,21 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "42d3b3010f7bc1d0bc434b8559883a28b03ef945",
+  "commit": "25f498bf7b7dd3d037236188808ba3bfebfd1205",
   "changed": [
    "docs/features.md",
-   "live-circuit/circuit/agent/frontend/contracts/interface/export-walkthrough-video-request.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/contracts/interface/walkthrough-video-reading.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/data/interface/export-walkthrough-video.v1.contract.json",
-   "live-circuit/circuit/agent/frontend/data/interface/export-walkthrough-video.v1.feature",
-   "live-circuit/circuit/agent/js/export-walkthrough-video.sej.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/guide-walkthrough-request.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/walkthrough-guidance.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/data/interface/guide-walkthrough.v1.contract.json",
+   "live-circuit/circuit/agent/frontend/data/interface/guide-walkthrough.v1.feature",
+   "live-circuit/circuit/agent/js/guide-walkthrough.sej.json",
    "live-circuit/circuit/agent/js/native-walk.js",
    "live-circuit/circuit/agent/js/native.js",
    "live-circuit/circuit/agent/registry.json",
    "live-circuit/circuit/web-assets.mjs",
    "tools/frontend-kernel/page/consumer-bases.mjs",
    "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
-   "tools/frontend-kernel/page/fixtures/consumers/export-walkthrough-video.json",
+   "tools/frontend-kernel/page/fixtures/consumers/guide-walkthrough.json",
    "tools/fulfillment/rules.json"
   ]
  },
@@ -219,6 +219,10 @@
      "sha256": "358d33b11ceaa1b893ebd5c62ede42c254323eb2e6f2c6725737f9edfd4dd715"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/guide-walkthrough.json",
+     "sha256": "7425ff4b9ad3ed98b4553fbe13ea5239b1c4bfd684fe87554b6ab7afa2ba9bf0"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/inference-model.json",
      "sha256": "6a6a3d97b86f65dce4963562a78e37a97f20661d3506eaa958c1986d1878331c"
     },
@@ -303,7 +307,7 @@
      "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
     }
    ],
-   "ok": 302,
+   "ok": 310,
    "failed": 0,
    "todo": 4
   }
@@ -650,6 +654,62 @@
    "consumer": "export-walkthrough-video",
    "clause": "/never/1",
    "id": "video-no-run",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "guide-walkthrough",
+   "clause": "/never/0",
+   "id": "guide-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "guide-walkthrough",
+   "clause": "/then/0",
+   "id": "guide-names-its-controls",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "guide-walkthrough",
+   "clause": "/then/1",
+   "id": "guide-waits-for-the-screen",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "guide-walkthrough",
+   "clause": "/then/2",
+   "id": "guide-as-the-engineer-says",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "guide-walkthrough",
+   "clause": "/then/3",
+   "id": "guide-result-names-each-step",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "guide-walkthrough",
+   "clause": "/never/1",
+   "id": "guide-inside-the-list",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "guide-walkthrough",
+   "clause": "/never/2",
+   "id": "guide-runs-nothing-live",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "guide-walkthrough",
+   "clause": "/never/3",
+   "id": "guide-holds-no-value",
    "result": "ok"
   },
   {

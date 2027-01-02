@@ -128,6 +128,11 @@
       "says": "The design's own recording written as a video, the page handing the producer its chapters, its settings, the files the export writes and the files written, and taking the video from it (consumer-bases.mjs, producerOf). The starting state is the engineer still choosing what to capture, with nothing recorded and nothing written, so no unchanged case hands it across.",
       "crosses": []
     },
+    "guide": {
+      "injects": ["design-state"],
+      "says": "What the design's own walkthrough agent does next, the page handing the guide the walkthrough's steps, the steps already made, whatever control holds it, the approved list and the count of live runs, and taking the next step and the end from it (consumer-bases.mjs, guideOf). The starting state is the engineer still choosing how much the agent does, with nothing approved, so no unchanged case hands it across.",
+      "crosses": []
+    },
     "walker": {
       "injects": ["design-state"],
       "says": "One step of the design's own walkthrough made through the page's own hooks, the step held to walkthrough-step.v1 and the answer to walkthrough-observation.v1 (consumer-bases.mjs, walkerOf).",
