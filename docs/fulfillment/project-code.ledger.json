@@ -2,20 +2,20 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "027b60cb68e27edd3fddc695266514a7ae0924b2",
+  "commit": "1024c83257fbb8991bf053dd37f39e056a0610da",
   "changed": [
    "docs/features.md",
-   "live-circuit/circuit/agent/frontend/contracts/interface/native-rule-reading.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/contracts/interface/read-native-rule-request.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/data/interface/read-native-rule.v1.contract.json",
-   "live-circuit/circuit/agent/frontend/data/interface/read-native-rule.v1.feature",
+   "live-circuit/circuit/agent/frontend/contracts/interface/compare-native-results-request.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/native-comparison-reading.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/data/interface/compare-native-results.v1.contract.json",
+   "live-circuit/circuit/agent/frontend/data/interface/compare-native-results.v1.feature",
+   "live-circuit/circuit/agent/js/compare-native-results.sej.json",
    "live-circuit/circuit/agent/js/native.js",
-   "live-circuit/circuit/agent/js/read-native-rule.sej.json",
    "live-circuit/circuit/agent/registry.json",
    "live-circuit/circuit/web-assets.mjs",
    "tools/frontend-kernel/page/consumer-bases.mjs",
    "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
-   "tools/frontend-kernel/page/fixtures/consumers/read-native-rule.json",
+   "tools/frontend-kernel/page/fixtures/consumers/compare-native-results.json",
    "tools/fulfillment/rules.json"
   ]
  },
@@ -206,6 +206,10 @@
      "sha256": "87d4adfb7c7b0ec65b873a75350cf20a9f18d4ee7aeda3a470cea99f3c2ad5f5"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/compare-native-results.json",
+     "sha256": "a9989be96128e713ebfeecd9fb6795b1b4dea49428d7aabb988a334ad90fab9a"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/compile-gherkin.json",
      "sha256": "c39456e3b58a5edbcf418cb3bbfa8ce7f88f8663937fb612049637ce603448fb"
     },
@@ -294,7 +298,7 @@
      "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
     }
    ],
-   "ok": 289,
+   "ok": 296,
    "failed": 0,
    "todo": 4
   }
@@ -501,6 +505,55 @@
    "consumer": "build-native-project",
    "clause": "/never/0",
    "id": "builder-own-files",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compare-native-results",
+   "clause": "/never/0",
+   "id": "cmp-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compare-native-results",
+   "clause": "/then/0",
+   "id": "cmp-every-case",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compare-native-results",
+   "clause": "/then/1",
+   "id": "cmp-parts",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compare-native-results",
+   "clause": "/then/2",
+   "id": "cmp-names-the-pair",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compare-native-results",
+   "clause": "/never/0",
+   "id": "cmp-no-free-pass",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compare-native-results",
+   "clause": "/never/1",
+   "id": "cmp-kept-moved-on",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "compare-native-results",
+   "clause": "/never/1",
+   "id": "cmp-stale",
    "result": "ok"
   },
   {

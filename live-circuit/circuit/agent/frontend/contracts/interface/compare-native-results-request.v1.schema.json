@@ -1,0 +1,142 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/compare-native-results-request.v1.json",
+ "title": "Say whether the engineer's method and its circuit answer the same thing: what is asked",
+ "description": "What is given when the method and its circuit are compared on every case and at every boundary.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "capability",
+  "native",
+  "revision",
+  "stands",
+  "ran",
+  "kept",
+  "probes"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "compare-native-results-request.v1"
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+   "maxLength": 250,
+   "description": "The capability the rule is being published as, by its identity."
+  },
+  "native": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The method the two were run on, by digest."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The circuit the two were run on, by digest."
+  },
+  "stands": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "native",
+    "revision"
+   ],
+   "properties": {
+    "native": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   },
+   "description": "The method and the circuit as they stand now, each by digest."
+  },
+  "ran": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 400,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "native",
+     "sej",
+     "probe"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "native": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 80
+     },
+     "sej": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 80
+     },
+     "expect": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 80
+     },
+     "probe": {
+      "type": "boolean"
+     },
+     "pointer": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 200
+     },
+     "line": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 1
+     }
+    }
+   },
+   "description": "Each input the two were run on: what the method answered, what the circuit answered, the outcome the case expects, and, where they part, the pointer and line of the condition."
+  },
+  "kept": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   },
+   "description": "Each case the circuit holds, by its label."
+  },
+  "probes": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   },
+   "description": "Each input either side of a number a condition compares that no case holds, by its label."
+  }
+ }
+}

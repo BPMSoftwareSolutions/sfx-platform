@@ -1,0 +1,70 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "compare-native-results",
+  "about": "The engineer's method compared with the circuit read out of it (live-circuit/circuit/agent/js/compare-native-results.sej.json, from frontend/data/interface/compare-native-results.v1.feature): the release scene played to a beat, the comparison held to native-comparison.v1 (consumer-bases.mjs, comparerOf). Five guards earn the labels: every case the circuit holds and every boundary no case holds is among those the two were run on, every case they part on names both answers and a pointer that is in the circuit, the answer names the exact pair it was run on and says whether that pair stands, the number it says agreed is the number worked out here from both answers and each case's own expectation, and a case neither one answers is not among them. A case ends on the scene's success once the revision is approved, else on COMPARED, PARTED or STALE as the comparer answers.",
+  "fixtures": [
+    {
+      "id": "cmp-base",
+      "label": "The method and its circuit agree on the two cases the circuit holds",
+      "clause": "/never/0",
+      "scene": "release",
+      "subject": "comparer",
+      "change": {},
+      "expect": "COMPARED"
+    },
+    {
+      "id": "cmp-every-case",
+      "label": "Every case the circuit holds and every boundary no case holds was run on both",
+      "clause": "/then/0",
+      "scene": "release",
+      "subject": "comparer",
+      "change": { "beat": "approve-revision" },
+      "expect": "PUBLISHED"
+    },
+    {
+      "id": "cmp-parts",
+      "label": "At the boundary the method misses, the case, both answers and the condition's pointer are named",
+      "clause": "/then/1",
+      "scene": "release",
+      "subject": "comparer",
+      "change": { "beat": "find-mismatch" },
+      "expect": "PARTED"
+    },
+    {
+      "id": "cmp-names-the-pair",
+      "label": "The answer names the exact method and the exact circuit it was run on",
+      "clause": "/then/2",
+      "scene": "release",
+      "subject": "comparer",
+      "change": { "beat": "release-savings" },
+      "expect": "PUBLISHED"
+    },
+    {
+      "id": "cmp-no-free-pass",
+      "label": "The number that agreed is the number both answered the same, as each case expects, and no other",
+      "clause": "/never/0",
+      "scene": "release",
+      "subject": "comparer",
+      "change": { "beat": "approve-revision" },
+      "expect": "PUBLISHED"
+    },
+    {
+      "id": "cmp-kept-moved-on",
+      "label": "Keeping the boundary as a case moves the circuit on, and the comparison holds for it no longer",
+      "clause": "/never/1",
+      "scene": "release",
+      "subject": "comparer",
+      "change": { "beat": "retain-mismatch" },
+      "expect": "STALE"
+    },
+    {
+      "id": "cmp-stale",
+      "label": "With the boundary put right too, the comparison holds for neither the method nor the circuit that stands",
+      "clause": "/never/1",
+      "scene": "release",
+      "subject": "comparer",
+      "change": { "beat": "block-stale" },
+      "expect": "STALE"
+    }
+  ]
+}

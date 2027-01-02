@@ -409,7 +409,8 @@
   "frontend/data/interface/hold-recording.v1.feature",
   "frontend/data/interface/open-project-in-language.v1.feature",
   "frontend/data/interface/build-native-project.v1.feature",
-  "frontend/data/interface/read-native-rule.v1.feature"
+  "frontend/data/interface/read-native-rule.v1.feature",
+  "frontend/data/interface/compare-native-results.v1.feature"
  ],
  "interfaceBindings": [
   "frontend/data/interface/converse-with-agent.v1.contract.json",
@@ -446,6 +447,7 @@
   "frontend/data/interface/open-project-in-language.v1.contract.json",
   "frontend/data/interface/build-native-project.v1.contract.json",
   "frontend/data/interface/read-native-rule.v1.contract.json",
+  "frontend/data/interface/compare-native-results.v1.contract.json",
   "frontend/data/interface/page.binding.json"
  ],
  "interfaceContracts": {
@@ -571,6 +573,8 @@
   "build-native-project-request.v1": "frontend/contracts/interface/build-native-project-request.v1.schema.json",
   "native-build-reading.v1": "frontend/contracts/interface/native-build-reading.v1.schema.json",
   "read-native-rule-request.v1": "frontend/contracts/interface/read-native-rule-request.v1.schema.json",
-  "native-rule-reading.v1": "frontend/contracts/interface/native-rule-reading.v1.schema.json"
+  "native-rule-reading.v1": "frontend/contracts/interface/native-rule-reading.v1.schema.json",
+  "compare-native-results-request.v1": "frontend/contracts/interface/compare-native-results-request.v1.schema.json",
+  "native-comparison-reading.v1": "frontend/contracts/interface/native-comparison-reading.v1.schema.json"
  }
 }

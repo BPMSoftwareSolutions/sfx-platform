@@ -118,6 +118,11 @@
       "says": "A rule read out of the design's own method, the page handing the reader's branches, statements and blank lines to the circuit and taking the reading from it (consumer-bases.mjs, extractorOf). The starting state is the engineer still writing the method, with nothing read, so no unchanged case hands it across.",
       "crosses": []
     },
+    "comparer": {
+      "injects": ["design-state"],
+      "says": "The design's own method compared with the circuit read out of it, the page handing the comparer each input the two were run on, what each answered, the cases and boundaries it had to cover and the pair as it stands, and taking the comparison from it (consumer-bases.mjs, comparerOf). The starting state holds a comparison of the method as it stood, and the scene ends only once the revision is approved, so no unchanged case hands it across.",
+      "crosses": []
+    },
     "walker": {
       "injects": ["design-state"],
       "says": "One step of the design's own walkthrough made through the page's own hooks, the step held to walkthrough-step.v1 and the answer to walkthrough-observation.v1 (consumer-bases.mjs, walkerOf).",

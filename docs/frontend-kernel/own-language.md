@@ -32,7 +32,8 @@ says what each one is.
 | Have the estate read your files, instead of the page's own kernel | `resolve-language-service`, already written and proven as [one circuit](../../live-circuit/circuit/agent/js/resolve-language-service.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature). The page reads through it today on the frontend kernel, and the estate declares it since 2027-01-02 ([the record](../maintenance/resolve-language-service-2027-01-02.md)); the need reports unserved until a caller can reach it there, because the experience contract kinds it a backend capability | estate |
 | Build your code | `build-native-project`. What a build is of and whether it holds is written and proven as [one circuit](../../live-circuit/circuit/agent/js/build-native-project.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/build-native-project.v1.feature), and `natDocs` takes its answer since 2027-01-02: the source as it stands under one digest, the capability revision the client calls, a build the source has moved past answered `STALE`, a binding that left something missing answered `BLOCKED`, and no call to build against answered `UNBOUND`. Its one unproven clause is the gap below | sfx-platform |
 | Ask for one live run and approve it | `admit-capability-run`, written and proven as [one circuit](../../live-circuit/circuit/agent/js/admit-capability-run.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/admit-capability-run.v1.feature), and run by the page itself on the frontend kernel since 2027-01-02: **served**. What is still to come is the product's own admission (`POST /runs`), which is why the receipt says `simulated` | sfx-platform |
-| Turn a rule in your code into a capability, or compare one that exists with your rule | `read-native-rule`, then `compare-native-results` | API catalogue |
+| Turn a rule in your code into a capability | `read-native-rule`. What the reading says is written and proven as [one circuit](../../live-circuit/circuit/agent/js/read-native-rule.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/read-native-rule.v1.feature), and `natDocs` and `natResult` take its answer since 2027-01-02: each branch read at its line and pointer, each left unread at the exact columns the reader stopped at with why, every line between the method's first and its last accounted for exactly once, and the contribute scene ending `UNREAD` while a branch is unread instead of the page writing `EXTRACTED` over it | API catalogue |
+| Compare your method with the circuit read out of it | `compare-native-results`. What the comparison says is written and proven as [one circuit](../../live-circuit/circuit/agent/js/compare-native-results.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/compare-native-results.v1.feature), and `natDocs` takes its answer since 2027-01-02, `verifiedNow` with it: every case the circuit holds and every boundary no case holds covered, a case neither side answers never counted as a pass, and a comparison whose method or circuit has moved on answered `STALE`. Its one clause no success can reach is the gap below | API catalogue |
 | Have an agent do the work while you watch | `guide-walkthrough`. Its page walker, `walk-page`, is written and proven as [one circuit](../../live-circuit/circuit/agent/js/walk-page.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/walk-page.v1.feature) and run by the page itself on the frontend kernel since 2027-01-02: **served**. The agent that hands it each step is not | sfx-platform |
 | Record it and write a video | `record-walkthrough`, then `export-walkthrough-video`. What the recording holds is written and proven as [one circuit](../../live-circuit/circuit/agent/js/hold-recording.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/hold-recording.v1.feature) and the page reads through it, but the browser's own capture is a gap named below | sfx-platform |
 
@@ -49,6 +50,20 @@ declare.
 Closing it is one more member on that finding, declared where `binding-change.v1` is generated, and then one fixture
 here. Nothing else changes: the circuit already names the file, and the rule that picks the first finding would pick its
 line with it.
+
+### The clause only a parting can show
+
+`compare-native-results`’s contract says that where the two part, the case, both answers and the condition’s pointer are
+named. The release scene has one success, `PUBLISHED`, and it is reached only once the engineer has kept the boundary as
+a case, put the method right and verified again — which is to say only once the two agree everywhere. So no case that
+ends in that success carries a parting for the clause to be read off, and the gate reports it UNPROVEN with “only
+refusals reach it, and a refusal proves only the refusal”.
+
+That report is right, and it is not a missing guard. `comparerOf` checks the naming on every case it runs — both answers
+present and a pointer that resolves in the circuit — and the fixture at `find-mismatch` reaches the parting itself,
+ending `PARTED` with the boundary named. What a refusal cannot do is stand in for a success, and nothing here pretends
+otherwise. The clause closes when the experience gives the release scene a success the engineer reaches while a parting
+still stands, or when the design moves the clause to a scene that has one.
 
 ### The gap behind the recording
 

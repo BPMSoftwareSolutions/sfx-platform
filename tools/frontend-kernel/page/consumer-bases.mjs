@@ -52,7 +52,7 @@ import BUILD_MANIFEST from '../../../live-circuit/circuit/agent/frontend/contrac
 import { commandsOf as assemblerCommands, designRequest } from '../../../docs/coding-agent/assemble-software/command.mjs';
 import { runCommand, runLeaf } from '../../../docs/coding-agent/verify-circuit-coverage/leaf.mjs';
 import { program as gherkinLeaf } from '../../../docs/coding-agent/compile-gherkin/parse.mjs';
-import { fileOf as nativeFile, filesOf as nativeFiles, namesOf, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, put, readRule, ruleKey, ruleSource, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
+import { fileOf as nativeFile, filesOf as nativeFiles, namesOf, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, put, readRule, ruleKey, ruleSource, sourceContext, sourceRevision, verifiedNow, comparisonOf } from '../../../live-circuit/circuit/agent/js/native.js';
 import NATIVE_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-request.v1.schema.json' with { type: 'json' };
 import NATIVE_CONTEXT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-source-context.v1.schema.json' with { type: 'json' };
 import NATIVE_BUILD from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-build.v1.schema.json' with { type: 'json' };
@@ -64,6 +64,7 @@ import RUN_ADMISSION from '../../../live-circuit/circuit/agent/frontend/contract
 import REC_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/recording-request.v1.schema.json' with { type: 'json' };
 import RECORDING from '../../../live-circuit/circuit/agent/frontend/contracts/flow/recording.v1.schema.json' with { type: 'json' };
 import RULE_READING from '../../../live-circuit/circuit/agent/frontend/contracts/flow/rule-reading.v1.schema.json' with { type: 'json' };
+import COMPARISON from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-comparison.v1.schema.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 // The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
@@ -856,7 +857,7 @@ async function serviceOf({ scene, change }) {
 
 // ------------------------------------------------------------------ the walkthrough, the live run and the recording
 
-const FLOW = { project: inlined(NATIVE_REQUEST), reading: inlined(RULE_READING), built: inlined(NATIVE_BUILD), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
+const FLOW = { project: inlined(NATIVE_REQUEST), reading: inlined(RULE_READING), comparison: inlined(COMPARISON), built: inlined(NATIVE_BUILD), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
 /** The scene played to a beat, then the presses a change names made through the page's own hooks. @param {string} scene @param {any} change */
 function played(scene, change) {
   const beats = beatsOf(D.scenes[scene]), i = change.beat ? beats.findIndex((/** @type {any} */ b) => b.id === change.beat) : 0;
@@ -971,6 +972,43 @@ async function extractorOf({ scene, change }) {
 }
 
 /**
+ * The engineer's method compared with its circuit (compare-native-results, whose rules are compare-native-results.v1): the release scene
+ * played to a beat. What the comparison says is held to native-comparison.v1, so an unchanged case crosses its handoff with the
+ * workspace's own product. Five guards earn the labels: every case the circuit holds and every boundary input no case holds is among
+ * those the two were run on, every case they part on names both answers and a pointer that resolves in the circuit, the answer names the
+ * exact method and circuit it was run on and says whether those are the ones that stand, the number it says agreed is the number worked
+ * out here from both answers and each case's own expectation, and a case neither one answers is not among them.
+ */
+async function comparerOf({ scene, change }) {
+  const s = played(scene, change), n = s.nat;
+  if (!n.compared) throw Error('NOTHING_COMPARED');
+  const docs = natDocs(D, s), c = n.compared, v = docs.comparison, src = ruleSource(D, n);
+  holding(docs, [['comparison', FLOW.comparison, 'NATIVE_COMPARISON_INVALID']]);
+  // Both were run on every case the circuit holds and at every boundary input no case holds.
+  const labels = v.cases.map((/** @type {any} */ y) => y.label);
+  for (const l of [...(c.kept ?? []), ...(c.probes ?? [])]) if (!labels.includes(l)) throw Error('NOT_RUN_ON: ' + l);
+  if (v.cases.length !== c.rows.length) throw Error('ANOTHER_COUNT_COMPARED');
+  // Where the two part, the case names what each answered and the pointer of the condition they part at, and that condition is there.
+  for (const y of v.cases.filter((/** @type {any} */ z) => !z.agree)) {
+    if (!y.pointer) throw Error('PARTED_WITHOUT_A_POINTER: ' + y.label);
+    if (nodeAt(src, y.pointer) === undefined) throw Error('POINTER_NOT_IN_THE_CIRCUIT: ' + y.label);
+    if (y.native === undefined || y.sej === undefined) throw Error('PARTED_WITHOUT_BOTH_ANSWERS: ' + y.label);
+  }
+  // It names the exact method and circuit it was run on, and says whether those are the ones that stand.
+  if (v.native !== c.native || v.revision !== c.revision) throw Error('ANOTHER_PAIR_NAMED');
+  const now = v.native === sha256(/** @type {any} */ (nativeFile(D, n, ruleKey(D))).text) && v.revision === sourceRevision(src);
+  if (verifiedNow(D, n) !== now) throw Error('CARRIED_OVER_TO_ANOTHER_REVISION');
+  // A case neither one answers agrees with nothing: the number that agreed is worked out from both answers and each case's expectation.
+  const agreed = c.rows.filter((/** @type {any} */ y) => y.native !== null && y.native === y.sej && (y.expect == null || y.sej === y.expect)).length;
+  for (const y of c.rows) if (y.native === null && y.sej === null && v.cases.find((/** @type {any} */ z) => z.label === y.label)?.agree) throw Error('UNANSWERED_COUNTED_AS_A_PASS: ' + y.label);
+  const end = docs.receipt ? nativeEnd(D, s) : null, first = v.cases.find((/** @type {any} */ y) => !y.agree);
+  const said = comparisonOf(D, n, c);
+  if (said.agreed !== agreed) throw Error('ANOTHER_NUMBER_AGREED');
+  return { answer: { status: end ? end.status : said.status, holds: v.holds, agreed, compared: v.cases.length, current: said.current,
+    parted: first?.label ?? null, reason: null } };
+}
+
+/**
  * One step of a walkthrough made on the page (walk-page): the scene played to a beat, then the walkthrough's own presses, so each step goes
  * through the hooks a person presses. The step the agent hands over is held to walkthrough-step.v1 and the answer to
  * walkthrough-observation.v1, so an unchanged case crosses each handoff with the walkthrough agent's own product. Three guards earn the
@@ -1066,7 +1104,7 @@ const atOf = (i) => D.native.walk.steps.slice(0, i).reduce((/** @type {number} *
 
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
 export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
-  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, extractor: extractorOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, extractor: extractorOf, comparer: comparerOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

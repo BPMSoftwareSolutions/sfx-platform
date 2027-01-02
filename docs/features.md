@@ -61,6 +61,7 @@ For publication status and observed results, consult the corresponding guide and
 - [Open a project in the language it is written in](../live-circuit/circuit/agent/frontend/data/interface/open-project-in-language.v1.feature)
 - [Build the client the engineer wrote](../live-circuit/circuit/agent/frontend/data/interface/build-native-project.v1.feature)
 - [Say what was read of the engineer's method, and what is left of it](../live-circuit/circuit/agent/frontend/data/interface/read-native-rule.v1.feature)
+- [Say whether the engineer's method and its circuit answer the same thing](../live-circuit/circuit/agent/frontend/data/interface/compare-native-results.v1.feature)
 
 ## Conversion and preview
 

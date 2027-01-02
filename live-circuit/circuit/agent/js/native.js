@@ -43,6 +43,7 @@ const { holdRecording } = await openSej('agent/js/hold-recording.sej.json');
 const { openProjectInLanguage } = await openSej('agent/js/open-project-in-language.sej.json');
 const { buildNativeProject } = await openSej('agent/js/build-native-project.sej.json');
 const { readNativeRule } = await openSej('agent/js/read-native-rule.sej.json');
+const { compareNativeResults } = await openSej('agent/js/compare-native-results.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -397,12 +398,24 @@ function probesOf(D, src, x) {
 /** The native rule beside its circuit on every case and at every boundary no case holds, and the first condition the two part at. @param {any} D @param {any} n */
 export function compareOf(D, n) {
   const src = ruleSource(D, n), key = ruleKey(D), text = /** @type {any} */ (fileOf(D, n, key)).text, x = readRule(D, text), P = D.language.profiles[R(D).language];
-  const rows = [...casesOf(src), ...probesOf(D, src, x)].map((/** @type {any} */ f) => { const sej = runOf(D, src, f).outcome, native = nativeOf(D, x, f.given), agree = sej === native; const off = agree ? null : x.branches.find((/** @type {any} */ b) => b.tree && (valueOf(b.tree, P, f.given) === true) !== (b.id === sej)); return { label: f.label, given: f.given, native, sej, expect: f.expect?.outcome ?? sej, probe: !f.expect, agree: agree && (!f.expect || sej === f.expect.outcome), pointer: off ? pointerOf(src, off.id) : null, line: off?.line ?? null }; });
-  return { revision: sourceRevision(src), native: sha256(text), rows, holds: rows.every((r) => r.agree) };
+  // The cases the circuit holds and the boundary inputs no case holds are named apart, so the comparer can say what it was not run on.
+  const kept = casesOf(src), probes = probesOf(D, src, x);
+  const rows = [...kept, ...probes].map((/** @type {any} */ f) => { const sej = runOf(D, src, f).outcome, native = nativeOf(D, x, f.given), agree = sej === native; const off = agree ? null : x.branches.find((/** @type {any} */ b) => b.tree && (valueOf(b.tree, P, f.given) === true) !== (b.id === sej)); return { label: f.label, given: f.given, native, sej, expect: f.expect?.outcome ?? sej, probe: !f.expect, agree: agree && (!f.expect || sej === f.expect.outcome), pointer: off ? pointerOf(src, off.id) : null, line: off?.line ?? null }; });
+  return { revision: sourceRevision(src), native: sha256(text), rows, holds: rows.every((r) => r.agree), kept: kept.map((/** @type {any} */ f) => f.label), probes: probes.map((/** @type {any} */ f) => f.label) };
+}
+// @capability:compare-native-results.v1 @scenario:compare-results @scenario:find-mismatch @scenario:verify-again @scenario:block-stale @scenario:answer-nothing @scenario:cover-every-case
+/** What the comparison says, by the circuit's own rule: the page hands it each input the two were run on, what each answered, the cases
+ * and boundaries it had to cover, and the method and circuit as they stand. @param {any} D @param {any} n @param {any} c the kept comparison */
+export function comparisonOf(D, n, c) {
+  const bare = (/** @type {string} */ d) => String(d).replace(/^sha256:/, '');
+  return compareNativeResults(R(D).identity, bare(c.native), bare(c.revision),
+    { native: bare(sha256(/** @type {any} */ (fileOf(D, n, ruleKey(D))).text)), revision: bare(sourceRevision(ruleSource(D, n))) },
+    c.rows.map((/** @type {any} */ y) => ({ label: y.label, native: y.native, sej: y.sej, expect: y.expect ?? null, probe: y.probe, pointer: y.pointer, line: y.line })),
+    c.kept ?? [], c.probes ?? []);
 }
 // @capability:publish-native-rule.v1 @scenario:block-stale @scenario:verify-again
-/** Is the comparison kept of the rule as it stands now. @param {any} D @param {any} n */
-export const verifiedNow = (D, n) => !!n.verified && n.verified.revision === sourceRevision(ruleSource(D, n)) && n.verified.native === sha256(/** @type {any} */ (fileOf(D, n, ruleKey(D))).text);
+/** Is the comparison kept of the rule as it stands now: the comparer's own answer, never the page's. @param {any} D @param {any} n */
+export const verifiedNow = (D, n) => !!n.verified && !!n.compared && comparisonOf(D, n, n.compared).current;
 // @capability:contribute-native-rule.v1 @scenario:compare-reuse
 /** Another capability tried on the rule's cases: what it asks for that a case doesn't hold. @param {any} D @param {any} n */
 export function reuseOf(D, n) {
@@ -729,7 +742,8 @@ export function natDocs(D, s) {
     const g = readingOf(D, n, x, src);
     out.reading = { contractId: C.reading, file: g.file, native: `sha256:${g.native}`, capability: g.capability, revision: `sha256:${g.revision}`, read: g.read, unread: g.unread, stays: g.stays };
   }
-  if (n.compared) out.comparison = { contractId: C.comparison, capability: R(D).identity, revision: n.compared.revision, native: n.compared.native, cases: n.compared.rows.map((/** @type {any} */ y) => ({ label: y.label, native: y.native, sej: y.sej, agree: y.agree, ...(y.pointer ? { pointer: y.pointer } : {}) })), holds: n.compared.holds };
+  // What the comparison says — which cases agree, where the two part, and whether it still holds — is the comparer's answer.
+  if (n.compared) { const v = comparisonOf(D, n, n.compared); out.comparison = { contractId: C.comparison, capability: v.capability, revision: `sha256:${v.revision}`, native: `sha256:${v.native}`, cases: v.cases.map((/** @type {any} */ y) => ({ label: y.label, native: y.native || null, sej: y.sej || null, agree: y.agree, ...(y.pointer ? { pointer: y.pointer } : {}) })), holds: v.holds }; }
   if (n.approving || n.receipt) out.publicationRequest = { contractId: C.publicationRequest, capability: R(D).identity, version: R(D).version, revision: n.receipt?.revision ?? n.verified.revision, scope: R(D).authority.publishes };
   if (n.receipt) out.receipt = { contractId: C.receipt, capability: R(D).identity, version: n.receipt.version, revision: n.receipt.revision, at: n.receipt.at, cases: n.receipt.cases, simulated: true };
   if (here && e?.rule && n.chosen[here.id] === n.sel) out.reuseRequest = { contractId: C.reuseRequest, project: here.id, language: here.language, capability: e.identity, revision: heldRevision(D, n, e) };

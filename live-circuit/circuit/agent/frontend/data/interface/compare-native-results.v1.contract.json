@@ -1,0 +1,69 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "The method and its circuit are run on every case the circuit holds and at the inputs either side of every number a condition compares. A case both answer the same way, and the same way its own expected outcome names, agrees. Where they part, the case is named with what each answered and the pointer of the condition they part at. A case neither one answers agrees with nothing: it is never counted as a pass. The answer names the exact method and the exact circuit it was run on, and once either has moved on it holds for neither.",
+ "feature": "frontend/data/interface/compare-native-results.v1.feature",
+ "service": {
+  "id": "compare-native-results",
+  "title": "Say whether the engineer's method and its circuit answer the same thing",
+  "consumer": "An engineer about to publish a rule I wrote as a capability",
+  "goal": "I publish a circuit that answers what my code answers, and nothing else.",
+  "surface": "The code workspace of Project code, beside the engineer's method and its circuit, while they verify before publishing.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Result comparer.",
+    "by": [
+     "compare-native-results"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It decides what the comparison says, from what each side answered on each input. It runs nothing itself: the answers, the cases the circuit holds and the boundary inputs are handed to it."
+ },
+ "consumers": [
+  {
+   "id": "compare-native-results",
+   "word": "Result comparer",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "compare-native-results-request.v1"
+   ],
+   "produces": [
+    "native-comparison-reading.v1"
+   ],
+   "serves": [
+    "compare-results",
+    "find-mismatch",
+    "verify-again",
+    "block-stale",
+    "answer-nothing",
+    "cover-every-case"
+   ],
+   "given": [
+    "a method and the circuit read out of it, and the cases the circuit holds",
+    "a boundary the method gets wrong that no case holds",
+    "a case was kept and the boundary put right, and both were run again",
+    "a case was kept, so the circuit is not the one the two were run on",
+    "an input the method falls through and the circuit refuses",
+    "a case the circuit holds that is not among those the two were run on"
+   ],
+   "when": [
+    "the method and its circuit are compared on every case and at every boundary"
+   ],
+   "then": [
+    "Say which case the circuit holds, and which boundary input, was not among those the two were run on.",
+    "Say of each input whether the two agree on it, whether neither answered it, and whether either has moved on.",
+    "Say what the comparison is: held, parted, unanswered, uncovered, or of a method or circuit that has moved on.",
+    "Answer the comparison, naming the exact method and circuit it holds for and where the two part."
+   ],
+   "never": [
+    "count a case neither one answers as a pass",
+    "carry a result over to another revision"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

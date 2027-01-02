@@ -1,0 +1,1755 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/compare-native-results.sej.json",
+  "feature": "agent/frontend/data/interface/compare-native-results.v1.feature",
+  "module": {
+    "sources": {
+      "compare-native-results": {
+        "id": "compare-native-results",
+        "intent": "The method and its circuit are run on every case the circuit holds and at the inputs either side of every number a condition compares. A case both answer the same way, and the same way its own expected outcome names, agrees. Where they part, the case is named with what each answered and the pointer ",
+        "given": [
+          {
+            "name": "capability",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+              "maxLength": 250
+            }
+          },
+          {
+            "name": "native",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "revision",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "stands",
+            "type": "object",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "native",
+                "revision"
+              ],
+              "properties": {
+                "native": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "revision": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          {
+            "name": "ran",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 400,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "native",
+                  "sej",
+                  "probe"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "native": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[A-Z][A-Z0-9_]*$",
+                    "maxLength": 80
+                  },
+                  "sej": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[A-Z][A-Z0-9_]*$",
+                    "maxLength": 80
+                  },
+                  "expect": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[A-Z][A-Z0-9_]*$",
+                    "maxLength": 80
+                  },
+                  "probe": {
+                    "type": "boolean"
+                  },
+                  "pointer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "line": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "kept",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          },
+          {
+            "name": "probes",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "asked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "labels": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "ran"
+                  },
+                  "as": "r",
+                  "value": {
+                    "op": "path",
+                    "from": "r",
+                    "path": "label"
+                  }
+                },
+                "missing": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "kept"
+                  },
+                  "as": "l",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "from": "labels",
+                        "path": ""
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "l",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "unprobed": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "probes"
+                  },
+                  "as": "l",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "from": "labels",
+                        "path": ""
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "l",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "labels": {
+                    "op": "path",
+                    "from": "labels",
+                    "path": ""
+                  },
+                  "missing": {
+                    "op": "path",
+                    "from": "missing",
+                    "path": ""
+                  },
+                  "unprobed": {
+                    "op": "path",
+                    "from": "unprobed",
+                    "path": ""
+                  },
+                  "count": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "ran"
+                    }
+                  },
+                  "cases": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "ran"
+                      },
+                      "as": "r",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "probe"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  "probed": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "ran"
+                      },
+                      "as": "r",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "probe"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "checked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "rows": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "ran"
+                  },
+                  "as": "r",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "label": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "label"
+                      },
+                      "native": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "native"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": null
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": ""
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "native"
+                        }
+                      },
+                      "sej": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "sej"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": null
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": ""
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "sej"
+                        }
+                      },
+                      "probe": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "probe"
+                      },
+                      "pointer": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "pointer"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": null
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": ""
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "pointer"
+                        }
+                      },
+                      "agrees": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "native"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": null
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": false
+                          },
+                          "else": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "native"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "sej"
+                            }
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "expect"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "sej"
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "expect"
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": true
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "none": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "native"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": null
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "sej"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": null
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      }
+                    }
+                  }
+                },
+                "parted": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "agrees"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "silent": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "none"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  }
+                },
+                "first": {
+                  "op": "slice",
+                  "value": {
+                    "op": "path",
+                    "from": "parted",
+                    "path": ""
+                  },
+                  "from": {
+                    "op": "literal",
+                    "value": 0
+                  },
+                  "to": {
+                    "op": "literal",
+                    "value": 1
+                  }
+                },
+                "stale": {
+                  "op": "equals",
+                  "left": {
+                    "op": "equals",
+                    "left": {
+                      "op": "json-canonical",
+                      "value": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "path",
+                            "path": "stands.native"
+                          },
+                          {
+                            "op": "path",
+                            "path": "stands.revision"
+                          }
+                        ]
+                      }
+                    },
+                    "right": {
+                      "op": "json-canonical",
+                      "value": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "path",
+                            "path": "native"
+                          },
+                          {
+                            "op": "path",
+                            "path": "revision"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "rows": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "parted": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "parted",
+                      "path": ""
+                    }
+                  },
+                  "silent": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "silent",
+                      "path": ""
+                    }
+                  },
+                  "agreed": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "from": "rows",
+                        "path": ""
+                      },
+                      "as": "r",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "agrees"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      }
+                    }
+                  },
+                  "stale": {
+                    "op": "path",
+                    "from": "stale",
+                    "path": ""
+                  },
+                  "label": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "r",
+                      "value": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "label"
+                      }
+                    }
+                  },
+                  "was": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "r",
+                      "value": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "native"
+                      }
+                    }
+                  },
+                  "is": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "r",
+                      "value": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "sej"
+                      }
+                    }
+                  },
+                  "pointer": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "first",
+                        "path": ""
+                      },
+                      "as": "r",
+                      "value": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "pointer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "add",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "asked.missing"
+                        }
+                      },
+                      "right": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "asked.unprobed"
+                        }
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "UNCOVERED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "checked.stale"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "STALE"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "path",
+                          "path": "checked.silent"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "UNANSWERED"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "path",
+                            "path": "checked.parted"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "PARTED"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "COMPARED"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "holds": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "checked.parted"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "native-comparison-reading.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "capability": {
+                  "op": "path",
+                  "path": "capability"
+                },
+                "native": {
+                  "op": "path",
+                  "path": "native"
+                },
+                "revision": {
+                  "op": "path",
+                  "path": "revision"
+                },
+                "cases": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "checked.rows"
+                  },
+                  "as": "r",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "label": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "label"
+                      },
+                      "native": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "native"
+                      },
+                      "sej": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "sej"
+                      },
+                      "agree": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "agrees"
+                      },
+                      "pointer": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "pointer"
+                      }
+                    }
+                  }
+                },
+                "holds": {
+                  "op": "path",
+                  "path": "made.holds"
+                },
+                "agreed": {
+                  "op": "path",
+                  "path": "checked.agreed"
+                },
+                "compared": {
+                  "op": "path",
+                  "path": "asked.count"
+                },
+                "probed": {
+                  "op": "path",
+                  "path": "asked.probed"
+                },
+                "label": {
+                  "op": "path",
+                  "path": "checked.label"
+                },
+                "was": {
+                  "op": "path",
+                  "path": "checked.was"
+                },
+                "is": {
+                  "op": "path",
+                  "path": "checked.is"
+                },
+                "pointer": {
+                  "op": "path",
+                  "path": "checked.pointer"
+                },
+                "uncovered": {
+                  "op": "join",
+                  "value": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.missing"
+                    },
+                    "from": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "to": {
+                      "op": "literal",
+                      "value": 1
+                    }
+                  }
+                },
+                "unprobed": {
+                  "op": "join",
+                  "value": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.unprobed"
+                    },
+                    "from": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "to": {
+                      "op": "literal",
+                      "value": 1
+                    }
+                  }
+                },
+                "current": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "checked.stale"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "COMPARED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "COMPARED"
+              }
+            }
+          },
+          {
+            "id": "PARTED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "PARTED"
+              }
+            }
+          },
+          {
+            "id": "UNANSWERED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNANSWERED"
+              }
+            }
+          },
+          {
+            "id": "UNCOVERED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNCOVERED"
+              }
+            }
+          },
+          {
+            "id": "STALE",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "STALE"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Packing on its own two cases",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "stands": {
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Two units",
+                  "native": "MULTI_ITEM",
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                }
+              ],
+              "kept": [
+                "One unit",
+                "Two units"
+              ],
+              "probes": []
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "COMPARED",
+              "check": {
+                "status": "COMPARED",
+                "holds": true,
+                "agreed": 2,
+                "compared": 2,
+                "probed": 0,
+                "current": true,
+                "label": "",
+                "pointer": ""
+              }
+            }
+          },
+          {
+            "label": "The kept boundary as well",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+              "stands": {
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Two units",
+                  "native": "MULTI_ITEM",
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Boundary, quantity 3",
+                  "native": "MULTI_ITEM",
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                }
+              ],
+              "kept": [
+                "One unit",
+                "Two units",
+                "Boundary, quantity 3"
+              ],
+              "probes": []
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "COMPARED",
+              "check": {
+                "status": "COMPARED",
+                "agreed": 3,
+                "compared": 3,
+                "current": true
+              }
+            }
+          },
+          {
+            "label": "The boundary the method misses",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "3589ec47f168984a38704c2ccd6293e5e24bd4c05ebd0e98137e92fcd38ea3cc",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "stands": {
+                "native": "3589ec47f168984a38704c2ccd6293e5e24bd4c05ebd0e98137e92fcd38ea3cc",
+                "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Two units",
+                  "native": "MULTI_ITEM",
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Boundary, quantity 3",
+                  "native": null,
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": true,
+                  "pointer": "/outcomes/MULTI_ITEM/when",
+                  "line": 17
+                }
+              ],
+              "kept": [
+                "One unit",
+                "Two units"
+              ],
+              "probes": [
+                "Boundary, quantity 3"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "PARTED",
+              "check": {
+                "status": "PARTED",
+                "holds": false,
+                "agreed": 2,
+                "compared": 3,
+                "probed": 1,
+                "label": "Boundary, quantity 3",
+                "was": "",
+                "is": "MULTI_ITEM",
+                "pointer": "/outcomes/MULTI_ITEM/when",
+                "current": true
+              }
+            }
+          },
+          {
+            "label": "Verified at this revision",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+              "stands": {
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Two units",
+                  "native": "MULTI_ITEM",
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Boundary, quantity 3",
+                  "native": "MULTI_ITEM",
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                }
+              ],
+              "kept": [
+                "One unit",
+                "Two units",
+                "Boundary, quantity 3"
+              ],
+              "probes": []
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "COMPARED",
+              "check": {
+                "status": "COMPARED",
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc",
+                "current": true
+              }
+            }
+          },
+          {
+            "label": "The case was kept after it",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "3589ec47f168984a38704c2ccd6293e5e24bd4c05ebd0e98137e92fcd38ea3cc",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "stands": {
+                "native": "3589ec47f168984a38704c2ccd6293e5e24bd4c05ebd0e98137e92fcd38ea3cc",
+                "revision": "304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Two units",
+                  "native": "MULTI_ITEM",
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Boundary, quantity 3",
+                  "native": null,
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": true,
+                  "pointer": "/outcomes/MULTI_ITEM/when",
+                  "line": 17
+                }
+              ],
+              "kept": [
+                "One unit",
+                "Two units"
+              ],
+              "probes": [
+                "Boundary, quantity 3"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "STALE",
+              "check": {
+                "status": "STALE",
+                "holds": false,
+                "current": false
+              }
+            }
+          },
+          {
+            "label": "The method changed too",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "3589ec47f168984a38704c2ccd6293e5e24bd4c05ebd0e98137e92fcd38ea3cc",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "stands": {
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "304ac527d4b4c7977ce98b6a0d34506f53e4ac4d92b8780faac1cdb4b4c18ebc"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Two units",
+                  "native": "MULTI_ITEM",
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Boundary, quantity 3",
+                  "native": null,
+                  "sej": "MULTI_ITEM",
+                  "expect": "MULTI_ITEM",
+                  "probe": true,
+                  "pointer": "/outcomes/MULTI_ITEM/when",
+                  "line": 17
+                }
+              ],
+              "kept": [
+                "One unit",
+                "Two units"
+              ],
+              "probes": [
+                "Boundary, quantity 3"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "STALE",
+              "check": {
+                "status": "STALE",
+                "current": false
+              }
+            }
+          },
+          {
+            "label": "Neither one answered it",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "stands": {
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                },
+                {
+                  "label": "Boundary, quantity 0",
+                  "native": null,
+                  "sej": null,
+                  "expect": null,
+                  "probe": true,
+                  "pointer": null,
+                  "line": null
+                }
+              ],
+              "kept": [
+                "One unit"
+              ],
+              "probes": [
+                "Boundary, quantity 0"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNANSWERED",
+              "check": {
+                "status": "UNANSWERED",
+                "holds": false,
+                "agreed": 1,
+                "compared": 2,
+                "current": true
+              }
+            }
+          },
+          {
+            "label": "A case that was not run",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "stands": {
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                }
+              ],
+              "kept": [
+                "One unit",
+                "Two units"
+              ],
+              "probes": []
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNCOVERED",
+              "check": {
+                "status": "UNCOVERED",
+                "holds": true,
+                "uncovered": "Two units",
+                "unprobed": ""
+              }
+            }
+          },
+          {
+            "label": "A boundary that was not",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "stands": {
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5"
+              },
+              "ran": [
+                {
+                  "label": "One unit",
+                  "native": "SINGLE_ITEM",
+                  "sej": "SINGLE_ITEM",
+                  "expect": "SINGLE_ITEM",
+                  "probe": false,
+                  "pointer": null,
+                  "line": null
+                }
+              ],
+              "kept": [
+                "One unit"
+              ],
+              "probes": [
+                "Boundary, quantity 3"
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNCOVERED",
+              "check": {
+                "status": "UNCOVERED",
+                "uncovered": "",
+                "unprobed": "Boundary, quantity 3"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "capability",
+            "native",
+            "revision",
+            "cases",
+            "holds",
+            "agreed",
+            "compared",
+            "probed",
+            "label",
+            "was",
+            "is",
+            "pointer",
+            "uncovered",
+            "unprobed",
+            "current"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "native-comparison-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "COMPARED",
+                "PARTED",
+                "UNANSWERED",
+                "UNCOVERED",
+                "STALE"
+              ]
+            },
+            "capability": {
+              "type": "string",
+              "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+              "maxLength": 250,
+              "description": "The capability the rule is published as."
+            },
+            "native": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The method the two were run on, by digest."
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The circuit the two were run on, by digest."
+            },
+            "cases": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 400,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "native",
+                  "sej",
+                  "agree",
+                  "pointer"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "native": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "What the method answered. Nothing where it answered nothing."
+                  },
+                  "sej": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "What the circuit answered. Nothing where it answered nothing."
+                  },
+                  "agree": {
+                    "type": "boolean"
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "The condition they part at. Nothing where they agree."
+                  }
+                }
+              },
+              "description": "Each input the two were run on, and whether they agree on it."
+            },
+            "holds": {
+              "type": "boolean",
+              "description": "Whether every input the two were run on agrees."
+            },
+            "agreed": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many inputs the two answered the same, as the case expects."
+            },
+            "compared": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many inputs the two were run on."
+            },
+            "probed": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many of them are a condition's boundary that no case holds."
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The first case they part on. Nothing where they part on none."
+            },
+            "was": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "What the method answered there."
+            },
+            "is": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "What the circuit answered there."
+            },
+            "pointer": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The pointer of the condition they part at."
+            },
+            "uncovered": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The first case the circuit holds that the two were not run on."
+            },
+            "unprobed": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The first boundary input the two were not run on."
+            },
+            "current": {
+              "type": "boolean",
+              "description": "Whether the method and circuit it was run on are the ones that stand."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "compare-native-results": {
+          "says": "compareNativeResults",
+          "source": "compare-native-results",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "compareNativeResults",
+      "out": {
+        "compareNativeResults": "compare-native-results"
+      },
+      "construct": [
+        {
+          "port": "compare-native-results",
+          "type": "function",
+          "params": [
+            {
+              "name": "capability",
+              "mode": "value"
+            },
+            {
+              "name": "native",
+              "mode": "value"
+            },
+            {
+              "name": "revision",
+              "mode": "value"
+            },
+            {
+              "name": "stands",
+              "mode": "value"
+            },
+            {
+              "name": "ran",
+              "mode": "value"
+            },
+            {
+              "name": "kept",
+              "mode": "value"
+            },
+            {
+              "name": "probes",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/native-comparison-reading.v1.json",
+ "title": "Say whether the engineer's method and its circuit answer the same thing: what it came to",
+ "description": "The method and its circuit are run on every case the circuit holds and at the inputs either side of every number a condition compares. A case both answer the same way, and the same way its own expected outcome names, agrees. Where they part, the case is named with what each answered and the pointer of the condition they part at. A case neither one answers agrees with nothing: it is never counted as a pass. The answer names the exact method and the exact circuit it was run on, and once either has moved on it holds for neither.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "capability",
+  "native",
+  "revision",
+  "cases",
+  "holds",
+  "agreed",
+  "compared",
+  "probed",
+  "label",
+  "was",
+  "is",
+  "pointer",
+  "uncovered",
+  "unprobed",
+  "current"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "native-comparison-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "COMPARED",
+    "PARTED",
+    "UNANSWERED",
+    "UNCOVERED",
+    "STALE"
+   ]
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+   "maxLength": 250,
+   "description": "The capability the rule is published as."
+  },
+  "native": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The method the two were run on, by digest."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The circuit the two were run on, by digest."
+  },
+  "cases": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 400,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "native",
+     "sej",
+     "agree",
+     "pointer"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "native": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "What the method answered. Nothing where it answered nothing."
+     },
+     "sej": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "What the circuit answered. Nothing where it answered nothing."
+     },
+     "agree": {
+      "type": "boolean"
+     },
+     "pointer": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "The condition they part at. Nothing where they agree."
+     }
+    }
+   },
+   "description": "Each input the two were run on, and whether they agree on it."
+  },
+  "holds": {
+   "type": "boolean",
+   "description": "Whether every input the two were run on agrees."
+  },
+  "agreed": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many inputs the two answered the same, as the case expects."
+  },
+  "compared": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many inputs the two were run on."
+  },
+  "probed": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many of them are a condition's boundary that no case holds."
+  },
+  "label": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "The first case they part on. Nothing where they part on none."
+  },
+  "was": {
+   "type": "string",
+   "maxLength": 80,
+   "description": "What the method answered there."
+  },
+  "is": {
+   "type": "string",
+   "maxLength": 80,
+   "description": "What the circuit answered there."
+  },
+  "pointer": {
+   "type": "string",
+   "maxLength": 200,
+   "description": "The pointer of the condition they part at."
+  },
+  "uncovered": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "The first case the circuit holds that the two were not run on."
+  },
+  "unprobed": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "The first boundary input the two were not run on."
+  },
+  "current": {
+   "type": "boolean",
+   "description": "Whether the method and circuit it was run on are the ones that stand."
+  }
+ }
+}
