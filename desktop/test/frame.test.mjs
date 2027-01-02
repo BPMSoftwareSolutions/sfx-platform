@@ -9,7 +9,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { accelerator, menuTemplate } from '../src/menu.mjs';
-import { addressOfLink, linkOf, ofTheHost, pageAllowed, walkAllowed } from '../src/addresses.mjs';
+import { addressOfLink, linkOf, ofTheHost, pageAllowed, walkAllowed, walkedMayAsk } from '../src/addresses.mjs';
 import { createPreferences } from '../src/preferences.mjs';
 import { principalWatch } from '../src/principal-watch.mjs';
 import { startDesktopHost } from '../src/server.mjs';
@@ -73,6 +73,16 @@ test("a window opens only the host's own pages", () => {
   for (const ok of ['/circuit/explorer', '/circuit/experience?run=1', '/circuit/ontology?open=x', '/circuit/maintenance?run=1&open=x', '/circuit/api-catalogue', '/circuit/workspace']) assert(pageAllowed(origin, origin + ok), ok);
   for (const bad of [origin + '/', origin + '/workspace/runs', origin + '/healthz', 'http://127.0.0.1:5001/circuit/explorer', 'https://sidefx.io/circuit/explorer', 'about:blank'])
     assert(!pageAllowed(origin, bad), bad);
+});
+
+test('a walked page of ours reads the app and never acts as the person', () => {
+  // It draws itself as the person it is: who they are, whether the session verifies, and a preference's value.
+  for (const name of ['status', 'verify']) assert(walkedMayAsk(name, undefined), name);
+  assert(walkedMayAsk('preference', { key: 'theme' }), 'reading a preference');
+  // It never acts as them. Naming a value makes a preference a write, so that is refused with the rest.
+  assert(!walkedMayAsk('preference', { key: 'theme', value: 'dark' }), 'writing a preference');
+  for (const name of ['login', 'logout', 'connect', 'walk', 'open-tab', 'import-contract', 'import-projects', 'export-draft'])
+    assert(!walkedMayAsk(name, undefined), name);
 });
 
 test('a walk opens any page, and knows which of them are ours', () => {

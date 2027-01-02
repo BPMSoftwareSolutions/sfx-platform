@@ -36,6 +36,16 @@ export function walkAllowed(origin, href) {
   } catch { return false; }
 }
 
+// What a walked page of this application may ask the app for. A walk reads the app and presses it, and decides
+// nothing, so the window it opens is answered only the reads a page needs to draw itself as the person it is: who the
+// person is, whether the session verifies, and a preference's value. It is never answered anything that acts as the
+// person — signing in or out, moving the workspace, writing a preference, opening a window, reaching the disk, or
+// asking for a walk of its own. A preference read names no value; naming one is a write, and is refused with the rest.
+const WALKED_READS = new Set(['status', 'verify']);
+export function walkedMayAsk(name, argument) {
+  return WALKED_READS.has(name) || (name === 'preference' && argument?.value === undefined);
+}
+
 // Whether this URL is one of the host's own pages. The walk's window for a page that is not ours may reach neither
 // the host nor its transport, so nothing of this application's is in reach of a page it walks.
 export const ofTheHost = (origin, href) => { try { return new URL(href).origin === origin; } catch { return false; } };

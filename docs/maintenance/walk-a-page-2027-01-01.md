@@ -1793,10 +1793,72 @@ The place is used as it stands and left as it stands — the walk's answer is st
 of its own, never into the place — and the app must not be open on it, because two of them cannot hold
 one place at once. A place that is not there is refused by name before any app is started.
 
-The comment this corrects said the opposite: that the app reads the saved `sfx` session, so a page of
-this application is walked as the person it signed in as. It does not. `sfx login` keeps the command
-line's session under `%LOCALAPPDATA%\sfx`; the app keeps its own, encrypted, under `sessions` in the
-place it runs in (`desktop/src/session.mjs`). Neither reads the other's.
+**That reading of it was wrong, and what follows corrects it.** The original comment said the app reads
+the saved `sfx` session, so a page of this application is walked as the person it signed in as. I called
+that false and wrote that the app keeps its own session under `sessions` in the place it runs in, and
+that neither store reads the other's. The comment was right and I was wrong. `desktop/src/session.mjs`
+reads `const store = process.platform === 'win32' ? sessionStore() : sessionStore(secureRoot, {…})`:
+`<userData>/sessions` is the **other** branch. On Windows the app calls `sessionStore()` with no root, which
+is `%LOCALAPPDATA%\sfx\user-sessions` — the very store `sfx login` writes. One store, not two. I read one
+arm of a conditional and reported it as the rule.
+
+`--place` stands and is still worth having: on macOS and Linux the app's session really is in the place it
+runs in, so a walk of our own pages there needs one that is signed in. It was not the cause here.
+
+#### Why the sign-in sheet was there: the bridge, not the session
+
+The cause is two lines away from the walk and has nothing to do with sessions. The app answers a page
+only through its bridge, and the bridge's gate was `windows.has(w)`. A walked window is deliberately kept
+out of `windows` — so that nothing is broadcast to it, no menu command reaches it, and it cannot ask for a
+walk of its own — which also meant **every** `desktop:*` call it made was refused with
+`NATIVE_CALLER_REJECTED`. That shows up in a walk's own stderr, where I had already seen it and read it as
+noise:
+
+```
+Error occurred in handler for 'desktop:preference': Error: NATIVE_CALLER_REJECTED
+Error occurred in handler for 'desktop:status': Error: NATIVE_CALLER_REJECTED
+```
+
+A page that cannot ask who the person is draws its sign-in sheet. The session was there the whole time.
+
+So a walked window of one of our pages is now kept in `walked`, which the bridge answers **reads** for and
+nothing else (`walkedMayAsk`, in `desktop/src/addresses.mjs` beside the other walk policies): `status`,
+`verify`, and a preference read. It is never answered anything that acts as the person — `login`,
+`logout`, `connect`, a preference **write**, `open-tab`, the three file dialogs, or `walk` itself. A walk
+reads the app and presses it, and decides nothing. `desktop/test/frame.test.mjs` holds that list both ways.
+
+Walked afterwards at `/circuit/agent?frontend=project`, the words read back begin
+*"SideFX · Search or jump to… · CODING AGENT · New conversation · Projects · Reading your conversations…"*
+and end ***"Session verified · api-staging.sidefx.io · Desktop 0.2.3"***.
+
+#### Naming the control that says the screen is up
+
+The same walk then answered `NOT_READY` for a control that was plainly on the screen. `walkUp` ran
+`page.querySelector(ready)`, so `ready` was a CSS selector while every press is a control's *name*. The
+project's tab is `release:show`, which is not a valid selector, and `Release` is a tag no page has — so
+both said the screen never came up, with nothing pressed, on a screen that was up.
+
+The feature says only *"the control whose presence says the screen is up and may be pressed"*, and says
+nothing about selectors, so `ready` now finds its control the way a press finds its own: the selector
+where one is given, and otherwise the name the application gave it or the words it says. Selector first,
+so every recorded case — `main`, `[data-t="act:new-project"]` — answers exactly as before.
+
+#### Our own app, walked, signed in
+
+```json
+{"address":"/circuit/agent?frontend=project&project=c8599127-aba6-f993-04d0-a67da9f8d3c5&view=assembly",
+ "ready":"release:show","presses":["release:show",{"does":"picture"}],"settle":8}
+```
+
+`ready: true`, **Release** offered and pressed, and the page photographed at 215,356 base64 characters —
+with no window of the app open, from `sfx walk` alone.
+
+One thing this does **not** reach: our app at the address it is *deployed* to. A walk of
+`https://sidefx-web-staging.azurewebsites.net/circuit/…` is an outside page by origin, so it gets a fresh
+partition with no cookie of ours and is signed out, correctly. The desktop's own address serves the same
+application from this checkout and carries the person's session, which is the one to walk. Walking a
+deployed origin as the person would need the estate to say which origins are ours, and that is a
+declaration, not a repair.
 
 ### Walked from the Project code IDE
 

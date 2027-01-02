@@ -16,7 +16,7 @@ import { createIdentity } from './session.mjs';
 import { permits, savesDownload } from './permissions.mjs';
 import { principalWatch } from './principal-watch.mjs';
 import { menuTemplate } from './menu.mjs';
-import { addressOfLink, pageAllowed, walkAllowed, ofTheHost } from './addresses.mjs';
+import { addressOfLink, pageAllowed, walkAllowed, walkedMayAsk, ofTheHost } from './addresses.mjs';
 import { createPreferences } from './preferences.mjs';
 // The places' own rules (live-circuit/circuit/places), the ones the web applies in the page: what a contract, a tracker
 // snapshot and an exported draft must be. Read once the app is ready: entry.cjs requires this module, so it awaits nothing.
@@ -75,6 +75,10 @@ else app.whenReady().then(async () => {
 
   // ------------------------------------------------------------------------------------------- windows at addresses
   const windows = new Set();
+  // The windows a walk opened on one of our own pages. They are not the app's — they are kept out of `windows`, so
+  // nothing is broadcast to them and no menu command reaches them — but a page of ours has to be able to ask who the
+  // person is, or it draws its sign-in sheet at a walk that is already signed in.
+  const walked = new Set();
   let quitting = false;
   const broadcast = (channel, value) => { for (const w of windows) if (!w.isDestroyed()) w.webContents.send(channel, value); };
   const latest = () => BrowserWindow.getFocusedWindow() ?? [...windows].at(-1) ?? null;
@@ -134,14 +138,16 @@ else app.whenReady().then(async () => {
       outside.on('will-download', event => event.preventDefault());
       outside.webRequest.onBeforeRequest((details, callback) => callback({ cancel: ofTheHost(host.origin, details.url) }));
     }
-    // The walked window is not one of the app's: it is never added to `windows`, so the bridge refuses everything it
-    // asks and it cannot ask for a walk of its own.
+    // The walked window is not one of the app's: it is never added to `windows`, so nothing is broadcast to it and
+    // no menu command reaches it. A page of ours is kept in `walked` instead, which the bridge answers reads for and
+    // nothing else, so it draws itself as the person it is and still cannot act as them or ask for a walk of its own.
     const w = new BrowserWindow({ width: 1440, height: 900, show: false, title: 'SideFX', backgroundColor: '#06111f',
       icon: path.join(desktopRoot, 'resources/sidefx.png'),
       webPreferences: { ...(ours ? { preload: path.join(desktopRoot, 'src/preload.cjs') } : {}),
         contextIsolation: true, sandbox: true,
         nodeIntegration: false, webSecurity: true, session: ours ? isolated : outside, offscreen: !watched } });
     w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    if (ours) { walked.add(w); w.on('closed', () => walked.delete(w)); }
     // Where it may go from here: one of our pages stays among our pages, and a page that is not ours may follow its
     // own links, because a walk presses what a person would — but never into this application.
     w.webContents.on('will-navigate', (event, to) => {
@@ -181,6 +187,7 @@ else app.whenReady().then(async () => {
       return nowhere('WALK_PAGE_NOT_REACHED');
     } finally {
       // The walk keeps nothing, and its window outlives it by nothing.
+      walked.delete(w);
       if (!w.isDestroyed()) w.destroy();
       // A page that was not ours leaves no storage, no cache and no cookie: its session is emptied and dropped with it.
       if (outside) await outside.clearStorageData().catch(() => {});
@@ -190,7 +197,8 @@ else app.whenReady().then(async () => {
   // ------------------------------------------------------------------------------------------- the bridge
   const handle = (name, fn) => ipcMain.handle(`desktop:${name}`, async (event, arg) => {
     const w = BrowserWindow.fromWebContents(event.sender);
-    if (!w || !windows.has(w) || event.senderFrame !== event.sender.mainFrame || !pageAllowed(host.origin, event.senderFrame.url)) throw new Error('NATIVE_CALLER_REJECTED');
+    const allowed = !!w && (windows.has(w) || (walked.has(w) && walkedMayAsk(name, arg)));
+    if (!allowed || event.senderFrame !== event.sender.mainFrame || !pageAllowed(host.origin, event.senderFrame.url)) throw new Error('NATIVE_CALLER_REJECTED');
     try { return { ok: true, value: await fn(arg, w) }; }
     catch (error) { return { ok: false, error: codeOf(error) }; }
   });

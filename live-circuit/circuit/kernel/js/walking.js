@@ -184,4 +184,12 @@ export function walkStep(page, press) {
 
 /** The control that says the screen is up, waited for. Nothing is pressed before it is there, so no press lands on the
  * wrong page. @param {Document} page @param {string} ready @param {number} within */
-export const walkUp = (page, ready, within) => waitFor(() => { try { return page.querySelector(ready); } catch { return null; } }, within).then((el) => !!el);
+export const walkUp = (page, ready, within) => waitFor(() => {
+  // The control that says the screen is up is named the way every other control in a walk is named: a CSS selector
+  // where one is given, and otherwise the name the application gave it or the words it says. Naming it only as a
+  // selector made a good control name `NOT_READY` with nothing pressed — "release:show" is not a selector, and
+  // "Release" is a tag that no page has — which reads as the screen never coming up when it was up all along.
+  let el = null;
+  try { el = page.querySelector(ready); } catch { /* Not a selector, so it is a control's own name. */ }
+  return el ?? controlOf(page, ready, 'data-t') ?? controlOf(page, ready, 'data-form') ?? controlSaying(page, ready);
+}, within).then((el) => !!el);
