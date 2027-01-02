@@ -36,19 +36,25 @@
     "properties": {
      "identity": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
-      "maxLength": 120,
+      "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+      "maxLength": 250,
       "description": "The capability, by its identity."
      },
      "version": {
-      "type": "string",
+      "type": [
+       "string",
+       "null"
+      ],
       "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$",
-      "description": "Its version."
+      "description": "Its version, or null where its source gives none: its revision then says which one."
      },
      "revision": {
-      "type": "string",
+      "type": [
+       "string",
+       "null"
+      ],
       "pattern": "^sha256:[0-9a-f]{64}$",
-      "description": "The exact revision, by digest."
+      "description": "The exact revision, by digest, or null until its contract is read."
      },
      "source": {
       "type": "string",
@@ -61,13 +67,19 @@
       "description": "The source that holds it."
      },
      "scope": {
-      "type": "string",
+      "type": [
+       "string",
+       "null"
+      ],
       "pattern": "^[a-z][a-z-]*:[a-z][a-z-]*$",
-      "description": "The authority it asks for."
+      "description": "The authority it asks for, or null where no read says it."
      },
      "allowed": {
-      "type": "boolean",
-      "description": "Whether the project holds that authority."
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "Whether the project holds that authority, or null where no read says it: the API decides when it is called."
      }
     }
    },

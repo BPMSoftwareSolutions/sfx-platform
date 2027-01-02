@@ -8,12 +8,12 @@ Feature: Build, run and debug the application that calls a capability
 
   Background:
     Given the input native-run-request.v1
-      | field      | type   | what it is                                  | schema                                                                          |
-      | project    | string | The project that makes the call, by its id. | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80}               |
-      | capability | string | The capability it calls, by its identity.   | {"type":"string","pattern":"^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$","maxLength":120} |
-      | revision   | string | The exact revision it calls, by digest.     | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                             |
-      | fixture    | string | The case to run, by its name.               | {"type":"string","minLength":1,"maxLength":120}                                 |
-      | mode       | string | On the case’s recorded answers, or live.    | {"type":"string","enum":["FIXTURE","LIVE"]}                                     |
+      | field      | type   | what it is                                  | schema                                                                                                |
+      | project    | string | The project that makes the call, by its id. | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80}                                     |
+      | capability | string | The capability it calls, by its identity.   | {"type":"string","pattern":"^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$","maxLength":250} |
+      | revision   | string | The exact revision it calls, by digest.     | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                                                   |
+      | fixture    | string | The case to run, by its name.               | {"type":"string","minLength":1,"maxLength":120}                                                       |
+      | mode       | string | On the case’s recorded answers, or live.    | {"type":"string","enum":["FIXTURE","LIVE"]}                                                           |
     When Build the engineer’s client, run one case of the capability it calls and show what the client does with the outcome.
     Then it ends at one of its outcomes in native-run-result.v1
       | outcome    | classification | what it means                                                 | decided by                 |

@@ -4,10 +4,19 @@
 // project (js/native-project.js) is then made, typed in, saved and opened again in every language Project code serves. Every word, hook and
 // count is read from the data. Each test says the scenarios it holds above it, and the last one holds that every scenario has a branch.
 //   node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/native-project.test.mjs
-import { readFileSync, readdirSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import http from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gunzipSync } from 'node:zlib';
+import { inlined, problems } from '../../contract-check.js';
 import { canonical } from '../../sej/js/declaration.js';
+import { featureOfGherkin } from '../../sej/js/feature.js';
+import { kept, schemaOf } from './interface-binding.mjs';
+import { projectFinder } from '../js/native-search.js';
 import { bundle } from './resolution-design.mjs';
 import { begin, beatsOf, initial, seek, apply, targets, typeIn, shellHtml, nativeKey } from '../js/resolution-view.js';
 import { changeOf, compareOf, fileOf, filesOf, natData, natDocs, natPress, natType, natField, natFrames, readRule, ruleKey, unsavedOf, verifiedNow } from '../js/native.js';
@@ -195,6 +204,130 @@ test('an engineer’s own project is made, typed in, saved and opened again in e
     const again = opened({ ...files, ...kept }, name);
     assert.equal(/** @type {any} */ (fileOf(again.X, again.s.nat, key)).text, `${text}\n`, `${at}: saved, it opens as it was kept`);
   }
+});
+
+// What the API answers, in its own shapes: the estate's reads kept on 12 December 2026, and one capability of this repository's own feature. The
+// search's answer and the catalogue's list are written here, since no answer of theirs is kept yet.
+const REPO = new URL('../../../', AGENT), KEPT = JSON.parse(gunzipSync(readFileSync(new URL('docs/maintenance/evidence/2026-12-12/estate-reads/reads.json.gz', REPO))).toString('utf8')).answers;
+const USES = readFileSync(new URL('tools/page-circuits/features/find-contract-uses.feature', REPO), 'utf8'), uses = featureOfGherkin(USES).spec, DIGEST = 'ab'.repeat(32), SPACE = 'sidefx:capabilities', CALLED = `${SPACE}/${uses.id}`;
+const LANGUAGES = nativeLanguages().map((l) => l.id), schemas = [...kept.keys()].map((id) => /** @type {any} */ (schemaOf(id)).schema);
+/** What a document departs from in its contract. @param {string} id @param {any} doc */
+const departs = (id, doc) => problems(inlined(/** @type {any} */ (schemaOf(id)).schema, schemas), doc);
+const ANSWERS = /** @type {Record<string, any>} */ ({
+  ...Object.fromEntries(KEPT.filter((/** @type {any} */ a) => a.status === 200).map((/** @type {any} */ a) => ['/workspace' + a.path, a.body])),
+  [`/workspace/circuits/${uses.id}/operations`]: { contractId: 'capability-operations.v1', capabilityId: uses.id, digest: DIGEST, scenarios: [{ id: uses.id, ports: [], outcomes: [], inputs: [{ contract: uses.input.contract, state: 'RESOLVED', schema: { type: 'object', additionalProperties: false, required: uses.input.fields.map((/** @type {any} */ f) => f.name), properties: Object.fromEntries(uses.input.fields.map((/** @type {any} */ f) => [f.name, f.schema])) } }] }] },
+  [`/workspace/circuits/${uses.id}/feature`]: { contractId: 'capability-feature.v1', capabilityId: uses.id, description: '', text: USES },
+});
+/** The language's own word, where the code that is shown says it. */
+const WORD = /(?<=(?:[!=]==|\?)(?:\s|<[^>]*>)*)undefined/g;
+/** The workspace with the finder behind it, as the page holds it: each press is shown, and the finder hears it. @param {Record<string, string>} files @param {{ matches?: string[], lost?: string[] }} [o] the
+ * estate's matches, and the ends of the paths that don't answer */
+function workspace(files, { matches = [uses.id, 'analyze-provider-bindings'], lost = [] } = {}) {
+  let { X, s } = opened(files, 'Order desk');
+  const reads = /** @type {string[]} */ ([]), held = /** @type {string[]} */ ([]);
+  const fetched = async (/** @type {string} */ at) => {
+    reads.push(at);
+    if (lost.some((x) => at.includes(x))) throw Error('HTTP_503');
+    if (at.startsWith('/workspace/catalogue/search?')) return { contractId: 'catalogue-search.v1', model: 1, offset: 0, matches: matches.map((id) => ({ family: 'capability', kind: 'CAPABILITY', namespace: SPACE, id, digest: 'sha256:' + '0'.repeat(64), matched: 1, exactMatch: 0 })) };
+    if (!ANSWERS[at]) throw Error('CAPABILITY_NOT_FOUND');
+    return ANSWERS[at];
+  };
+  const finder = projectFinder({ fetched, now: () => ({ D: { resolution: X }, S: { resolution: s } }), list: () => [], draw: () => {}, moves: (/** @type {any} */ how) => { s = how(X, s); },
+    listed: async () => { if (lost.includes('catalogue/index')) throw Error('HTTP_503'); return [{ id: 'analyze-provider-bindings' }]; },
+    holder: { answer: async (/** @type {string} */ _, /** @type {any} */ d) => d, request: async (/** @type {any} */ d) => { const off = departs(d.contractId, d); return { ok: !off.length, says: off[0] ?? null }; }, outcome: async (/** @type {any} */ d) => { held.push(...departs(d.contractId, d)); } } });
+  const show = (/** @type {any} */ next) => { s = next; finder(X, s); const off = /.{0,80}(?:undefined|NaN|\[object [A-Z]).{0,40}/s.exec(shellHtml(X, s).replaceAll(WORD, ''))?.[0]; assert.equal(off, undefined); };
+  return { X, reads, held, state: () => s, press: (/** @type {string} */ t) => { assert.ok(targets(X, s).has(t), `${t} is offered`); show(apply(X, s, t)); },
+    /** @param {string} words */ async find(words) { show(typeIn(s, 'input:nat-query', words, X)); for (let i = 0; i < 200 && (s.nat.found?.words !== words || s.nat.found.reads); i++) await new Promise((ok) => setTimeout(ok, 20)); show(s); return s.nat.found; } };
+}
+const held = (/** @type {any} */ X, /** @type {any} */ s) => Object.values(natDocs(X, s)).flatMap((/** @type {any} */ d) => (d?.contractId ? departs(d.contractId, d).map((p) => `${d.contractId} ${p}`) : []));
+/** The project once the call to the capability is found, chosen and inserted. @param {string} language */
+async function called(language) {
+  const w = workspace(newNativeFiles(ID, language, 'Order desk')), found = await w.find('contract uses');
+  w.press(`nat:pick:${CALLED}`);
+  w.press('nat:choose');
+  const fixes = [...targets(w.X, w.state())].filter((t) => t.startsWith('nat:fix:'));
+  assert.ok(fixes.every((t) => t === 'nat:fix:dependency'), 'only a missing library stands in the way');
+  assert.deepEqual(held(w.X, w.state()), []);
+  for (const t of fixes) w.press(t);
+  w.press('nat:insert');
+  return { w, found, files: Object.fromEntries(filesOf(w.X, w.state().nat, ID).map((f) => [f, /** @type {any} */ (fileOf(w.X, w.state().nat, `${ID}/${f}`)).text])) };
+}
+
+// @capability:find-capability.v1 @scenario:find-estate @scenario:find-catalogue @scenario:open-match @capability:generate-capability-binding.v1 @scenario:write-call @scenario:missing-library @scenario:write-again
+// @capability:discover-capability.v1 @scenario:search-at-caret @scenario:choose-capability @capability:integrate-capability.v1 @scenario:preview-binding @scenario:insert-binding @scenario:regenerate-binding @scenario:follow-definition
+test('a capability found by its words is called from the engineer’s own project in every language, at the revision its contract was read at', async () => {
+  await Promise.all(LANGUAGES.map(async (language) => {
+    const { w, found, files } = await called(language), n = w.state().nat, pin = n.pins[ID];
+    assert.deepEqual([found.status, found.keys], ['FOUND', [CALLED, `${SPACE}/analyze-provider-bindings`]], language);
+    assert.deepEqual(found.keys.map((/** @type {string} */ k) => n.met[k].source), ['estate', 'catalogue']);
+    assert.deepEqual(w.held, [], 'every answer holds to found-capabilities.v1');
+    assert.equal(pin.revision, 'sha256:' + DIGEST, language);
+    const wrote = Object.entries(files).filter(([f, t]) => w.X.native.projects[ID].files[f]?.text !== t);
+    assert.ok(wrote.some(([, t]) => t.includes(pin.revision)) && wrote.length === n.inserted.files.length, `${language}: the call names its revision`);
+    for (const [f, t] of wrote) assert.doesNotMatch(t, /https?:\/\/(?!www\.w3|maven\.apache)|Bearer [A-Za-z0-9]{6,}/, `${language} ${f} holds an address or a token`);
+    for (const to of ['definition', 'contract', 'source']) { w.press(`nat:follow:${to}`); assert.ok(w.state().nat.front, `${language}: ${to}`); }
+    w.press('nat:regenerate');
+    assert.deepEqual([w.state().nat.again.lines, w.state().nat.again.files], [0, 0], `${language}: written again, nothing is added`);
+    assert.ok(w.reads.every((r) => /^\/workspace\/(catalogue\/search|circuits)/.test(r)), 'only published reads');
+  }));
+});
+
+// @capability:find-capability.v1 @scenario:find-here @scenario:tell-apart @scenario:source-unread @scenario:nothing-read @scenario:contract-unread @scenario:none-found @scenario:not-asked
+// @capability:generate-capability-binding.v1 @scenario:not-published @capability:discover-capability.v1 @scenario:narrow-sources @scenario:resolve-same-name @scenario:search-elsewhere
+test('what couldn’t be read is named and never taken for nothing, and a circuit that isn’t published is never called', async () => {
+  const [language] = LANGUAGES, files = { ...newNativeFiles(ID, language, 'Order desk'), 'features/uses.feature': USES };
+  const both = workspace(files), same = await both.find('contract uses'), own = same.keys.find((/** @type {string} */ k) => both.state().nat.met[k].source === 'local');
+  assert.deepEqual(same.keys.map((/** @type {string} */ k) => both.state().nat.met[k].source), ['estate', 'catalogue', 'local'], 'the one that can be called comes before the one of its name here');
+  assert.notEqual(both.state().nat.met[own].revision, both.state().nat.met[CALLED].revision);
+  both.press(`nat:pick:${own}`);
+  both.press('nat:choose');
+  for (const t of [...targets(both.X, both.state())].filter((x) => x.startsWith('nat:fix:'))) { assert.equal(t, 'nat:fix:dependency', 'nothing here publishes it'); both.press(t); }
+  assert.ok(!targets(both.X, both.state()).has('nat:insert'));
+  const lost = workspace(files, { lost: ['catalogue/search', 'catalogue/index'] }), part = await lost.find('contract uses');
+  assert.deepEqual([part.status, part.keys.length, part.unread.map((/** @type {any} */ u) => [u.source, u.code])], ['PARTLY', 1, [['catalogue', 'HTTP_503'], ['estate', 'HTTP_503']]]);
+  assert.equal((await lost.find('payroll taxes')).status, 'NOT_READ', 'it isn’t said that there is none');
+  const silent = workspace(newNativeFiles(ID, language, 'Order desk'), { lost: ['/operations'] });
+  await silent.find('contract uses');
+  silent.press(`nat:pick:${CALLED}`);
+  assert.ok(!targets(silent.X, silent.state()).has('nat:choose') && silent.state().nat.met[CALLED].code === 'HTTP_503', 'a contract that couldn’t be read can’t be chosen');
+  const none = workspace(newNativeFiles(ID, language, 'Order desk'), { matches: [] });
+  assert.equal((await none.find('payroll taxes')).status, 'NONE');
+  assert.equal((await none.find('!!')).status, 'NOT_ASKED');
+});
+
+/** What runs the call each language was written, where this computer has it: the others are compiled and run in their own images. @type {Record<string, { on: string, file: string, drive: (entry: string) => string }>} */
+const RUNS = {
+  node: { on: process.execPath, file: 'drive.mjs', drive: (entry) => `import { handle } from './${entry}';\ntry { console.log('SAID', await handle(JSON.parse(process.argv[2]))); } catch (e) { console.log('THREW', e.message); }\n` },
+  python: { on: 'python3', file: 'drive.py', drive: (entry) => `import json, sys\nsys.path.insert(0, 'src')\nfrom ${entry.replace(/^src\//, '').replace(/\.py$/, '').replaceAll('/', '.')} import handle, Message\ntry:\n    print('SAID', handle(Message(**json.loads(sys.argv[1]))))\nexcept Exception as e:\n    print('THREW', e)\n` },
+};
+// @capability:generate-capability-binding.v1 @scenario:write-call @scenario:take-inputs @capability:run-native-client.v1 @scenario:build-client
+test('the call that was written sends the inputs, takes each outcome by name, and refuses a capability that has moved on', async (t) => {
+  await Promise.all(Object.entries(RUNS).map(async ([language, R]) => {
+    const { w, files } = await called(language), dir = mkdtempSync(path.join(tmpdir(), `sfx-${language}-`)), entry = w.X.native.projects[ID].entry;
+    try {
+      for (const [f, text] of Object.entries({ ...files, [R.file]: R.drive(entry) })) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); writeFileSync(path.join(dir, f), text); }
+      const given = { contract: 'a.v1', branch: 'main', without: null }, came = { status: 'FOUND', code: null, contract: 'a.v1', projects: [], more: false };
+      for (const [what, digest, state, output, says] of /** @type {[string, string, string, any, RegExp][]} */ ([['it answers', DIGEST, 'completed', came, /^SAID .*FOUND/], ['another outcome', DIGEST, 'completed', { ...came, status: 'REFUSED', code: 'NOBODY' }, /^THREW .*REFUSED/],
+        ['its run fails', DIGEST, 'failed', null, /^THREW .*CELL_EXECUTION_FAILED/], ['it has moved on', 'cd'.repeat(32), 'completed', came, /^THREW /]])) {
+        const seen = /** @type {any[]} */ ([]), api = http.createServer((q, r) => { let b = ''; q.on('data', (c) => { b += c; }).on('end', () => {
+          const url = q.url ?? '', say = (/** @type {any} */ v, code = 200) => r.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(v));
+          seen.push({ url, auth: q.headers.authorization, body: b ? JSON.parse(b) : null });
+          if (url.endsWith('/operations')) return say({ contractId: 'capability-operations.v1', digest });
+          if (q.method === 'POST') return say({ runId: 'r-1' }, 202);
+          if (url.endsWith('/output')) return say({ status: 'READ', runId: 'r-1', output });
+          return say({ status: 'READ', runId: 'r-1', run: { runId: 'r-1', state, exitCode: state === 'completed' ? 0 : 1, output: { available: state === 'completed' }, ...(state === 'failed' ? { failure: { code: 'CELL_EXECUTION_FAILED', message: 'x' } } : {}) } });
+        }); });
+        await new Promise((ok) => api.listen(0, '127.0.0.1', () => ok(null)));
+        const said = await new Promise((ok) => { let out = ''; const c = spawn(R.on, [R.file, JSON.stringify({ text: 'x', ...given })], { cwd: dir, env: { ...process.env, SFX_API_ENDPOINT: `http://127.0.0.1:${/** @type {any} */ (api.address()).port}/`, SFX_API_TOKEN: 'not-a-real-token' } }); c.on('error', () => ok(null)); c.stdout.on('data', (x) => { out += x; }); c.stderr.on('data', (x) => { out += x; }); c.on('close', () => ok(out.trim())); });
+        api.closeAllConnections(); api.close();
+        if (said === null) return void t.diagnostic(`${R.on} isn't on this computer, so the ${language} call wasn't run`);
+        const sent = seen.filter((x) => x.body);
+        assert.match(said, says, `${language}: ${what}`);
+        assert.ok(seen.every((x) => x.auth === 'Bearer not-a-real-token'), `${language}: every request is the engineer’s own`);
+        assert.deepEqual(sent.map((x) => [x.body.subject, x.body.namespace, x.body.input]), digest === DIGEST ? [[uses.id, SPACE, given]] : [], `${language}: ${what}, what was sent`);
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }));
 });
 
 test('a project of the engineer’s own holds no capability, rule, walkthrough or recording of the replay’s', () => {

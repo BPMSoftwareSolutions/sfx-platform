@@ -1,8 +1,36 @@
 {
  "$schema": "frontend/contracts/resolution-native-binding.schema.json",
- "about": "How the binding generator writes a capability into a Java project: one class for its contract, and one edit for each place the project calls it. Every line it writes is credited to its rule.",
+ "about": "How the binding generator writes a capability into a Java project: one class for its contract, one that sends the call, and one edit for each place the project needs it. Every line it writes is credited to its rule.",
  "language": "java",
- "revision": "java-binding-r1",
+ "revision": "java-binding-r2",
+ "indent": "    ",
+ "taken": [
+  "outcome",
+  "answer",
+  "clone",
+  "finalize",
+  "getClass",
+  "hashCode",
+  "notify",
+  "notifyAll",
+  "toString",
+  "wait"
+ ],
+ "types": {
+  "array": "java.util.List<{item}>"
+ },
+ "read": {
+  "object": "JsonNode",
+  "array": "JsonNode"
+ },
+ "reached": {
+  "said": "Outcome.valueOf(answer.path({says}).asText())",
+  "unsaid": "Outcome.{only}"
+ },
+ "sent": {
+  "plain": "input",
+  "wrapped": "Map.of(\"contractId\", {contract}, \"payload\", input)"
+ },
  "file": {
   "path": "src/main/java/{dir}/capabilities/{Type}.java",
   "lines": [
@@ -16,7 +44,15 @@
    },
    {
     "rule": "client",
-    "text": "import io.sidefx.client.CapabilityRuns;"
+    "text": "import com.fasterxml.jackson.databind.JsonNode;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.util.LinkedHashMap;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.util.Map;"
    },
    {
     "rule": "client",
@@ -40,7 +76,7 @@
    },
    {
     "rule": "identity",
-    "text": "    public static final String CAPABILITY = \"{identity}@{version}\";"
+    "text": "    public static final String CAPABILITY = \"{ref}\";"
    },
    {
     "rule": "identity",
@@ -66,11 +102,11 @@
    },
    {
     "rule": "answer",
-    "text": "    public record Result(Outcome outcome, {answers}) {}",
+    "text": "    public record Result(Outcome outcome, {answers}, JsonNode answer) {}",
     "each": "answer",
     "item": "{type} {name}",
     "join": ", ",
-    "none": "    public record Result(Outcome outcome) {}"
+    "none": "    public record Result(Outcome outcome, JsonNode answer) {}"
    },
    {
     "rule": "answer",
@@ -106,7 +142,28 @@
    },
    {
     "rule": "run",
-    "text": "        return runs.run(CAPABILITY, REVISION, request, Result.class);"
+    "text": "        Map<String, Object> input = new LinkedHashMap<>();"
+   },
+   {
+    "rule": "input",
+    "text": "{fields}",
+    "each": "field",
+    "item": "        input.put({quoted}, request.{name}());",
+    "join": "\n",
+    "optional": "        if (request.{name}() != null) input.put({quoted}, request.{name}());",
+    "fixed": "        input.put({quoted}, {value});"
+   },
+   {
+    "rule": "run",
+    "text": "        JsonNode answer = runs.run(CAPABILITY, REVISION, {sent});"
+   },
+   {
+    "rule": "answer",
+    "text": "        return new Result({reached}, {answers}, answer);",
+    "each": "answer",
+    "item": "CapabilityRuns.read(answer, {quoted}, {type}.class)",
+    "join": ", ",
+    "none": "        return new Result({reached}, answer);"
    },
    {
     "rule": "run",
@@ -118,16 +175,422 @@
    }
   ]
  },
+ "client": {
+  "path": "src/main/java/{dir}/capabilities/CapabilityRuns.java",
+  "lines": [
+   {
+    "rule": "package",
+    "text": "package {namespace}.capabilities;"
+   },
+   {
+    "rule": "package",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "import com.fasterxml.jackson.core.JsonProcessingException;"
+   },
+   {
+    "rule": "client",
+    "text": "import com.fasterxml.jackson.databind.JsonNode;"
+   },
+   {
+    "rule": "client",
+    "text": "import com.fasterxml.jackson.databind.ObjectMapper;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.io.IOException;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.net.URI;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.net.URLEncoder;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.net.http.HttpClient;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.net.http.HttpRequest;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.net.http.HttpResponse;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.nio.charset.StandardCharsets;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.time.Duration;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.time.Instant;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.util.LinkedHashMap;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.util.Map;"
+   },
+   {
+    "rule": "client",
+    "text": "import java.util.UUID;"
+   },
+   {
+    "rule": "client",
+    "text": "import org.springframework.stereotype.Component;"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "/** Runs a SideFX capability. SFX_API_ENDPOINT is the API it calls, and SFX_API_TOKEN is the token it calls with. Keep both out of your code. */"
+   },
+   {
+    "rule": "client",
+    "text": "@Component"
+   },
+   {
+    "rule": "client",
+    "text": "public final class CapabilityRuns {"
+   },
+   {
+    "rule": "client",
+    "text": "    private static final ObjectMapper JSON = new ObjectMapper();"
+   },
+   {
+    "rule": "client",
+    "text": "    private static final Duration WAIT = Duration.ofMinutes(5);"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(30)).build();"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    /** What one run answered. Nothing is sent unless the capability stands at the revision given. */"
+   },
+   {
+    "rule": "client",
+    "text": "    public JsonNode run(String capability, String revision, Object input) {"
+   },
+   {
+    "rule": "client",
+    "text": "        String name = capability.split(\"@\")[0];"
+   },
+   {
+    "rule": "client",
+    "text": "        String namespace = name.substring(0, name.lastIndexOf('/')), subject = name.substring(name.lastIndexOf('/') + 1);"
+   },
+   {
+    "rule": "client",
+    "text": "        String stands = \"sha256:\" + call(\"GET\", \"/sfx/v1/circuits/\" + encoded(subject) + \"/operations\", null).path(\"digest\").asText();"
+   },
+   {
+    "rule": "client",
+    "text": "        if (!stands.equals(revision)) throw new IllegalStateException(capability + \" now stands at \" + stands + \". This code calls \" + revision + \". Generate its binding again.\");"
+   },
+   {
+    "rule": "client",
+    "text": "        Map<String, Object> admission = new LinkedHashMap<>();"
+   },
+   {
+    "rule": "client",
+    "text": "        admission.put(\"object\", \"capability\");"
+   },
+   {
+    "rule": "client",
+    "text": "        admission.put(\"operation\", \"observe\");"
+   },
+   {
+    "rule": "client",
+    "text": "        admission.put(\"subject\", subject);"
+   },
+   {
+    "rule": "client",
+    "text": "        admission.put(\"namespace\", namespace);"
+   },
+   {
+    "rule": "client",
+    "text": "        admission.put(\"input\", input);"
+   },
+   {
+    "rule": "client",
+    "text": "        // This is sent once. If no answer comes back, the run may still have started, so it is never sent again."
+   },
+   {
+    "rule": "client",
+    "text": "        String id = call(\"POST\", \"/sfx/v1/runs\", admission).path(\"runId\").asText();"
+   },
+   {
+    "rule": "client",
+    "text": "        if (id.isEmpty()) throw new IllegalStateException(\"No run of \" + capability + \" was started.\");"
+   },
+   {
+    "rule": "client",
+    "text": "        String at = \"/sfx/v1/runs/\" + encoded(id);"
+   },
+   {
+    "rule": "client",
+    "text": "        Instant until = Instant.now().plus(WAIT);"
+   },
+   {
+    "rule": "client",
+    "text": "        for (;;) {"
+   },
+   {
+    "rule": "client",
+    "text": "            JsonNode run = call(\"GET\", at, null).path(\"run\");"
+   },
+   {
+    "rule": "client",
+    "text": "            String state = run.path(\"state\").asText();"
+   },
+   {
+    "rule": "client",
+    "text": "            if (state.equals(\"completed\") && run.path(\"output\").path(\"available\").asBoolean()) return call(\"GET\", at + \"/output\", null).path(\"output\");"
+   },
+   {
+    "rule": "client",
+    "text": "            if (state.equals(\"completed\") || state.equals(\"failed\")) throw new IllegalStateException(\"Run \" + id + \" of \" + capability + \" \" + state + \" with no answer: \" + run.path(\"failure\").path(\"code\").asText(\"no reason given\"));"
+   },
+   {
+    "rule": "client",
+    "text": "            if (Instant.now().isAfter(until)) throw new IllegalStateException(\"Run \" + id + \" of \" + capability + \" is still going. Read its answer later.\");"
+   },
+   {
+    "rule": "client",
+    "text": "            pause();"
+   },
+   {
+    "rule": "client",
+    "text": "        }"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    /** A field of an answer in the type you take it as, or null where the answer leaves it out. */"
+   },
+   {
+    "rule": "client",
+    "text": "    public static <T> T read(JsonNode answer, String field, Class<T> type) {"
+   },
+   {
+    "rule": "client",
+    "text": "        JsonNode value = answer.get(field);"
+   },
+   {
+    "rule": "client",
+    "text": "        try {"
+   },
+   {
+    "rule": "client",
+    "text": "            return value == null || value.isNull() ? null : JSON.treeToValue(value, type);"
+   },
+   {
+    "rule": "client",
+    "text": "        } catch (JsonProcessingException e) {"
+   },
+   {
+    "rule": "client",
+    "text": "            throw new IllegalStateException(field + \" isn't a \" + type.getSimpleName() + \".\", e);"
+   },
+   {
+    "rule": "client",
+    "text": "        }"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private JsonNode call(String method, String path, Object body) {"
+   },
+   {
+    "rule": "client",
+    "text": "        try {"
+   },
+   {
+    "rule": "client",
+    "text": "            HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(setting(\"SFX_API_ENDPOINT\").replaceAll(\"/+$\", \"\") + path)).timeout(Duration.ofMinutes(1)).header(\"authorization\", \"Bearer \" + setting(\"SFX_API_TOKEN\"));"
+   },
+   {
+    "rule": "client",
+    "text": "            if (body == null) request.GET();"
+   },
+   {
+    "rule": "client",
+    "text": "            else request.header(\"content-type\", \"application/json\").header(\"idempotency-key\", UUID.randomUUID().toString()).method(method, HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)));"
+   },
+   {
+    "rule": "client",
+    "text": "            HttpResponse<String> response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());"
+   },
+   {
+    "rule": "client",
+    "text": "            if (response.statusCode() / 100 != 2) throw new IllegalStateException(method + \" \" + path + \" answered \" + response.statusCode() + \".\");"
+   },
+   {
+    "rule": "client",
+    "text": "            return JSON.readTree(response.body());"
+   },
+   {
+    "rule": "client",
+    "text": "        } catch (IOException e) {"
+   },
+   {
+    "rule": "client",
+    "text": "            throw new IllegalStateException(method + \" \" + path + \" didn't answer.\", e);"
+   },
+   {
+    "rule": "client",
+    "text": "        } catch (InterruptedException e) {"
+   },
+   {
+    "rule": "client",
+    "text": "            Thread.currentThread().interrupt();"
+   },
+   {
+    "rule": "client",
+    "text": "            throw new IllegalStateException(method + \" \" + path + \" was interrupted.\", e);"
+   },
+   {
+    "rule": "client",
+    "text": "        }"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private static void pause() {"
+   },
+   {
+    "rule": "client",
+    "text": "        try {"
+   },
+   {
+    "rule": "client",
+    "text": "            Thread.sleep(1000);"
+   },
+   {
+    "rule": "client",
+    "text": "        } catch (InterruptedException e) {"
+   },
+   {
+    "rule": "client",
+    "text": "            Thread.currentThread().interrupt();"
+   },
+   {
+    "rule": "client",
+    "text": "            throw new IllegalStateException(\"The wait for the run was interrupted.\", e);"
+   },
+   {
+    "rule": "client",
+    "text": "        }"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private static String setting(String name) {"
+   },
+   {
+    "rule": "client",
+    "text": "        String value = System.getenv(name);"
+   },
+   {
+    "rule": "client",
+    "text": "        if (value == null || value.isBlank()) throw new IllegalStateException(\"Set \" + name + \" before you call a capability.\");"
+   },
+   {
+    "rule": "client",
+    "text": "        return value;"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private static String encoded(String part) {"
+   },
+   {
+    "rule": "client",
+    "text": "        return URLEncoder.encode(part, StandardCharsets.UTF_8);"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": "}"
+   }
+  ]
+ },
  "dependency": {
   "rule": "dependency",
-  "name": "io.sidefx:sidefx-client",
-  "unless": "<artifactId>sidefx-client</artifactId>",
-  "before": "^  </dependencies>",
+  "name": "com.fasterxml.jackson.core:jackson-databind",
+  "unless": "<artifactId>jackson-databind</artifactId>",
+  "also": [
+   "<artifactId>spring-boot-starter-web</artifactId>",
+   "<artifactId>spring-boot-starter-json</artifactId>"
+  ],
+  "at": "before",
+  "starts": "  </dependencies>",
   "lines": [
    "    <dependency>",
-   "      <groupId>io.sidefx</groupId>",
-   "      <artifactId>sidefx-client</artifactId>",
-   "      <version>1.0.0</version>",
+   "      <groupId>com.fasterxml.jackson.core</groupId>",
+   "      <artifactId>jackson-databind</artifactId>",
+   "      <version>2.18.2</version>",
    "    </dependency>"
   ]
  },
@@ -135,7 +598,9 @@
   {
    "rule": "import",
    "unless": "import {namespace}.capabilities.{Type};",
-   "after": "^package .*;$",
+   "at": "after",
+   "starts": "package ",
+   "ends": ";",
    "lines": [
     "",
     "import {namespace}.capabilities.{Type};"
@@ -144,7 +609,10 @@
   {
    "rule": "inject",
    "unless": "private final {Type} {var};",
-   "after": "^public class .*\\{$",
+   "without": " {Entry}(",
+   "at": "after",
+   "has": "class {Entry} ",
+   "ends": "{",
    "lines": [
     "    private final {Type} {var};",
     "",
@@ -155,22 +623,70 @@
    ]
   },
   {
+   "rule": "inject",
+   "unless": "private final {Type} {var};",
+   "only": " {Entry}(",
+   "at": "after",
+   "has": "class {Entry} ",
+   "ends": "{",
+   "lines": [
+    "    private final {Type} {var};"
+   ]
+  },
+  {
+   "rule": "inject",
+   "unless": "this.{var} = {var};",
+   "only": " {Entry}(",
+   "at": "within",
+   "has": " {Entry}(",
+   "lines": [
+    "{Type} {var}"
+   ]
+  },
+  {
+   "rule": "inject",
+   "unless": "this.{var} = {var};",
+   "only": " {Entry}(",
+   "at": "after",
+   "has": " {Entry}(",
+   "ends": "{",
+   "lines": [
+    "        this.{var} = {var};"
+   ]
+  },
+  {
+   "rule": "input",
+   "only": "record {Scope}(",
+   "at": "within",
+   "has": "record {Scope}(",
+   "each": "field",
+   "holds": " {name},",
+   "lines": [
+    "{type} {name}"
+   ]
+  },
+  {
    "rule": "call",
    "unless": "{var}.run(",
-   "replace": "Call a capability here",
-   "through": "^\\s*return ",
+   "at": "instead",
+   "has": "Call a capability here",
+   "near": ".Request(",
+   "through": "return ",
    "lines": [
     "        var result = {var}.run(new {Type}.Request({args}));",
     "        return switch (result.outcome()) {",
     "{arms}",
     "            default -> throw new IllegalStateException(result.outcome().name());",
     "        };"
+   ],
+   "beside": [
+    "{indent}var {var}Result = {var}.run(new {Type}.Request({args}));"
    ]
   }
  ],
  "argument": "{scope}.{name}()",
  "arm": "            case {id} -> \"{id}\";",
- "armed": "case\\s+([A-Z_]+)\\s*->\\s*(.+);",
+ "armed": "case\\s+([A-Z][A-Z0-9_]*)\\s*->\\s*(.+);",
  "unarmed": "default -> throw",
  "raises": "java.lang.IllegalStateException: {id}",
  "call": "{var}.run(",

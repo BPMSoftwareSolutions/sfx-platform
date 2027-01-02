@@ -1,8 +1,25 @@
 {
  "$schema": "frontend/contracts/resolution-native-binding.schema.json",
- "about": "How the binding generator writes a capability into a Python project: one module for its contract, and one edit for each place the project calls it. Every line it writes is credited to its rule.",
+ "about": "How the binding generator writes a capability into a Python project: one module for its contract, one that sends the call, and one edit for each place the project needs it. Every line it writes is credited to its rule.",
  "language": "python",
- "revision": "python-binding-r1",
+ "revision": "python-binding-r2",
+ "indent": "    ",
+ "taken": [
+  "outcome",
+  "answer"
+ ],
+ "types": {
+  "array": "list[{item}]"
+ },
+ "read": {},
+ "reached": {
+  "said": "answer[{says}]",
+  "unsaid": "\"{only}\""
+ },
+ "sent": {
+  "plain": "given",
+  "wrapped": "{\"contractId\": {contract}, \"payload\": given}"
+ },
  "file": {
   "path": "src/{dir}/capabilities/{snake}.py",
   "lines": [
@@ -16,11 +33,15 @@
    },
    {
     "rule": "client",
+    "text": "from typing import Any"
+   },
+   {
+    "rule": "client",
     "text": ""
    },
    {
     "rule": "client",
-    "text": "from sidefx_client import runs"
+    "text": "from .capability_runs import runs"
    },
    {
     "rule": "client",
@@ -28,7 +49,7 @@
    },
    {
     "rule": "identity",
-    "text": "CAPABILITY = \"{identity}@{version}\""
+    "text": "CAPABILITY = \"{ref}\""
    },
    {
     "rule": "identity",
@@ -36,7 +57,7 @@
    },
    {
     "rule": "outcomes",
-    "text": "OUTCOMES = ({outcomes})",
+    "text": "OUTCOMES = ({outcomes},)",
     "each": "outcome",
     "item": "\"{id}\"",
     "join": ", "
@@ -46,12 +67,12 @@
     "text": ""
    },
    {
-    "rule": "input",
+    "rule": "outcomes",
     "text": ""
    },
    {
     "rule": "input",
-    "text": "@dataclass(frozen=True)"
+    "text": "@dataclass(frozen=True, kw_only=True)"
    },
    {
     "rule": "input",
@@ -62,62 +83,398 @@
     "text": "{fields}",
     "each": "field",
     "item": "    {snake_name}: {type}",
-    "join": "\n"
+    "join": "\n",
+    "optional": "    {snake_name}: {type} = None",
+    "none": "    pass"
    },
    {
     "rule": "input",
     "text": ""
    },
    {
-    "rule": "run",
+    "rule": "input",
+    "text": ""
+   },
+   {
+    "rule": "answer",
+    "text": "@dataclass(frozen=True)"
+   },
+   {
+    "rule": "answer",
+    "text": "class Result:"
+   },
+   {
+    "rule": "answer",
+    "text": "    outcome: str"
+   },
+   {
+    "rule": "answer",
+    "text": "{answers}",
+    "each": "answer",
+    "item": "    {snake_name}: {type}",
+    "join": "\n"
+   },
+   {
+    "rule": "answer",
+    "text": "    answer: dict[str, Any]"
+   },
+   {
+    "rule": "answer",
+    "text": ""
+   },
+   {
+    "rule": "answer",
     "text": ""
    },
    {
     "rule": "run",
-    "text": "def run(request: Request):"
+    "text": "def run(request: Request) -> Result:"
    },
    {
     "rule": "run",
-    "text": "    return runs.run(CAPABILITY, REVISION, request)"
+    "text": "    given: dict[str, Any] = {}"
+   },
+   {
+    "rule": "input",
+    "text": "{fields}",
+    "each": "field",
+    "item": "    given[{quoted}] = request.{snake_name}",
+    "join": "\n",
+    "optional": "    if request.{snake_name} is not None:\n        given[{quoted}] = request.{snake_name}",
+    "fixed": "    given[{quoted}] = {value}"
+   },
+   {
+    "rule": "run",
+    "text": "    answer = runs.run(CAPABILITY, REVISION, {sent})"
+   },
+   {
+    "rule": "answer",
+    "text": "    return Result({reached}, {answers}, answer)",
+    "each": "answer",
+    "item": "answer.get({quoted})",
+    "join": ", ",
+    "none": "    return Result({reached}, answer)"
    }
   ]
  },
- "dependency": {
-  "rule": "dependency",
-  "name": "sidefx-client",
-  "unless": "\"sidefx-client",
-  "before": "^\\]$",
+ "client": {
+  "path": "src/{dir}/capabilities/capability_runs.py",
   "lines": [
-   "  \"sidefx-client>=1.0\","
+   {
+    "rule": "client",
+    "text": "\"\"\"Runs a SideFX capability. SFX_API_ENDPOINT is the API it calls, and SFX_API_TOKEN is the token it calls with. Keep both out of your code.\"\"\""
+   },
+   {
+    "rule": "client",
+    "text": "import json"
+   },
+   {
+    "rule": "client",
+    "text": "import os"
+   },
+   {
+    "rule": "client",
+    "text": "import time"
+   },
+   {
+    "rule": "client",
+    "text": "import uuid"
+   },
+   {
+    "rule": "client",
+    "text": "from typing import Any"
+   },
+   {
+    "rule": "client",
+    "text": "from urllib.error import HTTPError"
+   },
+   {
+    "rule": "client",
+    "text": "from urllib.parse import quote"
+   },
+   {
+    "rule": "client",
+    "text": "from urllib.request import HTTPRedirectHandler, Request, build_opener"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "WAIT = 5 * 60"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "class _Stay(HTTPRedirectHandler):"
+   },
+   {
+    "rule": "client",
+    "text": "    def redirect_request(self, *args: Any, **kwargs: Any) -> None:"
+   },
+   {
+    "rule": "client",
+    "text": "        return None"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "_OPENER = build_opener(_Stay)"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "def _setting(name: str) -> str:"
+   },
+   {
+    "rule": "client",
+    "text": "    value = os.environ.get(name, \"\")"
+   },
+   {
+    "rule": "client",
+    "text": "    if not value.strip():"
+   },
+   {
+    "rule": "client",
+    "text": "        raise RuntimeError(f\"Set {name} before you call a capability.\")"
+   },
+   {
+    "rule": "client",
+    "text": "    return value"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "def _call(path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:"
+   },
+   {
+    "rule": "client",
+    "text": "    method = \"GET\" if body is None else \"POST\""
+   },
+   {
+    "rule": "client",
+    "text": "    headers = {\"authorization\": f\"Bearer {_setting('SFX_API_TOKEN')}\"}"
+   },
+   {
+    "rule": "client",
+    "text": "    if body is not None:"
+   },
+   {
+    "rule": "client",
+    "text": "        headers |= {\"content-type\": \"application/json\", \"idempotency-key\": str(uuid.uuid4())}"
+   },
+   {
+    "rule": "client",
+    "text": "    request = Request(_setting(\"SFX_API_ENDPOINT\").rstrip(\"/\") + path, method=method, headers=headers, data=None if body is None else json.dumps(body).encode())"
+   },
+   {
+    "rule": "client",
+    "text": "    try:"
+   },
+   {
+    "rule": "client",
+    "text": "        with _OPENER.open(request, timeout=60) as response:"
+   },
+   {
+    "rule": "client",
+    "text": "            return json.load(response)"
+   },
+   {
+    "rule": "client",
+    "text": "    except HTTPError as error:"
+   },
+   {
+    "rule": "client",
+    "text": "        raise RuntimeError(f\"{method} {path} answered {error.code}.\") from None"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "class CapabilityRuns:"
+   },
+   {
+    "rule": "client",
+    "text": "    def run(self, capability: str, revision: str, given: dict[str, Any]) -> dict[str, Any]:"
+   },
+   {
+    "rule": "client",
+    "text": "        \"\"\"What one run answered. Nothing is sent unless the capability stands at the revision given.\"\"\""
+   },
+   {
+    "rule": "client",
+    "text": "        namespace, subject = capability.split(\"@\")[0].rsplit(\"/\", 1)"
+   },
+   {
+    "rule": "client",
+    "text": "        stands = f\"sha256:{_call(f'/sfx/v1/circuits/{quote(subject)}/operations').get('digest')}\""
+   },
+   {
+    "rule": "client",
+    "text": "        if stands != revision:"
+   },
+   {
+    "rule": "client",
+    "text": "            raise RuntimeError(f\"{capability} now stands at {stands}. This code calls {revision}. Generate its binding again.\")"
+   },
+   {
+    "rule": "client",
+    "text": "        # This is sent once. If no answer comes back, the run may still have started, so it is never sent again."
+   },
+   {
+    "rule": "client",
+    "text": "        run_id = _call(\"/sfx/v1/runs\", {\"object\": \"capability\", \"operation\": \"observe\", \"subject\": subject, \"namespace\": namespace, \"input\": given}).get(\"runId\")"
+   },
+   {
+    "rule": "client",
+    "text": "        if not run_id:"
+   },
+   {
+    "rule": "client",
+    "text": "            raise RuntimeError(f\"No run of {capability} was started.\")"
+   },
+   {
+    "rule": "client",
+    "text": "        at = f\"/sfx/v1/runs/{quote(run_id)}\""
+   },
+   {
+    "rule": "client",
+    "text": "        until = time.monotonic() + WAIT"
+   },
+   {
+    "rule": "client",
+    "text": "        while True:"
+   },
+   {
+    "rule": "client",
+    "text": "            run = _call(at).get(\"run\") or {}"
+   },
+   {
+    "rule": "client",
+    "text": "            state = run.get(\"state\")"
+   },
+   {
+    "rule": "client",
+    "text": "            if state == \"completed\" and (run.get(\"output\") or {}).get(\"available\"):"
+   },
+   {
+    "rule": "client",
+    "text": "                return _call(f\"{at}/output\")[\"output\"]"
+   },
+   {
+    "rule": "client",
+    "text": "            if state in (\"completed\", \"failed\"):"
+   },
+   {
+    "rule": "client",
+    "text": "                raise RuntimeError(f\"Run {run_id} of {capability} {state} with no answer: {(run.get('failure') or {}).get('code', 'no reason given')}\")"
+   },
+   {
+    "rule": "client",
+    "text": "            if time.monotonic() > until:"
+   },
+   {
+    "rule": "client",
+    "text": "                raise RuntimeError(f\"Run {run_id} of {capability} is still going. Read its answer later.\")"
+   },
+   {
+    "rule": "client",
+    "text": "            time.sleep(1)"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "runs = CapabilityRuns()"
+   }
   ]
  },
+ "dependency": null,
  "edits": [
   {
    "rule": "import",
    "unless": "from {namespace}.capabilities import {snake}",
-   "after": "^from dataclasses import dataclass$",
+   "at": "after",
+   "starts": "from ",
    "lines": [
     "",
     "from {namespace}.capabilities import {snake}"
    ]
   },
   {
+   "rule": "input",
+   "only": "class {Scope}:",
+   "at": "after",
+   "starts": "class {Scope}:",
+   "each": "field",
+   "holds": "    {snake_name}:",
+   "lines": [
+    "    {snake_name}: {type}"
+   ]
+  },
+  {
    "rule": "call",
    "unless": "{snake}.run(",
-   "replace": "Call a capability here",
-   "through": "^\\s*return ",
+   "at": "instead",
+   "has": "Call a capability here",
+   "near": ".Request(",
+   "through": "return ",
    "lines": [
     "    result = {snake}.run({snake}.Request({args}))",
     "    match result.outcome:",
     "{arms}",
     "        case refused:",
     "            raise RuntimeError(refused)"
+   ],
+   "beside": [
+    "{indent}{snake}_result = {snake}.run({snake}.Request({args}))"
    ]
   }
  ],
- "argument": "{scope}.{snake_name}",
+ "argument": "{snake_name}={scope}.{snake_name}",
  "arm": "        case \"{id}\":\n            return \"{id}\"",
- "armed": "case\\s+\"([A-Z_]+)\":\\s*\\n\\s*return\\s+(.+)",
+ "armed": "case\\s+\"([A-Z][A-Z0-9_]*)\":\\s*\\n\\s*return\\s+(.+)",
  "unarmed": "case refused:",
  "raises": "RuntimeError: {id}",
  "call": "{snake}.run(",

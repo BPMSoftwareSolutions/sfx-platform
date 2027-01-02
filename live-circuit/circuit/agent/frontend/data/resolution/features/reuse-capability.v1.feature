@@ -8,11 +8,11 @@ Feature: Use a published capability in another project
 
   Background:
     Given the input capability-reuse-request.v1
-      | field      | type   | what it is                                 | schema                                                                          |
-      | project    | string | The second project, by its id.             | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80}               |
-      | language   | string | The language that project is written in.   | {"type":"string","pattern":"^[a-z][a-z0-9-]{0,39}$"}                            |
-      | capability | string | The published capability, by its identity. | {"type":"string","pattern":"^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$","maxLength":120} |
-      | revision   | string | The exact revision to call, by digest.     | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                             |
+      | field      | type   | what it is                                 | schema                                                                                                |
+      | project    | string | The second project, by its id.             | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80}                                     |
+      | language   | string | The language that project is written in.   | {"type":"string","pattern":"^[a-z][a-z0-9-]{0,39}$"}                                                  |
+      | capability | string | The published capability, by its identity. | {"type":"string","pattern":"^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$","maxLength":250} |
+      | revision   | string | The exact revision to call, by digest.     | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                                                   |
     When Call a published capability from a second project at the revision that was approved and prove both answer alike.
     Then it ends at one of its outcomes in capability-reuse-result.v1
       | outcome  | classification | what it means                                                                        | decided by                |
@@ -20,8 +20,8 @@ Feature: Use a published capability in another project
       | UNREUSED | failure        | The pin, the call or a case doesn’t hold. The project is as it was.                  | show.status is "UNREUSED" |
     And it calls its providers
       | step  | provider                    | kind       | takes                                                                                                                             | spec                        | what it is asked for                                                         |
-      | find  | find-capability             | capability | capability-reuse-request.v1                                                                                                       | find-capability             | Find the published capability at the version and revision its receipt names. |
-      | bind  | generate-capability-binding | capability | capability-selection.v1, capability-reuse-request.v1                                                                              | generate-capability-binding | Write its typed call in the project’s own language.                          |
+      | find  | find-capability             | module     | capability-reuse-request.v1                                                                                                       | find-capability             | Find the published capability at the version and revision its receipt names. |
+      | bind  | generate-capability-binding | module     | capability-selection.v1, capability-reuse-request.v1                                                                              | generate-capability-binding | Write its typed call in the project’s own language.                          |
       | build | build-native-project        | capability | binding-change.v1                                                                                                                 | build-native-project        | Compile the second project with the call in it.                              |
       | run   | run-scenario-circuit        | platform   | native-build.v1                                                                                                                   | run-scenario-circuit        | Run each case on recorded answers and keep the revision it called.           |
       | show  | native-project-js           | module     | capability-candidates.v1, binding-change.v1, capability-binding-result.v1, native-build.v1, scenario-run.v1, native-run-result.v1 | native-project-js           | Pin the version, show each run and trace it to the revision published.       |

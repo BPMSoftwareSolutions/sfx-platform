@@ -255,7 +255,9 @@ through the declarations that provide it and their results. Never require a sepa
   `release`, `reuse`, `direct` and `record`), one canonical feature each. The workspace is `agent/js/native.js`,
   `native-walk.js` and `native-draw.js`, pure, and a project of the engineer's own is `native-project.js`. A language is a
   template, a binding and a row of `native.json`, never code. The `nat:` and `nat-` hooks are fixed, because people, keys and
-  the page walker share them. Each scenario is linked above the branch that answers it. A press whose provider isn't served
+  the page walker share them. Each scenario is linked above the branch that answers it. The finder and the typed
+  call are two circuits the page runs, `find-capability.v1` and `generate-capability-binding.v1`; `native-search.js` answers the finder from
+  published reads alone, and a source that can't be read is named. A press whose provider isn't served
   names its need, and the replay's example never reaches a project. A live run and a publication are each approved apart, for
   one exact revision, by the signed-in engineer and never by an agent. `native-project.test.mjs` holds what must never happen.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API

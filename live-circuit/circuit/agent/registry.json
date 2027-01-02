@@ -400,7 +400,9 @@
   "frontend/data/interface/arrange-projects.v1.feature",
   "frontend/data/interface/try-draft.v1.feature",
   "frontend/data/interface/work-in-project.v1.feature",
-  "frontend/data/interface/build-projects.v1.feature"
+  "frontend/data/interface/build-projects.v1.feature",
+  "frontend/data/interface/generate-capability-binding.v1.feature",
+  "frontend/data/interface/find-capability.v1.feature"
  ],
  "interfaceBindings": [
   "frontend/data/interface/converse-with-agent.v1.contract.json",
@@ -428,6 +430,8 @@
   "frontend/data/interface/try-draft.v1.contract.json",
   "frontend/data/interface/work-in-project.v1.contract.json",
   "frontend/data/interface/build-projects.v1.contract.json",
+  "frontend/data/interface/generate-capability-binding.v1.contract.json",
+  "frontend/data/interface/find-capability.v1.contract.json",
   "frontend/data/interface/page.binding.json"
  ],
  "interfaceContracts": {
@@ -530,6 +534,15 @@
   "projects-build.v1": "frontend/contracts/interface/projects-build.v1.schema.json",
   "saved-builds.v1": "frontend/contracts/interface/saved-builds.v1.schema.json",
   "frame-build.v1": "frontend/contracts/interface/frame-build.v1.schema.json",
-  "listed-operations.v1": "frontend/contracts/interface/listed-operations.v1.schema.json"
+  "listed-operations.v1": "frontend/contracts/interface/listed-operations.v1.schema.json",
+  "generate-capability-binding-request.v1": "frontend/contracts/interface/generate-capability-binding-request.v1.schema.json",
+  "generated-binding.v1": "frontend/contracts/interface/generated-binding.v1.schema.json",
+  "project-circuits.v1": "frontend/contracts/interface/project-circuits.v1.schema.json",
+  "other-project-circuits.v1": "frontend/contracts/interface/other-project-circuits.v1.schema.json",
+  "listed-capabilities.v1": "frontend/contracts/interface/listed-capabilities.v1.schema.json",
+  "estate-matches.v1": "frontend/contracts/interface/estate-matches.v1.schema.json",
+  "read-capabilities.v1": "frontend/contracts/interface/read-capabilities.v1.schema.json",
+  "find-capability-request.v1": "frontend/contracts/interface/find-capability-request.v1.schema.json",
+  "found-capabilities.v1": "frontend/contracts/interface/found-capabilities.v1.schema.json"
  }
 }

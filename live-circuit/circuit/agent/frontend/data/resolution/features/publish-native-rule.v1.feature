@@ -8,11 +8,11 @@ Feature: Verify a rule against the engineer’s code and publish it
 
   Background:
     Given the input rule-publication-request.v1
-      | field      | type   | what it is                                  | schema                                                                          |
-      | capability | string | The capability to publish, by its identity. | {"type":"string","pattern":"^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$","maxLength":120} |
-      | version    | string | The version it is published at.             | {"type":"string","pattern":"^[0-9]+[.][0-9]+[.][0-9]+$"}                        |
-      | revision   | string | The exact revision approved, by digest.     | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                             |
-      | scope      | string | The authority publishing asks for.          | {"type":"string","pattern":"^[a-z][a-z-]*:[a-z][a-z-]*$"}                       |
+      | field      | type   | what it is                                  | schema                                                                                                |
+      | capability | string | The capability to publish, by its identity. | {"type":"string","pattern":"^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$","maxLength":250} |
+      | version    | string | The version it is published at.             | {"type":"string","pattern":"^[0-9]+[.][0-9]+[.][0-9]+$"}                                              |
+      | revision   | string | The exact revision approved, by digest.     | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                                                   |
+      | scope      | string | The authority publishing asks for.          | {"type":"string","pattern":"^[a-z][a-z-]*:[a-z][a-z-]*$"}                                             |
     When Compare the engineer’s method with its circuit and publish only the revision they agree on, once the engineer approves it.
     Then it ends at one of its outcomes in rule-publication-result.v1
       | outcome     | classification | what it means                                                                                      | decided by                      |

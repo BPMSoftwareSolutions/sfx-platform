@@ -26,8 +26,8 @@
   },
   "capability": {
    "type": "string",
-   "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
-   "maxLength": 120,
+   "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+   "maxLength": 250,
    "description": "The capability, by its identity."
   },
   "revision": {
@@ -97,7 +97,9 @@
       "enum": [
        "dependency",
        "access",
-       "version"
+       "version",
+       "unpublished",
+       "place"
       ],
       "description": "What is missing."
      },
@@ -105,13 +107,23 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 200,
-      "description": "The library, authority or version, by name."
+      "description": "The library, authority, version, capability or place, by name."
      },
      "in": {
       "type": "string",
       "minLength": 1,
       "maxLength": 200,
       "description": "Where it is missing from."
+     },
+     "lines": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "string"
+      },
+      "description": "The lines to add by hand where the file shows no place for them."
      }
     }
    },

@@ -14,7 +14,7 @@ import { stripOfSources, stripHtmlOf, revealOfDoc, linkedRevealHtmlOf } from '..
 import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { specOfPart } from '../../sej/js/feature.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
-import { short, tail, entryRef, splitKey, projectsOf, fileOf, filesOf, entriesOf, entryOf, sourceOf, sourceRevision, searchOf, changeOf, boundOf, builtNow, runIn, nativeCalls, readRule, ruleKey, ruleSource, ruleBefore, verifiedNow, reuseOf, circuitOf, kernels, kernelData, natData, natDocs, put } from './native.js';
+import { short, tail, entryRef, versionOf, sidesOf, refOf, splitKey, projectsOf, fileOf, filesOf, entriesOf, entryOf, sourceOf, sourceRevision, searchOf, changeOf, boundOf, builtNow, runIn, nativeCalls, readRule, ruleKey, ruleSource, ruleBefore, verifiedNow, reuseOf, circuitOf, kernels, kernelData, natData, natDocs, put } from './native.js';
 import { nextOf, atOf, clock, captionAt } from './native-walk.js';
 
 const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -93,12 +93,12 @@ export function natWindows(D, s, ui) {
     if (driven) for (const f of c.src.examples ?? []) { const y = c.entry ? n.runs.findLast((/** @type {any} */ x) => !x.live && x.label === f.label && x.key === bound.key && x.project === here?.id) : n.compared?.rows.find((/** @type {any} */ x) => x.label === f.label); if (y) lights.set(`fixture:${f.label}`, `${(c.entry ? y.handled : y.agree) ? 'lt-ok' : 'lt-fail'}${run?.label === f.label ? ' sr-drive' : ''}`); }
     const drawn = ui.circuit(c.src, K, { sel: n.part, lights, prefix: 'nat:part:', driven });
     const acts = c.entry ? [
-      !chosen && !isBound && here ? C('nat:choose', G.accept, W.choose, W.chooseAbout) : '',
+      !chosen && !isBound && here && (!c.entry.found || c.entry.contract) ? C('nat:choose', G.accept, W.choose, W.chooseAbout) : '',
       chosen && !isBound && !n.change && here ? C('nat:bind', G.binding, W.preview, W.previewAbout) : '',
       r && !n.into ? C('nat:into', G.into, W.into, W.intoAbout, false, N.keys.into) : '', r && n.into ? C('nat:back', G.back, W.back, W.backAbout, false, N.keys.out.replaceAll('+', ' ')) : '',
-      C('nat:contract', G.contract, W.contract, W.contractAbout), C('nat:authority', G.authority, W.authority, W.authorityAbout, n.focus === 'authority'),
+      !c.entry.found || refOf(D, n, c.entry, 'contract') ? C('nat:contract', G.contract, W.contract, W.contractAbout) : '', c.entry.found ? '' : C('nat:authority', G.authority, W.authority, W.authorityAbout, n.focus === 'authority'),
     ].join('') : n.compared || !n.rule.native ? '' : C('nat:verify', G.verify, W.verify, W.verifyAbout);
-    const title = c.entry ? `${c.entry.identity}@${c.entry.version}` : R0(D).identity;
+    const title = c.entry ? `${c.entry.identity}@${versionOf(c.entry)}` : R0(D).identity;
     out.circuit = { sub: title, html: `<div class="sr-page sr-win sr-ide"><section class="lens sr-run sr-bcircuit">${ui.cbar(title, acts, `${ui.gain}${ui.camBar}`)}${ui.canvas(`nat-${short(sourceRevision(c.src))}-${run?.id ?? ''}`, drawn.w, drawn.h, drawn.svg, title, n.part ?? '')}</section></div>` };
   }
 
@@ -107,34 +107,49 @@ export function natWindows(D, s, ui) {
     const f = searchOf(D, n), S = N.index.sources, src = (/** @type {string} */ id) => S.find((/** @type {any} */ x) => x.id === id);
     const field = `<label class="sr-nfind">${icon(G.find)}<input type="text" data-t="input:nat-query" data-form="nat-query" value="${esc(n.query)}" placeholder="${esc(W.findHint)}" aria-label="${esc(W.findHint)}" spellcheck="false" autocomplete="off"></label>`;
     const bar = ui.cbar(W.finder, `${field}${sep}${S.map((/** @type {any} */ x) => C(`nat:scope:${x.id}`, x.glyph, `${x.word} ${f?.counts[x.id] ?? 0}`, x.about, !n.off.includes(x.id))).join('')}`);
-    const rows = (f?.shown ?? []).map((e) => { const on = n.sel === entryRef(e), q = sourceOf(D, n, e), may = here && e.authority.granted.includes(here.id);
+    // @capability:find-capability.v1 @scenario:find-estate @scenario:find-catalogue @scenario:find-here @scenario:find-in-projects @scenario:tell-apart @scenario:open-match @scenario:contract-unread
+    /** A match, opened: what its contract says, and nothing that no read says. @param {any} e */
+    const opened = (e) => {
+      const q = sidesOf(D, n, e), taken = here && (n.chosen[here.id] === e.key || bound?.key === e.key), facts = [[W.inputs, q.inputs.join(', ') || W.takesNothing], [W.outcomes, q.outcomes.join(' · ')], [W.calls, e.calls?.join(' · ') || W.callsNothing], [W.revision, short(e.revision)]];
+      if (!e.contract) return `<div class="sr-nsel">${e.code ? alert(G.refused, fill(W.contractUnread, e), W.contractUnreadAbout) : note(G.find, W.readingContract)}</div>`;
+      return `<div class="sr-nsel"><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd><code>${esc(v)}</code></dd>`).join('')}<dt>${esc(W.scope)}</dt><dd>${esc(e.published ? W.decides : W.notInEstate)}</dd></dl><span class="opts">${here && !taken ? C('nat:choose', G.accept, W.choose, W.previewAbout) : ''}${refOf(D, n, e, 'contract') ? C('nat:contract', G.contract, W.contract, W.contractAbout) : ''}</span></div>`;
+    };
+    const rows = (f?.shown ?? []).map((e) => {
+      if (e.found) return row1(`nat:pick:${e.key}`, src(e.source).glyph, `<b>${esc(e.identity)}</b><code>${esc(e.revision ? versionOf(e) : '')}</code><span>${esc((e.title === tail(e.identity) ? null : e.title) ?? e.purpose ?? '')}</span><em>${esc(e.from?.name ?? src(e.source).word)}</em>`, n.sel === e.key, fill(W.openMatch, e)) + (n.sel === e.key ? opened(e) : '');
+      const on = n.sel === entryRef(e), q = sourceOf(D, n, e), may = here && e.authority.granted.includes(here.id);
       const more = on ? `<div class="sr-nsel"><dl><dt>${esc(W.inputs)}</dt><dd><code>${esc(q.given.map((/** @type {any} */ g) => g.name).join(', '))}</code></dd><dt>${esc(W.outcomes)}</dt><dd><code>${esc(q.outcomes.map((/** @type {any} */ o) => o.id).join(' · '))}</code></dd><dt>${esc(W.scope)}</dt><dd><code>${esc(e.authority.scope)}</code> ${esc(may ? W.granted : fill(W.notGranted, e.authority))}</dd><dt>${esc(W.effects)}</dt><dd>${esc(e.effects.join(' · '))}</dd><dt>${esc(W.revision)}</dt><dd><code>${esc(short(sourceRevision(q)))}</code></dd></dl>`
         + `<p class="sr-q">${esc(W.usages)}</p>${e.usages.map((/** @type {any} */ u, /** @type {number} */ i) => row1(`nat:usage:${i}`, G.usage, `<b>${esc(u.project)}</b><code>${esc(`${u.file}:${u.line}`)}</code><code>${esc(u.text)}</code>`, n.focus === `usage:${i}`, fill(W.usageAbout, u))).join('')}</div>` : '';
       return row1(`nat:pick:${entryRef(e)}`, src(e.source).glyph, `<b>${esc(e.identity)}</b><code>${esc(e.version)}</code><span>${esc(e.purpose)}</span><em>${esc(src(e.source).word)}</em>`, on, fill(W.pickAbout, e)) + more; }).join('');
-    out[N.tools.finder] = { html: pane(W.finder, bar, `<div class="sr-nlist">${rows || note(G.find, n.query ? fill(W.nothing, { query: n.query }) : W.findHint)}</div>`) };
+    // @capability:find-capability.v1 @scenario:source-unread @scenario:nothing-read @scenario:none-found @scenario:not-asked
+    const asked = N.finds && n.query.trim(), read = asked && n.found?.words === asked ? n.found : null;
+    const said = !asked ? '' : !read ? note(G.find, W.looking) : (read.unread.map((/** @type {any} */ u) => alert(G.refused, fill(W.sourceUnread, { source: u.name ?? src(u.source).word, code: u.code }), W.sourceUnreadAbout)).join('') + (read.more ? note(G.find, W.moreMatches) : ''));
+    const none = !N.finds ? (n.query ? fill(W.nothing, { query: n.query }) : W.findHint) : !read ? W.findHint : read.status === 'NOT_ASKED' ? W.tooShort : read.keys.length ? W.allOff : read.status === 'NONE' ? fill(W.noMatch, { words: read.words }) : W.notWhole;
+    out[N.tools.finder] = { html: pane(W.finder, bar, `<div class="sr-nlist">${rows || (asked && !read ? '' : note(G.find, none))}</div>${said}`) };
   }
 
   // ---- the binding: what it would change, and what it changed
   if (n.tools.includes(N.tools.change)) {
     const ch = n.change ? changeOf(D, n, n.change.project, n.change.key) : null, chosen = here && !bound ? entryOf(D, n, n.chosen[here.id] ?? null) : null;
-    const findings = (ch?.findings ?? []).map((/** @type {any} */ x) => alert(G[x.kind], fill(W[`${x.kind}Missing`], x), fill(W[`${x.kind}About`], { ...x, project: P[ch?.project ?? '']?.name, owner: entryOf(D, n, ch?.key ?? null)?.authority.owner }), C(`nat:fix:${x.kind}`, G.fix, W[`${x.kind}Fix`], W[`${x.kind}FixAbout`]))).join('');
+    // What can be put right here offers its fix; a line that has no place is shown as it would be written.
+    const findings = (ch?.findings ?? []).map((/** @type {any} */ x) => alert(G[x.kind] ?? G.refused, fill(W[`${x.kind}Missing`], x), fill(W[`${x.kind}About`], { ...x, project: P[ch?.project ?? '']?.name, owner: entryOf(D, n, ch?.key ?? null)?.authority.owner }), W[`${x.kind}Fix`] ? C(`nat:fix:${x.kind}`, G.fix, W[`${x.kind}Fix`], W[`${x.kind}FixAbout`]) : '')
+      + (x.kind === 'place' ? `<div class="sr-ncodes">${x.lines.map((/** @type {string} */ l) => `<div class="sr-dl"><i> </i><code>${esc(l)}</code><small></small></div>`).join('')}</div>` : '')).join('');
     const hunk = (/** @type {any} */ f) => `<section class="sr-ndiff"><h3 class="sr-strip-h">${icon(G.file)}<code>${esc(f.path)}</code><small>${esc(f.before == null ? W.newFile : fill(W.linesAdded, { n: f.hunks.reduce((/** @type {number} */ k, /** @type {any} */ h) => k + h.added.length, 0) }))}</small></h3><div class="sr-ncodes">${f.hunks.map((/** @type {any} */ h) => {
       const paint = (/** @type {string[]} */ xs) => (xs.length ? linesOf(D.languages, f.language, xs.join('\n')) : []);
       return paint(h.removed).map((x) => `<div class="sr-dl sr-del"><i>−</i><code>${x || ' '}</code><small></small></div>`).join('') + paint(h.added).map((x, i) => `<div class="sr-dl sr-add"><i>+</i><code>${x || ' '}</code><small>${esc(h.rules?.[i] ?? h.rule)}</small></div>`).join(''); }).join('')}</div></section>`;
-    const after = n.inserted && bound && !ch;
+    const after = n.inserted && bound && !ch, opens = (/** @type {string} */ kind) => !be?.found || refOf(D, n, be, kind);
     const bar = ui.cbar(W.binding, [
       chosen && !ch ? `${n.version ? C('nat:pin', G.lock, W.pin, W.pinAbout) : ''}${C('nat:bind', G.binding, W.preview, W.previewAbout)}` : '',
       n.change?.assumed ? `${N.same.map((/** @type {string} */ id) => (id === n.project ? ui.here(G.language, word(P[id].language)) : C(`nat:same:${id}`, G.language, word(P[id].language), W.sameAbout))).join('')}${sep}${C(`nat:open:${n.change.from}`, G.back, P[n.change.from].name, fill(W.openAbout, P[n.change.from]))}` : '',
-      ch && !ch.findings.length && !n.change.assumed ? C('nat:insert', G.accept, W.insert, W.insertAbout) : '', ch && !n.change.assumed ? C('nat:drop', G.close, W.drop, W.dropAbout) : '',
+      ch && !ch.findings.length && !n.change.assumed && (ch.files.length || !N.finds) ? C('nat:insert', G.accept, W.insert, W.insertAbout) : '', ch && !n.change.assumed ? C('nat:drop', G.close, W.drop, W.dropAbout) : '',
       n.past.length ? C('nat:undo', G.undo, W.undo, W.undoAbout, false, N.keys.undo.replaceAll('+', ' ')) : '', n.future.length ? C('nat:redo', G.redo, W.redo, W.redoAbout, false, N.keys.redo.replaceAll('+', ' ')) : '',
       bound && !ch ? C('nat:regenerate', G.again, W.regenerate, W.regenerateAbout) : '',
-      bound && !ch ? `${sep}${C('nat:follow:definition', G.definition, W.definition, W.definitionAbout)}${C('nat:follow:source', G.source, W.source, W.sourceAbout)}${C('nat:follow:contract', G.contract, W.contract, W.contractAbout)}${C('nat:follow:circuit', G.circuit, W.circuit, W.circuitAbout)}` : '',
+      bound && !ch ? `${sep}${C('nat:follow:definition', G.definition, W.definition, W.definitionAbout)}${opens('source') ? C('nat:follow:source', G.source, W.source, W.sourceAbout) : ''}${opens('contract') ? C('nat:follow:contract', G.contract, W.contract, W.contractAbout) : ''}${!be?.found || sourceOf(D, n, be) ? C('nat:follow:circuit', G.circuit, W.circuit, W.circuitAbout) : ''}` : '',
       bound && !ch && be?.newer && !n.kept ? `${sep}${C('nat:newer', G.newer, fill(W.newer, be.newer), W.newerAbout, !!n.newer)}` : '',
     ].join(''));
-    const pin = chosen && !ch ? `<div class="sr-npin"><label class="sr-bfield"><span>${esc(fill(W.pinVersion, { name: chosen.identity }))}</span><input type="text" data-t="input:nat-version" data-form="nat-version" value="${esc(n.version)}" placeholder="${esc(chosen.version)}" spellcheck="false" autocomplete="off"></label></div>` : '';
+    const pin = chosen && !ch && chosen.version != null ? `<div class="sr-npin"><label class="sr-bfield"><span>${esc(fill(W.pinVersion, { name: chosen.identity }))}</span><input type="text" data-t="input:nat-version" data-form="nat-version" value="${esc(n.version)}" placeholder="${esc(chosen.version)}" spellcheck="false" autocomplete="off"></label></div>` : '';
     const moved = n.newer && be ? `<section class="sr-ndiff">${alert(G.newer, fill(W.moved, be.newer), be.newer.says, C('nat:fix:contract', G.fix, fill(W.keep, be), W.keepAbout))}<div class="sr-ncodes">${sourceOf(D, n, be).given.map((/** @type {any} */ g) => `<div class="sr-dl"><i> </i><code>${esc(`${g.name}: ${g.schema?.type ?? g.type}`)}</code><small>${esc(W.both)}</small></div>`).join('')}<div class="sr-dl sr-add"><i>+</i><code>${esc(`${be.newer.adds.name}: ${be.newer.adds.type}`)}</code><small>${esc(be.newer.version)}</small></div></div></section>` : '';
     const again = n.again && !ch ? note(n.again.lines ? G.refused : G.ok, fill(W.again, n.again)) : '', same = after ? n.inserted.files.map((/** @type {string} */ k) => row1(`nat:file:${k}`, G.file, `<code>${esc(splitKey(k)[1])}</code>`, n.front === k, W.openFile)).join('') : '';
-    out[N.tools.change] = { html: pane(W.binding, bar, `${pin}${findings}${moved}${ch ? ch.files.map(hunk).join('') : ''}${again}${after ? `${note(G.ok, fill(W.inserted, d.inserted))}<div class="sr-nlist">${same}</div>` : ''}${!ch && !after && !pin && !moved ? note(G.binding, W.noBinding) : ''}`) };
+    out[N.tools.change] = { html: pane(W.binding, bar, `${pin}${findings}${moved}${ch ? ch.files.map(hunk).join('') || (ch.findings.length ? '' : note(G.ok, W.already)) : ''}${again}${after ? `${note(G.ok, fill(W.inserted, d.inserted))}<div class="sr-nlist">${same}</div>` : ''}${!ch && !after && !pin && !moved ? note(G.binding, W.noBinding) : ''}`) };
   }
 
   // ---- what the last reading changed in the rule's SEJ
@@ -174,7 +189,7 @@ function casesHtml(D, s, ui, h) {
     return pane(W.cases, bar, `${gate}${list}${line}${n.receipt ? note(G.receipt, fill(W.published, { ...n.receipt, identity: R0(D).identity, revision: short(n.receipt.revision) })) : ''}`);
   }
   if (!be) return pane(W.cases, ui.cbar(W.cases, ui.here(G.fixture, W.cases)), note(G.fixture, W.noCases));
-  const src = sourceOf(D, n, be), built = builtNow(D, n), runs = n.runs.filter((/** @type {any} */ r) => r.project === here?.id), live = be.effects.length && be.project;
+  const src = sourceOf(D, n, be), built = builtNow(D, n), runs = n.runs.filter((/** @type {any} */ r) => r.project === here?.id), live = be.effects?.length && be.project;
   const bar = ui.cbar(W.cases, [C('nat:build', G.build, built ? W.rebuild : W.build, W.buildAbout, built, N.keys.build.replaceAll('+', ' ')), built && live ? C(`nat:ask:${N.live.case}`, G.live, fill(W.live, { label: N.live.case }), W.liveAbout, !!n.asked) : '', runs.length ? C('nat:evidence', G.evidence, W.evidence, W.evidenceAbout, n.focus === 'evidence') : '', runs.length && n.receipt && be.rule ? C('nat:trace', G.trace, W.trace, W.traceAbout, n.focus === 'trace') : '',
     runs.length && be.rule ? `${sep}${N.same.filter((/** @type {string} */ id) => id !== here.id && !n.pins[id]).map((/** @type {string} */ id) => C(`nat:same:${id}`, G.language, fill(W.same, { language: D.language.profiles[N.projects[id].language].language }), W.sameAbout)).join('')}` : ''].join(''));
   const ask = n.asked && built ? `<section class="sr-nask" role="dialog" aria-label="${esc(W.askTitle)}"><b>${esc(fill(W.askTitle, { identity: be.identity }))}</b><dl><dt>${esc(W.given)}</dt><dd><code>${esc(shown(src.examples.find((/** @type {any} */ f) => f.label === n.asked).given))}</code></dd><dt>${esc(W.revision)}</dt><dd><code>${esc(short(bound.revision))}</code></dd><dt>${esc(W.scope)}</dt><dd><code>${esc(be.authority.scope)}</code></dd><dt>${esc(W.effects)}</dt><dd>${esc(be.effects.join(' · '))}</dd></dl><span class="opts">${ui.btn('nat:admit', `${icon(G.live)}<span>${esc(W.admit)}</span>`, 'act primary', W.admitAbout)}${ui.btn('nat:decline', `<span>${esc(W.notNow)}</span>`, 'act', W.notNowAbout)}</span><small>${esc(W.simulated)}</small></section>` : '';

@@ -42,6 +42,82 @@
    "minLength": 1,
    "maxLength": 80
   },
+  "indent": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 8
+  },
+  "taken": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   },
+   "description": "The names a field can’t have beside the ones the language keeps."
+  },
+  "types": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "array"
+   ],
+   "properties": {
+    "array": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "read": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "object": {
+     "type": "string",
+     "minLength": 1
+    },
+    "array": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "What an answer’s object and list are read as."
+  },
+  "reached": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "said",
+    "unsaid"
+   ],
+   "properties": {
+    "said": {
+     "type": "string"
+    },
+    "unsaid": {
+     "type": "string"
+    }
+   },
+   "description": "How the outcome is read: from the field of the answer that says it, or the one outcome there is."
+  },
+  "sent": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "plain",
+    "wrapped"
+   ],
+   "properties": {
+    "plain": {
+     "type": "string"
+    },
+    "wrapped": {
+     "type": "string"
+    }
+   },
+   "description": "What is sent: the input as its contract declares it, or inside the envelope its contract names."
+  },
   "file": {
    "type": "object",
    "additionalProperties": false,
@@ -86,71 +162,164 @@
         "type": "string",
         "minLength": 1
        },
+       "optional": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What is written in place of item for an input the caller may leave out."
+       },
+       "fixed": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What is written for an input whose value the contract fixes. Without it, such an input is left out of the line."
+       },
        "join": {
         "type": "string"
        },
        "none": {
-        "type": "string"
+        "type": "string",
+        "description": "What is written when there is none to list. Without it, a line that is only its list is left out."
        }
       }
      }
     }
    }
   },
-  "dependency": {
+  "client": {
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "rule",
-    "name",
-    "unless",
+    "path",
     "lines"
    ],
    "properties": {
-    "rule": {
+    "path": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 40,
-     "pattern": "^[a-z][a-z-]*$"
-    },
-    "name": {
-     "type": "string",
-     "minLength": 1
-    },
-    "unless": {
-     "type": "string",
-     "minLength": 1
-    },
-    "before": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 400,
-     "format": "regex"
-    },
-    "after": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 400,
-     "format": "regex"
+     "maxLength": 200
     },
     "lines": {
      "type": "array",
-     "minItems": 0,
+     "minItems": 1,
      "items": {
-      "type": "string"
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rule",
+       "text"
+      ],
+      "properties": {
+       "rule": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[a-z][a-z-]*$"
+       },
+       "text": {
+        "type": "string"
+       },
+       "each": {
+        "enum": [
+         "field",
+         "outcome",
+         "answer"
+        ]
+       },
+       "item": {
+        "type": "string",
+        "minLength": 1
+       },
+       "optional": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What is written in place of item for an input the caller may leave out."
+       },
+       "fixed": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What is written for an input whose value the contract fixes. Without it, such an input is left out of the line."
+       },
+       "join": {
+        "type": "string"
+       },
+       "none": {
+        "type": "string",
+        "description": "What is written when there is none to list. Without it, a line that is only its list is left out."
+       }
+      }
      }
     }
    },
+   "description": "The file that sends the call. It goes into the project, so the project depends on no client library."
+  },
+  "dependency": {
    "oneOf": [
     {
-     "required": [
-      "before"
-     ]
+     "type": "null"
     },
     {
+     "type": "object",
+     "additionalProperties": false,
      "required": [
-      "after"
-     ]
+      "rule",
+      "name",
+      "unless",
+      "at",
+      "lines"
+     ],
+     "properties": {
+      "rule": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40,
+       "pattern": "^[a-z][a-z-]*$"
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "unless": {
+       "type": "string",
+       "minLength": 1,
+       "description": "The rule is already carried out where the file holds this."
+      },
+      "starts": {
+       "type": "string",
+       "minLength": 1,
+       "description": "How the line it looks for starts."
+      },
+      "ends": {
+       "type": "string",
+       "minLength": 1,
+       "description": "How the line it looks for ends."
+      },
+      "has": {
+       "type": "string",
+       "minLength": 1,
+       "description": "What the line it looks for holds."
+      },
+      "also": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "description": "What else brings the library with it."
+      },
+      "at": {
+       "enum": [
+        "after",
+        "before"
+       ]
+      },
+      "lines": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string"
+       }
+      }
+     }
     }
    ]
   },
@@ -162,7 +331,7 @@
     "additionalProperties": false,
     "required": [
      "rule",
-     "unless",
+     "at",
      "lines"
     ],
     "properties": {
@@ -174,79 +343,105 @@
      },
      "unless": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "The rule is already carried out where the file holds this."
      },
-     "before": {
+     "starts": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 400,
-      "format": "regex"
+      "description": "How the line it looks for starts."
      },
-     "after": {
+     "ends": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 400,
-      "format": "regex"
+      "description": "How the line it looks for ends."
      },
-     "swap": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-       "from",
-       "to"
+     "has": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the line it looks for holds."
+     },
+     "only": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The rule is for a file that holds this."
+     },
+     "without": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The rule is for a file that doesn’t hold this."
+     },
+     "at": {
+      "enum": [
+       "after",
+       "before",
+       "within",
+       "instead"
       ],
-      "properties": {
-       "from": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 400,
-        "format": "regex"
-       },
-       "to": {
-        "type": "string",
-        "minLength": 1
-       }
-      }
+      "description": "Where its lines go: after or before the line found, within the list that line’s parentheses hold, or instead of the line that asks for the call."
      },
-     "replace": {
+     "each": {
+      "const": "field"
+     },
+     "holds": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "What the file, or the list, already holds of a field that is there."
+     },
+     "near": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the first call in the file holds. With no line asking for the call and no line chosen, the call goes just before it."
      },
      "through": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 400,
-      "format": "regex"
+      "description": "How the last line it takes the place of starts."
      },
      "lines": {
       "type": "array",
-      "minItems": 0,
+      "minItems": 1,
       "items": {
        "type": "string"
       }
+     },
+     "beside": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string"
+      },
+      "description": "What is written beside the engineer’s own code, where the line that asks for the call isn’t all there is."
      }
     },
-    "oneOf": [
+    "allOf": [
      {
-      "required": [
-       "before"
-      ]
+      "if": {
+       "properties": {
+        "at": {
+         "const": "instead"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "has",
+        "through",
+        "beside"
+       ]
+      }
      },
      {
-      "required": [
-       "after"
-      ]
-     },
-     {
-      "required": [
-       "swap"
-      ]
-     },
-     {
-      "required": [
-       "replace",
-       "through"
-      ]
+      "if": {
+       "required": [
+        "each"
+       ]
+      },
+      "then": {
+       "required": [
+        "holds"
+       ]
+      }
      }
     ]
    }

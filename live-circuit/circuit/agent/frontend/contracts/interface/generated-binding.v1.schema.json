@@ -1,0 +1,167 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/generated-binding.v1.json",
+ "title": "Write the typed call a project needs: what it came to",
+ "description": "Every line comes from a rule of the language and is credited to it. Nothing is written while something stands in the way, and writing it again writes nothing twice. The file that sends the call stands in my project too. It holds no address and no token.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "capability",
+  "revision",
+  "by",
+  "file",
+  "call",
+  "files",
+  "findings",
+  "lines",
+  "rules"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "generated-binding.v1"
+  },
+  "status": {
+   "type": "string",
+   "enum": [
+    "READY",
+    "WRITTEN",
+    "BLOCKED"
+   ]
+  },
+  "capability": {
+   "type": "string"
+  },
+  "revision": {
+   "type": "string"
+  },
+  "by": {
+   "type": "string"
+  },
+  "file": {
+   "type": "string"
+  },
+  "call": {
+   "type": "string"
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "before",
+     "after",
+     "hunks"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "before": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "after": {
+      "type": "string"
+     },
+     "hunks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "rule",
+        "at",
+        "removed",
+        "added",
+        "rules"
+       ],
+       "properties": {
+        "rule": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "at": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "removed": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "added": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "rules": {
+         "type": [
+          "array",
+          "null"
+         ],
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "minItems": 1
+     }
+    }
+   }
+  },
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "name",
+     "in",
+     "lines"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "dependency",
+       "access",
+       "unpublished",
+       "place"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "in": {
+      "type": "string"
+     },
+     "lines": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "lines": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "rules": {
+   "type": "integer",
+   "minimum": 0
+  }
+ }
+}

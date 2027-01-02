@@ -15,6 +15,32 @@
   "node",
   "python"
  ],
+ "sources": [
+  {
+   "id": "local",
+   "word": "This project",
+   "glyph": "folder",
+   "about": "Circuits in this project’s own files"
+  },
+  {
+   "id": "projects",
+   "word": "Your projects",
+   "glyph": "plug",
+   "about": "Circuits in your other projects, found by the project’s name"
+  },
+  {
+   "id": "catalogue",
+   "word": "API catalogue",
+   "glyph": "receipt",
+   "about": "Capabilities the API catalogue publishes"
+  },
+  {
+   "id": "estate",
+   "word": "Estate",
+   "glyph": "cloud",
+   "about": "Capabilities the estate declares"
+  }
+ ],
  "colours": [
   "toml"
  ],
@@ -455,9 +481,9 @@
   "again": "Generated again: {lines} lines to write",
   "noBinding": "Choose a capability to see what its binding writes",
   "dependencyMissing": "{in} doesn’t declare {name}",
-  "dependencyAbout": "The client library sends the call. The binding can’t build without it.",
+  "dependencyAbout": "The call needs this library. Your project can’t build without it.",
   "dependencyFix": "Add dependency",
-  "dependencyFixAbout": "Add the client library’s declaration to the binding",
+  "dependencyFixAbout": "Add the library’s declaration to the binding",
   "accessMissing": "{in} doesn’t hold {name}",
   "accessAbout": "{owner} grants it. Asking sends a request, and only its owner can approve it.",
   "accessFix": "Ask its owner",
@@ -626,6 +652,28 @@
   "export": "Export video",
   "exportAbout": "Write the video and its captions to your computer",
   "exported": "{files}, {width} by {height}",
-  "notSent": "Nothing was uploaded. Publish it yourself when you’re ready."
+  "notSent": "Nothing was uploaded. Publish it yourself when you’re ready.",
+  "openMatch": "Show what {identity} takes and how it ends",
+  "takesNothing": "nothing",
+  "calls": "Calls",
+  "callsNothing": "nothing outside it",
+  "decides": "The API decides when it’s called",
+  "notInEstate": "It isn’t in the estate yet, so it can’t be called",
+  "looking": "Looking in this project, your other projects, the API catalogue and the estate",
+  "readingContract": "Reading its contract",
+  "contractUnread": "Its contract couldn’t be read: {code}",
+  "contractUnreadAbout": "You can choose it once its contract is read. Search again to try.",
+  "sourceUnread": "{source} couldn’t be read: {code}",
+  "sourceUnreadAbout": "What it holds isn’t listed here. Search again to try.",
+  "moreMatches": "There are more matches than these. Add a word to narrow them.",
+  "tooShort": "Type at least two letters or numbers to search.",
+  "noMatch": "Nothing was found for “{words}”",
+  "notWhole": "Nothing was found in what could be read",
+  "allOff": "Every match is in a source you turned off",
+  "unpublishedMissing": "{name} isn’t in the estate yet",
+  "unpublishedAbout": "It stands only in a project. Release it from that project, then search again.",
+  "placeMissing": "{in} doesn’t show where the call goes",
+  "placeAbout": "Put the cursor on the line where you want it, then preview again. This is the line:",
+  "already": "Your project already holds every line of this call"
  }
 }

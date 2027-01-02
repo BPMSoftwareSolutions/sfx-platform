@@ -1,0 +1,320 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Four sources are read together: this project, my other projects, the API catalogue and the estate. Each answer comes from a published read, so searching starts no run. A source that can’t be read is named. Nothing is said of a capability that no read says.",
+ "feature": "frontend/data/interface/find-capability.v1.feature",
+ "service": {
+  "id": "find-capability",
+  "title": "Find a capability by what I need",
+  "consumer": "An engineer",
+  "goal": "I call the one that exists instead of writing it again.",
+  "surface": "The capability finder of a project in my own language, in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Code workspace, Feature reader.",
+    "by": [
+     "ide-js",
+     "feature-reader"
+    ]
+   },
+   {
+    "side": "backend",
+    "says": "The estate answers with Saved project, API catalogue, Estate search, Estate reads.",
+    "by": [
+     "read-agent-project",
+     "host-catalog-index",
+     "search-catalogue",
+     "estate-circuits"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It reads and lists. It never starts a run, and it never chooses for the engineer."
+ },
+ "consumers": [
+  {
+   "id": "ide-js",
+   "word": "Code workspace",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "project-circuits.v1",
+    "other-project-circuits.v1",
+    "listed-capabilities.v1",
+    "estate-matches.v1",
+    "read-capabilities.v1"
+   ],
+   "produces": [
+    "find-capability-request.v1",
+    "found-capabilities.v1"
+   ],
+   "serves": [
+    "find-estate",
+    "find-catalogue",
+    "find-here",
+    "find-in-projects",
+    "tell-apart",
+    "open-match",
+    "contract-unread",
+    "source-unread",
+    "nothing-read",
+    "none-found",
+    "not-asked"
+   ],
+   "given": [
+    "a capability of the estate has my words in its name or in what it’s for",
+    "the API catalogue publishes a capability with my words in its name",
+    "a circuit in this project has my words in its feature",
+    "another project of mine is named with my words",
+    "this project and the estate each hold one with the same name",
+    "there are more matches than contracts read at once",
+    "the estate doesn’t answer for the contract of a match",
+    "one of the sources doesn’t answer",
+    "a source doesn’t answer and the others hold nothing for my words",
+    "every source answers and none holds my words",
+    "what I typed holds fewer than two letters or numbers"
+   ],
+   "when": [
+    "I type what I need",
+    "I type its name",
+    "I open one further down",
+    "it is searched for"
+   ],
+   "then": [
+    "Check the request against its contract."
+   ],
+   "never": [
+    "search for words its request refuses"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "feature-reader",
+   "word": "Feature reader",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "find-capability-request.v1"
+   ],
+   "produces": [
+    "project-circuits.v1"
+   ],
+   "serves": [
+    "find-estate",
+    "find-catalogue",
+    "find-here",
+    "find-in-projects",
+    "tell-apart",
+    "open-match",
+    "contract-unread",
+    "source-unread",
+    "nothing-read",
+    "none-found"
+   ],
+   "given": [
+    "a capability of the estate has my words in its name or in what it’s for",
+    "the API catalogue publishes a capability with my words in its name",
+    "a circuit in this project has my words in its feature",
+    "another project of mine is named with my words",
+    "this project and the estate each hold one with the same name",
+    "there are more matches than contracts read at once",
+    "the estate doesn’t answer for the contract of a match",
+    "one of the sources doesn’t answer",
+    "a source doesn’t answer and the others hold nothing for my words",
+    "every source answers and none holds my words"
+   ],
+   "when": [
+    "I type what I need",
+    "I type its name",
+    "I open one further down"
+   ],
+   "then": [
+    "read each feature of this project into its parts."
+   ],
+   "never": [
+    "say what a feature doesn’t"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "read-agent-project",
+   "word": "Saved project",
+   "kind": "capability",
+   "side": "backend",
+   "consumes": [
+    "find-capability-request.v1"
+   ],
+   "produces": [
+    "other-project-circuits.v1"
+   ],
+   "serves": [
+    "find-in-projects"
+   ],
+   "given": [
+    "another project of mine is named with my words"
+   ],
+   "when": [
+    "I type what I need"
+   ],
+   "then": [
+    "read each feature of those projects into its parts."
+   ],
+   "never": [
+    "write to a project",
+    "leave out one that couldn’t be read without naming it"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "host-catalog-index",
+   "word": "API catalogue",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "find-capability-request.v1"
+   ],
+   "produces": [
+    "listed-capabilities.v1"
+   ],
+   "serves": [
+    "find-estate",
+    "find-catalogue",
+    "find-here",
+    "find-in-projects",
+    "tell-apart",
+    "open-match",
+    "contract-unread",
+    "source-unread",
+    "nothing-read",
+    "none-found"
+   ],
+   "given": [
+    "a capability of the estate has my words in its name or in what it’s for",
+    "the API catalogue publishes a capability with my words in its name",
+    "a circuit in this project has my words in its feature",
+    "another project of mine is named with my words",
+    "this project and the estate each hold one with the same name",
+    "there are more matches than contracts read at once",
+    "the estate doesn’t answer for the contract of a match",
+    "one of the sources doesn’t answer",
+    "a source doesn’t answer and the others hold nothing for my words",
+    "every source answers and none holds my words"
+   ],
+   "when": [
+    "I type what I need",
+    "I type its name",
+    "I open one further down"
+   ],
+   "then": [
+    "list the capabilities the catalogue publishes. Reading starts none of them."
+   ],
+   "never": [
+    "start what it lists"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "search-catalogue",
+   "word": "Estate search",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "find-capability-request.v1"
+   ],
+   "produces": [
+    "estate-matches.v1"
+   ],
+   "serves": [
+    "find-estate",
+    "find-catalogue",
+    "find-here",
+    "find-in-projects",
+    "tell-apart",
+    "open-match",
+    "contract-unread",
+    "source-unread",
+    "nothing-read",
+    "none-found"
+   ],
+   "given": [
+    "a capability of the estate has my words in its name or in what it’s for",
+    "the API catalogue publishes a capability with my words in its name",
+    "a circuit in this project has my words in its feature",
+    "another project of mine is named with my words",
+    "this project and the estate each hold one with the same name",
+    "there are more matches than contracts read at once",
+    "the estate doesn’t answer for the contract of a match",
+    "one of the sources doesn’t answer",
+    "a source doesn’t answer and the others hold nothing for my words",
+    "every source answers and none holds my words"
+   ],
+   "when": [
+    "I type what I need",
+    "I type its name",
+    "I open one further down"
+   ],
+   "then": [
+    "find the capabilities of the estate that hold the words."
+   ],
+   "never": [
+    "answer a run"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  },
+  {
+   "id": "estate-circuits",
+   "word": "Estate reads",
+   "kind": "platform",
+   "side": "backend",
+   "consumes": [
+    "find-capability-request.v1"
+   ],
+   "produces": [
+    "read-capabilities.v1"
+   ],
+   "serves": [
+    "find-estate",
+    "find-catalogue",
+    "tell-apart",
+    "open-match",
+    "contract-unread"
+   ],
+   "given": [
+    "a capability of the estate has my words in its name or in what it’s for",
+    "the API catalogue publishes a capability with my words in its name",
+    "this project and the estate each hold one with the same name",
+    "there are more matches than contracts read at once",
+    "the estate doesn’t answer for the contract of a match"
+   ],
+   "when": [
+    "I type what I need",
+    "I type its name",
+    "I open one further down"
+   ],
+   "then": [
+    "read what each takes, how it ends and what it calls."
+   ],
+   "never": [
+    "guess a contract the estate didn’t answer"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "Every line comes from a rule of the language and is credited to it. Nothing is written while something stands in the way, and writing it again writes nothing twice. The file that sends the call stands in my project too. It holds no address and no token.",
+ "feature": "frontend/data/interface/generate-capability-binding.v1.feature",
+ "service": {
+  "id": "generate-capability-binding",
+  "title": "Write the typed call a project needs",
+  "consumer": "An engineer",
+  "goal": "My code sends the right inputs, takes each outcome by name and calls exactly the revision I chose.",
+  "surface": "The window of a project that calls a capability, in Project code.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Typed call.",
+    "by": [
+     "generate-capability-binding"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It writes lines and sends nothing. It reads only the files and the contract it is given."
+ },
+ "consumers": [
+  {
+   "id": "generate-capability-binding",
+   "word": "Typed call",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "generate-capability-binding-request.v1"
+   ],
+   "produces": [
+    "generated-binding.v1"
+   ],
+   "serves": [
+    "write-call",
+    "take-inputs",
+    "missing-library",
+    "missing-access",
+    "not-published",
+    "beside-my-code",
+    "second-call",
+    "same-name",
+    "write-again",
+    "nowhere-to-go"
+   ],
+   "given": [
+    "I chose a capability for my project",
+    "my message doesn’t hold an input the capability takes",
+    "my project doesn’t declare the library that reads the answer",
+    "my project doesn’t hold the access the capability asks for",
+    "the circuit I chose stands only in a project",
+    "I wrote code where the call goes",
+    "my file already calls one capability",
+    "my project calls a capability with the same name from somewhere else",
+    "my project already holds the call",
+    "my file doesn’t show where the call goes"
+   ],
+   "when": [
+    "the call to it is worked out",
+    "the call to another is worked out",
+    "the call to this one is worked out",
+    "the call to it is worked out again"
+   ],
+   "then": [
+    "Name the contract, each input, each outcome and each answer in the language.",
+    "Write the file of the contract and the file that sends the call, line by line.",
+    "Find the place of each line the project’s own files need, and lay them in.",
+    "Say what is left to write, and what stands in the way."
+   ],
+   "never": [
+    "call a model",
+    "write a line twice",
+    "grant an access",
+    "hold an address or a token"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

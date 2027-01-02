@@ -1,0 +1,43 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/estate-matches.v1.json",
+ "title": "What the estate holds for my words",
+ "description": "Each capability of the estate that holds more than half the words, the exact names first, one page of them.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "code"
+ ],
+ "properties": {
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why nothing came back, by its code, or null where it did."
+  },
+  "matches": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "namespace"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "namespace": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "more": {
+   "type": "boolean",
+   "description": "Whether the estate holds more than this page."
+  }
+ }
+}

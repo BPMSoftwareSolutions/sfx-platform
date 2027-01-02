@@ -390,28 +390,20 @@
       "about": "A language service for Java, C#, Node and Python, each run where the project’s files are and read through one contract (native-source-context.v1): namespace, imports, dependencies and the definition behind a symbol, over files with unsaved edits."
     },
     {
-      "id": "capability-finder",
-      "kind": "requirement",
+      "id": "find-capability",
+      "kind": "own",
       "meets": [
         "capability-finder"
       ],
-      "commands": [
-        "find-capability"
-      ],
-      "where": "catalogue",
-      "about": "Awaiting revision-bound evidence for find-capability. A published name alone does not verify this behavior."
+      "about": "The finder is a circuit the page runs over published reads (find-capability.v1): this project’s features, the engineer’s other projects, the published capabilities and the estate’s search and contracts. Searching starts no run, each match answers under its own revision, and a source that couldn’t be read is named in found-capabilities.v1."
     },
     {
-      "id": "typed-bindings",
-      "kind": "requirement",
+      "id": "generate-capability-binding",
+      "kind": "own",
       "meets": [
         "typed-bindings"
       ],
-      "commands": [
-        "generate-capability-binding"
-      ],
-      "where": "catalogue",
-      "about": "Awaiting revision-bound evidence for generate-capability-binding. A published name alone does not verify this behavior."
+      "about": "The typed call is a circuit the page runs with no provider and no model (generate-capability-binding.v1), by each language’s rules document. It answers every line under its rule and every finding in generated-binding.v1, writes nothing twice, and holds no address and no token."
     },
     {
       "id": "build-native-project",
@@ -1685,8 +1677,8 @@
     {
       "id": "capability-finder",
       "word": "Find a capability by plain words",
-      "what": "Search for a capability by plain words over four sources in one answer: the SEJ of the open projects, the projects the engineer may read, the published catalogue and the estate’s declarations. Each match carries its identity, version, revision by digest, authority, effects and real usages (capability-candidates.v1). A source that can’t be read is named, never dropped.",
-      "where": "catalogue",
+      "what": "Search for a capability by plain words over four sources in one answer: this project’s own circuits, the projects the engineer may read, the published catalogue and the estate’s declarations. Each match carries its identity, its revision by digest, its contract and what it calls (found-capabilities.v1). A source that can’t be read is named, never dropped. The page runs the circuit over published reads, and it starts no run.",
+      "where": "app",
       "via": null,
       "shares": null,
       "by": [
@@ -1706,8 +1698,8 @@
     {
       "id": "typed-bindings",
       "word": "Write a typed call into the project",
-      "what": "Write a capability’s typed call into a Java, C#, Node or Python project by rule, each language’s rules a document by revision. It answers every line with its rule, every finding, and nothing on a second run (binding-change.v1). It calls the capability through a client library published for each language, which sends the run through the existing admission.",
-      "where": "catalogue",
+      "what": "Write a capability’s typed call into a Java, C#, Node or Python project by rule, each language’s rules a document by revision. It answers every line with its rule, every finding, and nothing on a second run (generated-binding.v1). The page runs the circuit. The client it writes stands in the project, holds no credential and sends the run through the existing admission.",
+      "where": "app",
       "via": null,
       "shares": null,
       "by": [

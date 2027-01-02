@@ -757,8 +757,8 @@
   },
   {
    "id": "capability-finder",
-   "title": "Search for a capability by plain words over four sources in one answer: the SEJ of the open projects, the projects the engineer may read, the published catalogue and the estate’s declarations. Each match carries its identity, version, revision by digest, authority, effects and real usages (capability-candidates.v1). A source that can’t be read is named, never dropped.",
-   "for": "API capability catalogue",
+   "title": "Search for a capability by plain words over four sources in one answer: this project’s own circuits, the projects the engineer may read, the published catalogue and the estate’s declarations. Each match carries its identity, its revision by digest, its contract and what it calls (found-capabilities.v1). A source that can’t be read is named, never dropped. The page runs the circuit over published reads, and it starts no run.",
+   "for": "sfx-platform",
    "by": [
     "find-capability"
    ],
@@ -774,8 +774,8 @@
   },
   {
    "id": "typed-bindings",
-   "title": "Write a capability’s typed call into a Java, C#, Node or Python project by rule, each language’s rules a document by revision. It answers every line with its rule, every finding, and nothing on a second run (binding-change.v1). It calls the capability through a client library published for each language, which sends the run through the existing admission.",
-   "for": "API capability catalogue",
+   "title": "Write a capability’s typed call into a Java, C#, Node or Python project by rule, each language’s rules a document by revision. It answers every line with its rule, every finding, and nothing on a second run (generated-binding.v1). The page runs the circuit. The client it writes stands in the project, holds no credential and sends the run through the existing admission.",
+   "for": "sfx-platform",
    "by": [
     "generate-capability-binding"
    ],

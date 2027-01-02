@@ -9,8 +9,8 @@
  *   - Open: on its first file, with what this device typed and hadn't saved standing in its file, marked unsaved.
  *   - Kept: a file only once the engineer saves it, or once a binding writes it. What is typed meanwhile stays on this device.
  *
- * What the finder searches, the rule reader, the walkthrough and the recording are no part of it until the provider each need names is
- * served (data/resolution/needs.json): a press that waits on one says which.
+ * What is typed in the finder is searched for in the sources the page reads (js/native-search.js). The rule reader, the walkthrough and the
+ * recording are no part of it until the provider each need names is served (data/resolution/needs.json): a press that waits on one says which.
  *
  *   nativeLanguages() · nativeProjectIn(files) · newNativeFiles(id, language, name) · nativeScene() · nativeData(asked)
  *   nativeOpened(D, s, typed) · nativeChanges(D, s, kept) · typedOf(D, s)
@@ -56,11 +56,11 @@ export function newNativeFiles(id, language, name) {
 }
 
 /**
- * What the workspace reads in place of the design's demonstration: the page's own words and rules, this project, and no capability, rule,
- * walkthrough or recording until what answers each is served. @param {{ id: string, name: string, language: string, named: string, files: Record<string, string> }} p
+ * What the workspace reads in place of the design's demonstration: the page's own words and rules, this project, the finder's sources with no
+ * match read yet, and no rule, walkthrough or recording until what answers each is served. @param {{ id: string, name: string, language: string, named: string, files: Record<string, string> }} p
  */
 export const nativeData = ({ id, name, language, named, files }) => ({ ...WORDS, projects: { [id]: projectOf(served, { id, language, name, named, files: held(files) }) },
-  circuits: {}, index: { sources: [], entries: [] }, same: [], opens: null, rule: null, walk: null, recording: null });
+  circuits: {}, finds: true, index: { sources: WORDS.sources, entries: [] }, same: [], opens: null, rule: null, walk: null, recording: null });
 
 // @capability:open-saved-project.v1 @scenario:open-own-language
 // @capability:open-native-project.v1 @scenario:open-existing @scenario:return-unsaved

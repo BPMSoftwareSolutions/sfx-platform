@@ -13,6 +13,8 @@ what the estate already does, without learning SideFX first.
 | Edit it | Type in the file. What you type stays on this device, marked unsaved, through a reload and every change of file or window. |
 | Save it | Press **Save**, or Ctrl+S (Cmd+S on a Mac). Only what you save is kept in the project. |
 | Find it again | It stands under *In your own language* in your projects, with its language beside it. |
+| Find a capability | Press **Capability finder** and type what you need in plain words. Press a match to see what it takes, how it ends and what it calls. |
+| Call it from your code | Press **Choose** on the match. You see every line before it's written. **Insert** writes them, and **Undo** takes them back. |
 
 Everything else in the workspace says what it waits for when you press it. Nothing stands in for an answer that isn't
 there: no example project, capability or run is ever shown in yours.
@@ -26,15 +28,50 @@ says what each one is.
 | --- | --- | --- |
 | Open a repository of yours here. A GitHub repository opens in Transform today | `open-native-project` | API catalogue |
 | Read a file's namespace, imports and dependencies with its language's own service | `resolve-language-service` | sfx-platform |
-| Find a capability from the line that needs it | `find-capability` | API catalogue |
-| Write the typed call into your code | `generate-capability-binding` | API catalogue |
 | Build your code | `build-native-project` | sfx-platform |
 | Ask for one live run and approve it | `admit-capability-run`, over the admission that exists today (`POST /runs`) | sfx-platform |
-| Turn a rule in your code into a capability | `read-native-rule`, then `compare-native-results` | API catalogue |
+| Turn a rule in your code into a capability, or compare one that exists with your rule | `read-native-rule`, then `compare-native-results` | API catalogue |
 | Have an agent do the work while you watch | `guide-walkthrough`, on the page walker of [issue 100](https://github.com/BPMSoftwareSolutions/sfx-platform/issues/100) | sfx-platform |
 | Record it and write a video | `record-walkthrough`, then `export-walkthrough-video` | sfx-platform |
 
 A file can't be added, renamed or deleted in this workspace yet. No scenario covers it.
+
+## Find a capability and call it
+
+**The finder reads four places at once:** this project's circuits, your other projects whose names hold your words, the API
+catalogue and the estate. Reading starts no run. A match shows where it stands, its revision, what it takes, how it ends
+and what it calls.
+
+- A place that can't be read is named with its code. The finder then never says that nothing exists.
+- Two capabilities with one name are two matches. The one you can call comes first.
+- No read says yet which access a capability asks for. The match says the API decides when it's called.
+- A circuit that stands only in a project can't be called. Publish it first.
+
+**The call is written by rule, with no model.** Insert adds two files, and the lines your own file needs:
+
+| What is written | What it holds |
+| --- | --- |
+| A file for the capability | Its inputs, its outcomes and the exact revision you chose |
+| A file that sends the call, once for each project | The request to the API. It holds no address and no token |
+| Lines in your own file | The import, the inputs your message lacks, the call and a branch for each outcome |
+
+The two new files are kept at once. Your own file stays unsaved until you press **Save**. Writing the call again adds
+nothing. In Java, the library that reads the answer is named first, and one press adds it to `pom.xml`.
+
+**Your application says where the API is and who is calling,** in two settings: `SFX_API_ENDPOINT` and `SFX_API_TOKEN`.
+Each call reads the capability's contract first. If its revision has changed since you chose it, the call stops before
+anything is sent. Running your application makes a real call each time.
+
+### What has been proved
+
+| What | How |
+| --- | --- |
+| The call in each language answers, names another outcome, names a failed run and stops when the revision has moved | Compiled and run against a local API that answers in the real shapes. Java and C# ran in their own images with warnings as errors. The test below runs Node and Python again each time |
+| Four calls in one project, two to capabilities of one name | Compiled or loaded in all four languages |
+| [The rules that write the call](../../live-circuit/circuit/agent/frontend/data/interface/generate-capability-binding.v1.feature) | 14 kept runs, at least one for each of its 10 scenarios |
+| [The rules that find a capability](../../live-circuit/circuit/agent/frontend/data/interface/find-capability.v1.feature) | 3 kept runs for 4 of its 11 scenarios. The other 7 need a signed-in search |
+
+**A signed-in search on staging, and a real call to it, haven't been run yet.**
 
 ## The nine scenes
 
@@ -73,6 +110,7 @@ Each scene has one canonical feature, and each step of the scene is one of its s
 | The walkthrough and its recording | [`js/native-walk.js`](../../live-circuit/circuit/agent/js/native-walk.js) |
 | How it is drawn | [`js/native-draw.js`](../../live-circuit/circuit/agent/js/native-draw.js) |
 | A project of the engineer's own: made, opened and kept | [`js/native-project.js`](../../live-circuit/circuit/agent/js/native-project.js) |
+| What the finder reads | [`js/native-search.js`](../../live-circuit/circuit/agent/js/native-search.js) |
 | Words, keys and languages | [`native.json`](../../live-circuit/circuit/agent/frontend/data/resolution/native.json) |
 | Each language's first files and how a call is written in it | [`native/`](../../live-circuit/circuit/agent/frontend/data/resolution/native/) |
 
@@ -85,7 +123,8 @@ A new language is a template, a binding and a row in `native.json`. No code chan
 node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/agent/frontend/native-project.test.mjs
 ~~~
 
-This holds what the workspace must never do, and makes, types in, saves and reopens a project in each language. The nine
+This holds what the workspace must never do, and makes, types in, saves and reopens a project in each language. It finds a
+capability and calls it in each one. The nine
 scenes replay with the others in `resolution.test.mjs`, from kept evidence that no client is served. **A replay proves the
 screens and the rules. It doesn't prove a provider.** Of everything the scenes show, only the `place-order` circuit's runs
 are recorded from a real kernel. The live walk is the owner's, and can start once the providers above are served.

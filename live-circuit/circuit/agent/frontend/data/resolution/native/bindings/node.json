@@ -1,14 +1,28 @@
 {
  "$schema": "frontend/contracts/resolution-native-binding.schema.json",
- "about": "How the binding generator writes a capability into a Node project: one module for its contract, and one edit for each place the project calls it. Every line it writes is credited to its rule.",
+ "about": "How the binding generator writes a capability into a Node project: one module for its contract, one that sends the call, and one edit for each place the project needs it. Every line it writes is credited to its rule.",
  "language": "node",
- "revision": "node-binding-r1",
+ "revision": "node-binding-r2",
+ "indent": "  ",
+ "taken": [],
+ "types": {
+  "array": "{item}[]"
+ },
+ "read": {},
+ "reached": {
+  "said": "answer[{says}]",
+  "unsaid": "'{only}'"
+ },
+ "sent": {
+  "plain": "input",
+  "wrapped": "{ contractId: {contract}, payload: input }"
+ },
  "file": {
   "path": "src/capabilities/{kebab}.js",
   "lines": [
    {
     "rule": "client",
-    "text": "import { runs } from '@sidefx/client';"
+    "text": "import { runs } from './capability-runs.js';"
    },
    {
     "rule": "client",
@@ -16,7 +30,7 @@
    },
    {
     "rule": "identity",
-    "text": "export const CAPABILITY = '{identity}@{version}';"
+    "text": "export const CAPABILITY = '{ref}';"
    },
    {
     "rule": "identity",
@@ -43,11 +57,13 @@
     "text": " * @param {{ {fields} }} request",
     "each": "field",
     "item": "{name}: {type}",
-    "join": ", "
+    "join": ", ",
+    "optional": "{name}?: {type}",
+    "none": " * @param {object} request"
    },
    {
     "rule": "outcomes",
-    "text": " * @returns {Promise<{ outcome: {outcomes} }>}",
+    "text": " * @returns {Promise<{ outcome: {outcomes}, answer: Record<string, any> }>}",
     "each": "outcome",
     "item": "'{id}'",
     "join": " | "
@@ -58,24 +74,210 @@
    },
    {
     "rule": "run",
-    "text": "export const {var} = (request) => runs.run(CAPABILITY, REVISION, request);"
+    "text": "export async function {var}(request) {"
+   },
+   {
+    "rule": "input",
+    "text": "  const input = { {fields} };",
+    "each": "field",
+    "item": "{label}: request.{name}",
+    "join": ", ",
+    "fixed": "{label}: {value}",
+    "none": "  const input = {};"
+   },
+   {
+    "rule": "run",
+    "text": "  const answer = await runs.run(CAPABILITY, REVISION, {sent});"
+   },
+   {
+    "rule": "run",
+    "text": "  return { outcome: {reached}, answer };"
+   },
+   {
+    "rule": "run",
+    "text": "}"
    }
   ]
  },
- "dependency": {
-  "rule": "dependency",
-  "name": "@sidefx/client",
-  "unless": "\"@sidefx/client\"",
-  "after": "^  \"dependencies\": \\{",
+ "client": {
+  "path": "src/capabilities/capability-runs.js",
   "lines": [
-   "    \"@sidefx/client\": \"^1.0.0\"{comma}"
+   {
+    "rule": "client",
+    "text": "import { randomUUID } from 'node:crypto';"
+   },
+   {
+    "rule": "client",
+    "text": "import { setTimeout as pause } from 'node:timers/promises';"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "const WAIT = 5 * 60 * 1000;"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "function setting(name) {"
+   },
+   {
+    "rule": "client",
+    "text": "  const value = process.env[name];"
+   },
+   {
+    "rule": "client",
+    "text": "  if (!value?.trim()) throw new Error(`Set ${name} before you call a capability.`);"
+   },
+   {
+    "rule": "client",
+    "text": "  return value;"
+   },
+   {
+    "rule": "client",
+    "text": "}"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "async function call(path, body) {"
+   },
+   {
+    "rule": "client",
+    "text": "  const method = body === undefined ? 'GET' : 'POST';"
+   },
+   {
+    "rule": "client",
+    "text": "  const headers = { authorization: `Bearer ${setting('SFX_API_TOKEN')}` };"
+   },
+   {
+    "rule": "client",
+    "text": "  if (body !== undefined) Object.assign(headers, { 'content-type': 'application/json', 'idempotency-key': randomUUID() });"
+   },
+   {
+    "rule": "client",
+    "text": "  const response = await fetch(setting('SFX_API_ENDPOINT').replace(/\\/+$/, '') + path, { method, headers, redirect: 'error', signal: AbortSignal.timeout(60_000), body: body === undefined ? undefined : JSON.stringify(body) });"
+   },
+   {
+    "rule": "client",
+    "text": "  if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}.`);"
+   },
+   {
+    "rule": "client",
+    "text": "  return response.json();"
+   },
+   {
+    "rule": "client",
+    "text": "}"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "/** Runs a SideFX capability. SFX_API_ENDPOINT is the API it calls, and SFX_API_TOKEN is the token it calls with. Keep both out of your code. */"
+   },
+   {
+    "rule": "client",
+    "text": "export const runs = {"
+   },
+   {
+    "rule": "client",
+    "text": "  /** What one run answered. Nothing is sent unless the capability stands at the revision given. */"
+   },
+   {
+    "rule": "client",
+    "text": "  async run(capability, revision, input) {"
+   },
+   {
+    "rule": "client",
+    "text": "    const name = capability.split('@')[0];"
+   },
+   {
+    "rule": "client",
+    "text": "    const [namespace, subject] = [name.slice(0, name.lastIndexOf('/')), name.slice(name.lastIndexOf('/') + 1)];"
+   },
+   {
+    "rule": "client",
+    "text": "    const stands = `sha256:${(await call(`/sfx/v1/circuits/${encodeURIComponent(subject)}/operations`)).digest}`;"
+   },
+   {
+    "rule": "client",
+    "text": "    if (stands !== revision) throw new Error(`${capability} now stands at ${stands}. This code calls ${revision}. Generate its binding again.`);"
+   },
+   {
+    "rule": "client",
+    "text": "    // This is sent once. If no answer comes back, the run may still have started, so it is never sent again."
+   },
+   {
+    "rule": "client",
+    "text": "    const { runId } = await call('/sfx/v1/runs', { object: 'capability', operation: 'observe', subject, namespace, input });"
+   },
+   {
+    "rule": "client",
+    "text": "    if (!runId) throw new Error(`No run of ${capability} was started.`);"
+   },
+   {
+    "rule": "client",
+    "text": "    const at = `/sfx/v1/runs/${encodeURIComponent(runId)}`;"
+   },
+   {
+    "rule": "client",
+    "text": "    const until = Date.now() + WAIT;"
+   },
+   {
+    "rule": "client",
+    "text": "    for (;;) {"
+   },
+   {
+    "rule": "client",
+    "text": "      const { run } = await call(at);"
+   },
+   {
+    "rule": "client",
+    "text": "      if (run?.state === 'completed' && run.output?.available) return (await call(`${at}/output`)).output;"
+   },
+   {
+    "rule": "client",
+    "text": "      if (run?.state === 'completed' || run?.state === 'failed') throw new Error(`Run ${runId} of ${capability} ${run.state} with no answer: ${run.failure?.code ?? 'no reason given'}`);"
+   },
+   {
+    "rule": "client",
+    "text": "      if (Date.now() > until) throw new Error(`Run ${runId} of ${capability} is still going. Read its answer later.`);"
+   },
+   {
+    "rule": "client",
+    "text": "      await pause(1000);"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": "  },"
+   },
+   {
+    "rule": "client",
+    "text": "};"
+   }
   ]
  },
+ "dependency": null,
  "edits": [
   {
    "rule": "import",
    "unless": "from './capabilities/{kebab}.js'",
-   "before": "^",
+   "at": "before",
    "lines": [
     "import { {var} } from './capabilities/{kebab}.js';"
    ]
@@ -83,20 +285,25 @@
   {
    "rule": "call",
    "unless": "await {var}(",
-   "replace": "Call a capability here",
-   "through": "^\\s*return ",
+   "at": "instead",
+   "has": "Call a capability here",
+   "near": "= await ",
+   "through": "return ",
    "lines": [
     "  const result = await {var}({ {args} });",
     "  switch (result.outcome) {",
     "{arms}",
     "    default: throw new Error(result.outcome);",
     "  }"
+   ],
+   "beside": [
+    "{indent}const {var}Result = await {var}({ {args} });"
    ]
   }
  ],
  "argument": "{name}: {scope}.{name}",
  "arm": "    case '{id}': return '{id}';",
- "armed": "case\\s+'([A-Z_]+)':\\s*return\\s+(.+);",
+ "armed": "case\\s+'([A-Z][A-Z0-9_]*)':\\s*return\\s+(.+);",
  "unarmed": "default: throw",
  "raises": "Error: {id}",
  "call": "await {var}(",

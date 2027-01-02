@@ -1,14 +1,50 @@
 {
  "$schema": "frontend/contracts/resolution-native-binding.schema.json",
- "about": "How the binding generator writes a capability into a C# project: one class for its contract, and one edit for each place the project calls it. Every line it writes is credited to its rule.",
+ "about": "How the binding generator writes a capability into a C# project: one class for its contract, one that sends the call, and one edit for each place the project needs it. Every line it writes is credited to its rule.",
  "language": "csharp",
- "revision": "csharp-binding-r1",
+ "revision": "csharp-binding-r2",
+ "indent": "    ",
+ "taken": [
+  "Outcome",
+  "Answer",
+  "Request",
+  "Result",
+  "Equals",
+  "GetHashCode",
+  "GetType",
+  "ToString",
+  "EqualityContract",
+  "Deconstruct"
+ ],
+ "types": {
+  "array": "IReadOnlyList<{item}>"
+ },
+ "read": {
+  "object": "JsonElement?",
+  "array": "JsonElement?"
+ },
+ "reached": {
+  "said": "Enum.Parse<Outcome>(CapabilityRuns.Read<string>(answer, {says})!)",
+  "unsaid": "Outcome.{only}"
+ },
+ "sent": {
+  "plain": "input",
+  "wrapped": "new Dictionary<string, object?> { [\"contractId\"] = {contract}, [\"payload\"] = input }"
+ },
  "file": {
   "path": "Capabilities/{Type}.cs",
   "lines": [
    {
     "rule": "client",
-    "text": "using SideFX.Client;"
+    "text": "using System;"
+   },
+   {
+    "rule": "client",
+    "text": "using System.Collections.Generic;"
+   },
+   {
+    "rule": "client",
+    "text": "using System.Text.Json;"
    },
    {
     "rule": "client",
@@ -36,7 +72,7 @@
    },
    {
     "rule": "identity",
-    "text": "    public const string Capability = \"{identity}@{version}\";"
+    "text": "    public const string Capability = \"{ref}\";"
    },
    {
     "rule": "identity",
@@ -62,11 +98,11 @@
    },
    {
     "rule": "answer",
-    "text": "    public record Result(Outcome Outcome, {answers});",
+    "text": "    public record Result(Outcome Outcome, {answers}, JsonElement Answer);",
     "each": "answer",
     "item": "{type} {Name}",
     "join": ", ",
-    "none": "    public record Result(Outcome Outcome);"
+    "none": "    public record Result(Outcome Outcome, JsonElement Answer);"
    },
    {
     "rule": "answer",
@@ -74,7 +110,40 @@
    },
    {
     "rule": "run",
-    "text": "    public Result Run(Request request) => runs.Run<Result>(Capability, Revision, request);"
+    "text": "    public Result Run(Request request)"
+   },
+   {
+    "rule": "run",
+    "text": "    {"
+   },
+   {
+    "rule": "run",
+    "text": "        var input = new Dictionary<string, object?>();"
+   },
+   {
+    "rule": "input",
+    "text": "{fields}",
+    "each": "field",
+    "item": "        input[{quoted}] = request.{Name};",
+    "join": "\n",
+    "optional": "        if (request.{Name} is not null) input[{quoted}] = request.{Name};",
+    "fixed": "        input[{quoted}] = {value};"
+   },
+   {
+    "rule": "run",
+    "text": "        var answer = runs.Run(Capability, Revision, {sent});"
+   },
+   {
+    "rule": "answer",
+    "text": "        return new Result({reached}, {answers}, answer);",
+    "each": "answer",
+    "item": "CapabilityRuns.Read<{type}>(answer, {quoted})!",
+    "join": ", ",
+    "none": "        return new Result({reached}, answer);"
+   },
+   {
+    "rule": "run",
+    "text": "    }"
    },
    {
     "rule": "identity",
@@ -82,20 +151,285 @@
    }
   ]
  },
- "dependency": {
-  "rule": "dependency",
-  "name": "SideFX.Client",
-  "unless": "Include=\"SideFX.Client\"",
-  "before": "^  </ItemGroup>",
+ "client": {
+  "path": "Capabilities/CapabilityRuns.cs",
   "lines": [
-   "    <PackageReference Include=\"SideFX.Client\" Version=\"1.0.0\" />"
+   {
+    "rule": "client",
+    "text": "using System;"
+   },
+   {
+    "rule": "client",
+    "text": "using System.Collections.Generic;"
+   },
+   {
+    "rule": "client",
+    "text": "using System.Net.Http;"
+   },
+   {
+    "rule": "client",
+    "text": "using System.Net.Http.Headers;"
+   },
+   {
+    "rule": "client",
+    "text": "using System.Text;"
+   },
+   {
+    "rule": "client",
+    "text": "using System.Text.Json;"
+   },
+   {
+    "rule": "client",
+    "text": "using System.Threading;"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "package",
+    "text": "namespace {namespace}.Capabilities;"
+   },
+   {
+    "rule": "package",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "/// <summary>Runs a SideFX capability. SFX_API_ENDPOINT is the API it calls, and SFX_API_TOKEN is the token it calls with. Keep both out of your code.</summary>"
+   },
+   {
+    "rule": "client",
+    "text": "public sealed class CapabilityRuns"
+   },
+   {
+    "rule": "client",
+    "text": "{"
+   },
+   {
+    "rule": "client",
+    "text": "    private static readonly TimeSpan Wait = TimeSpan.FromMinutes(5);"
+   },
+   {
+    "rule": "client",
+    "text": "    private static readonly HttpClient Http = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(1) };"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    /// <summary>What one run answered. Nothing is sent unless the capability stands at the revision given.</summary>"
+   },
+   {
+    "rule": "client",
+    "text": "    public JsonElement Run(string capability, string revision, object input)"
+   },
+   {
+    "rule": "client",
+    "text": "    {"
+   },
+   {
+    "rule": "client",
+    "text": "        var name = capability.Split('@')[0];"
+   },
+   {
+    "rule": "client",
+    "text": "        var (ns, subject) = (name[..name.LastIndexOf('/')], name[(name.LastIndexOf('/') + 1)..]);"
+   },
+   {
+    "rule": "client",
+    "text": "        var stands = \"sha256:\" + Text(Call(HttpMethod.Get, $\"/sfx/v1/circuits/{Uri.EscapeDataString(subject)}/operations\"), \"digest\");"
+   },
+   {
+    "rule": "client",
+    "text": "        if (stands != revision) throw new InvalidOperationException($\"{capability} now stands at {stands}. This code calls {revision}. Generate its binding again.\");"
+   },
+   {
+    "rule": "client",
+    "text": "        var admission = new Dictionary<string, object?> { [\"object\"] = \"capability\", [\"operation\"] = \"observe\", [\"subject\"] = subject, [\"namespace\"] = ns, [\"input\"] = input };"
+   },
+   {
+    "rule": "client",
+    "text": "        // This is sent once. If no answer comes back, the run may still have started, so it is never sent again."
+   },
+   {
+    "rule": "client",
+    "text": "        var id = Text(Call(HttpMethod.Post, \"/sfx/v1/runs\", admission), \"runId\");"
+   },
+   {
+    "rule": "client",
+    "text": "        if (string.IsNullOrEmpty(id)) throw new InvalidOperationException($\"No run of {capability} was started.\");"
+   },
+   {
+    "rule": "client",
+    "text": "        var at = $\"/sfx/v1/runs/{Uri.EscapeDataString(id)}\";"
+   },
+   {
+    "rule": "client",
+    "text": "        var until = DateTime.UtcNow + Wait;"
+   },
+   {
+    "rule": "client",
+    "text": "        while (true)"
+   },
+   {
+    "rule": "client",
+    "text": "        {"
+   },
+   {
+    "rule": "client",
+    "text": "            var run = Call(HttpMethod.Get, at).GetProperty(\"run\");"
+   },
+   {
+    "rule": "client",
+    "text": "            var state = Text(run, \"state\");"
+   },
+   {
+    "rule": "client",
+    "text": "            if (state == \"completed\" && run.GetProperty(\"output\").GetProperty(\"available\").GetBoolean()) return Call(HttpMethod.Get, at + \"/output\").GetProperty(\"output\");"
+   },
+   {
+    "rule": "client",
+    "text": "            if (state is \"completed\" or \"failed\") throw new InvalidOperationException($\"Run {id} of {capability} {state} with no answer: {(run.TryGetProperty(\"failure\", out var failure) ? Text(failure, \"code\") : null) ?? \"no reason given\"}\");"
+   },
+   {
+    "rule": "client",
+    "text": "            if (DateTime.UtcNow > until) throw new InvalidOperationException($\"Run {id} of {capability} is still going. Read its answer later.\");"
+   },
+   {
+    "rule": "client",
+    "text": "            Thread.Sleep(1000);"
+   },
+   {
+    "rule": "client",
+    "text": "        }"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    /// <summary>A field of an answer in the type you take it as, or nothing where the answer leaves it out.</summary>"
+   },
+   {
+    "rule": "client",
+    "text": "    public static T? Read<T>(JsonElement answer, string field) =>"
+   },
+   {
+    "rule": "client",
+    "text": "        answer.ValueKind == JsonValueKind.Object && answer.TryGetProperty(field, out var value) && value.ValueKind != JsonValueKind.Null ? value.Deserialize<T>() : default;"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private static string? Text(JsonElement of, string field) => Read<string>(of, field);"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private static JsonElement Call(HttpMethod method, string path, object? body = null)"
+   },
+   {
+    "rule": "client",
+    "text": "    {"
+   },
+   {
+    "rule": "client",
+    "text": "        using var request = new HttpRequestMessage(method, Setting(\"SFX_API_ENDPOINT\").TrimEnd('/') + path);"
+   },
+   {
+    "rule": "client",
+    "text": "        request.Headers.Authorization = new AuthenticationHeaderValue(\"Bearer\", Setting(\"SFX_API_TOKEN\"));"
+   },
+   {
+    "rule": "client",
+    "text": "        if (body is not null)"
+   },
+   {
+    "rule": "client",
+    "text": "        {"
+   },
+   {
+    "rule": "client",
+    "text": "            request.Headers.Add(\"idempotency-key\", Guid.NewGuid().ToString());"
+   },
+   {
+    "rule": "client",
+    "text": "            request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, \"application/json\");"
+   },
+   {
+    "rule": "client",
+    "text": "        }"
+   },
+   {
+    "rule": "client",
+    "text": "        using var response = Http.Send(request);"
+   },
+   {
+    "rule": "client",
+    "text": "        if (!response.IsSuccessStatusCode) throw new InvalidOperationException($\"{method} {path} answered {(int)response.StatusCode}.\");"
+   },
+   {
+    "rule": "client",
+    "text": "        using var document = JsonDocument.Parse(response.Content.ReadAsStream());"
+   },
+   {
+    "rule": "client",
+    "text": "        return document.RootElement.Clone();"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": ""
+   },
+   {
+    "rule": "client",
+    "text": "    private static string Setting(string name)"
+   },
+   {
+    "rule": "client",
+    "text": "    {"
+   },
+   {
+    "rule": "client",
+    "text": "        var value = Environment.GetEnvironmentVariable(name);"
+   },
+   {
+    "rule": "client",
+    "text": "        return string.IsNullOrWhiteSpace(value) ? throw new InvalidOperationException($\"Set {name} before you call a capability.\") : value;"
+   },
+   {
+    "rule": "client",
+    "text": "    }"
+   },
+   {
+    "rule": "client",
+    "text": "}"
+   }
   ]
  },
+ "dependency": null,
  "edits": [
   {
    "rule": "import",
    "unless": "using {namespace}.Capabilities;",
-   "before": "^",
+   "at": "before",
    "lines": [
     "using {namespace}.Capabilities;"
    ]
@@ -103,17 +437,30 @@
   {
    "rule": "inject",
    "unless": "{Type} {var}",
-   "swap": {
-    "from": "\\(ILogger<(\\w+)> log\\)|\\(\\)$",
-    "to": "({Type} {var})"
-   },
-   "lines": []
+   "at": "within",
+   "has": "class {Entry}(",
+   "lines": [
+    "{Type} {var}"
+   ]
+  },
+  {
+   "rule": "input",
+   "only": "record {Scope}(",
+   "at": "within",
+   "has": "record {Scope}(",
+   "each": "field",
+   "holds": " {Name},",
+   "lines": [
+    "{type} {Name}"
+   ]
   },
   {
    "rule": "call",
    "unless": "{var}.Run(",
-   "replace": "Call a capability here",
-   "through": "^\\s*return ",
+   "at": "instead",
+   "has": "Call a capability here",
+   "near": ".Request(",
+   "through": "return ",
    "lines": [
     "        var result = {var}.Run(new {Type}.Request({args}));",
     "        return result.Outcome switch",
@@ -121,12 +468,15 @@
     "{arms}",
     "            _ => throw new InvalidOperationException(result.Outcome.ToString()),",
     "        };"
+   ],
+   "beside": [
+    "{indent}var {var}Result = {var}.Run(new {Type}.Request({args}));"
    ]
   }
  ],
  "argument": "{scope}.{Name}",
  "arm": "            {Type}.Outcome.{id} => \"{id}\",",
- "armed": "\\.Outcome\\.([A-Z_]+)\\s*=>\\s*(.+),",
+ "armed": "\\.Outcome\\.([A-Z][A-Z0-9_]*)\\s*=>\\s*(.+),",
  "unarmed": "_ => throw",
  "raises": "System.InvalidOperationException: {id}",
  "call": "{var}.Run(",

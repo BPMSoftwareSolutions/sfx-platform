@@ -8,8 +8,8 @@
  *
  *   - The language service reads the file open: its namespace, imports and the dependencies its project declares.
  *   - The capability finder searches the index it is given from the words typed at the caret, every match by identity and version.
- *   - The binding generator writes one file for the contract and one edit at each place the project needs it, by its language's rules
- *     (data/resolution/native/bindings/<language>.json), every line credited to its rule. A rule already carried out writes nothing.
+ *   - The binding generator (agent/js/generate-capability-binding.sej.json) writes the contract's file, the file that sends the call and one
+ *     edit at each place the project needs it, by its language's rules (data/resolution/native/bindings/<language>.json).
  *   - A case runs through the circuit's kernels on the answers its providers recorded (runOf). A live run is asked for apart and admitted apart.
  *   - The rule reader reads each branch of the engineer's method with the language profile's own reader (readExpression), and answers the
  *     range it can't read where it stands. What is no branch stays native.
@@ -26,11 +26,15 @@
  */
 import { cased, readExpression, valueOf, projectCircuit } from '../../sej/js/expression.js';
 import { applySejEdits } from '../../sej/js/from-sej.js';
-import { gherkinOf } from '../../sej/js/feature.js';
+import { featureOfGherkin, gherkinOf } from '../../sej/js/feature.js';
 import { sha256, canonical } from '../../sej/js/declaration.js';
+import { openSej } from '../../kernel/js/open-sej.js';
 import { reservedIn, specificationOf } from './syntax.js';
 import { runOf, projectData, buildKernels } from './build.js';
 import { walkStart, walkPress, walkType, walkData, walkDocs, walkField, walkFrames, noticed } from './native-walk.js';
+
+/** The binding generator. It calls no provider, so it answers at once. */
+const { generateCapabilityBinding } = await openSej('agent/js/generate-capability-binding.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -45,7 +49,7 @@ export const natStart = () => ({
   change: /** @type {any} */ (null), fixed: /** @type {string[]} */ ([]), past: /** @type {any[]} */ ([]), future: /** @type {any[]} */ ([]), again: /** @type {any} */ (null), newer: /** @type {string | null} */ (null),
   built: /** @type {Record<string, any>} */ ({}), runs: /** @type {any[]} */ ([]), run: /** @type {string | null} */ (null), asked: /** @type {string | null} */ (null), into: false,
   part: /** @type {string | null} */ (null), rule: /** @type {any} */ (null), verified: /** @type {any} */ (null), blocked: /** @type {any} */ (null), approving: false, receipt: /** @type {any} */ (null), traced: false,
-  tool: /** @type {string | null} */ (null), tools: /** @type {string[]} */ ([]), focus: /** @type {string | null} */ (null), ...walkStart(),
+  found: /** @type {any} */ (null), met: /** @type {Record<string, any>} */ ({}), tool: /** @type {string | null} */ (null), tools: /** @type {string[]} */ ([]), focus: /** @type {string | null} */ (null), ...walkStart(),
 });
 
 // ------------------------------------------------------------------ the projects and their files
@@ -58,7 +62,7 @@ export const splitKey = (key) => { const i = key.indexOf('/'); return [key.slice
 export function fileOf(D, n, key) {
   const [p, path] = splitKey(key);
   if (p.startsWith('~')) {
-    const e = entriesOf(D, n).find((x) => tail(x.identity) === p.slice(1) && refsOf(D, n, x)[path]), r = e && refsOf(D, n, e)[path];
+    const e = entriesOf(D, n).find((x) => refName(x) === p.slice(1) && refsOf(D, n, x)[path]), r = e && refsOf(D, n, e)[path];
     return r ? { key, project: p, path, name: path, reference: true, ...r, base: r.text, dirty: false } : null;
   }
   const P = projectsOf(D, n)[p], f = P?.files[path] ?? n.written?.[key];
@@ -104,21 +108,31 @@ export function projectOf(D, { id, language, name, named = name, files }) {
 // ------------------------------------------------------------------ the capabilities
 
 export const tail = (/** @type {string} */ identity) => String(identity).split('/').at(-1) ?? '';
-/** @param {any} e */
-export const entryRef = (e) => `${e.identity}@${e.version}`;
-/** What the finder searches: the index, and what this engineer published. @param {any} D @param {any} n @returns {any[]} */
+/** A capability by its identity and version, or by the name the finder gave the match. @param {any} e */
+export const entryRef = (e) => e.key ?? `${e.identity}@${e.version}`;
+/** The version a capability is shown at: its revision where it is known by no other. @param {any} e */
+export const versionOf = (e) => e.version ?? short(e.revision);
+/** What its documents open under, so two with one name open apart. @param {any} e */
+const refName = (e) => (e.found ? `${tail(e.identity)}@${short(e.revision)}` : tail(e.identity));
+/** What the finder searches: the index, what it found in the sources it read, and what this engineer published. @param {any} D @param {any} n @returns {any[]} */
 export function entriesOf(D, n) {
   const R = D.native.rule, P = projectsOf(D, n);
-  return [...D.native.index.entries, ...(n.receipt ? [{ identity: R.identity, version: n.receipt.version, source: R.source, purpose: R.spec.title + '.', rule: true, authority: { ...R.authority, granted: Object.keys(P) }, effects: R.effects, usages: R.usages }] : [])];
+  return [...D.native.index.entries, ...Object.values(n.met), ...(n.receipt ? [{ identity: R.identity, version: n.receipt.version, source: R.source, purpose: R.spec.title + '.', rule: true, authority: { ...R.authority, granted: Object.keys(P) }, effects: R.effects, usages: R.usages }] : [])];
 }
 /** @param {any} D @param {any} n @param {string | null} key */
 export const entryOf = (D, n, key) => entriesOf(D, n).find((e) => entryRef(e) === key) ?? null;
 
 const sources = new WeakMap();
+// @capability:discover-capability.v1 @scenario:inspect-provider
+/** The circuit a feature is compiled to, or null where the feature doesn't hold one. @param {string | null} text @returns {any} */
+function circuitIn(text) {
+  try { const { refused, spec } = /** @type {any} */ (featureOfGherkin(text ?? '')); return refused ? null : applySejEdits({}, [{ source: spec.id, feature: spec }])[spec.id] ?? null; } catch { return null; }
+}
 /** An entry's circuit: its project's as it stands (D.native.circuits), the engineer's rule, or the contract the finder answered as SEJ. @param {any} D @param {any} n @param {any} e */
 export function sourceOf(D, n, e) {
   if (!e) return null;
   if (e.rule) return n.receipt?.source ?? ruleSource(D, n);
+  if (e.found) { if (!sources.has(e)) sources.set(e, circuitIn(e.text)); return sources.get(e); }
   if (!sources.has(e)) {
     const own = e.project ? D.native.circuits[e.project] ?? null : null;
     const first = e.steps?.[0]?.name, path = (/** @type {string} */ p) => ({ op: 'path', path: p });
@@ -133,6 +147,13 @@ export function sourceOf(D, n, e) {
 const digests = new WeakMap();
 /** A circuit's exact revision. @param {any} src */
 export const sourceRevision = (src) => { if (!digests.has(src)) digests.set(src, sha256(canonical(src))); return digests.get(src); };
+/** A capability's exact revision: the one its contract was read at, or its circuit's. @param {any} D @param {any} n @param {any} e */
+const heldRevision = (D, n, e) => (e.found ? e.revision : sourceRevision(sourceOf(D, n, e)));
+/** What a capability takes and how it ends, by name. @param {any} D @param {any} n @param {any} e @returns {{ inputs: string[], outcomes: string[] }} */
+export function sidesOf(D, n, e) {
+  const src = e.found ? null : sourceOf(D, n, e);
+  return { inputs: (src?.given ?? e.contract?.input.fields ?? []).map((/** @type {any} */ g) => g.name), outcomes: (src ?? e.contract)?.outcomes.map((/** @type {any} */ o) => o.id) ?? [] };
+}
 /** The data a circuit's kernels are read from. @param {any} D @param {any} e */
 export const kernelData = (D, e) => projectData(D, e?.project);
 /** @param {any} D @param {any} e */
@@ -144,6 +165,11 @@ const refs = new WeakMap();
 /** What a capability opens as, read-only: its feature, its SEJ and its circuit written in each language. @param {any} D @param {any} n @param {any} e @returns {Record<string, any>} */
 function refsOf(D, n, e) {
   const src = sourceOf(D, n, e), W = D.native.refs, id = tail(e.identity);
+  if (e.found) {
+    // Its feature as it was read, and the SEJ compiled from it. One the estate keeps no feature of opens nothing.
+    if (!refs.has(e)) refs.set(e, { ...(e.text ? { [put(W.contract, { id })]: { language: specificationOf(D.languages), text: e.text, kind: 'contract' } } : {}), ...(src ? { [put(W.source, { id })]: { language: 'json', text: JSON.stringify({ ...src, feature: undefined }, null, 2), kind: 'source' } } : {}) });
+    return refs.get(e);
+  }
   if (!src) return {};
   if (!refs.has(src)) {
     const { providers, examples, feature, answer, ...sej } = src, out = /** @type {Record<string, any>} */ ({});
@@ -155,71 +181,62 @@ function refsOf(D, n, e) {
   return refs.get(src);
 }
 /** The reference a capability opens as, by what it is. @param {any} D @param {any} n @param {any} e @param {string} kind @param {string} [profile] */
-const refOf = (D, n, e, kind, profile) => { const x = Object.entries(refsOf(D, n, e)).find(([, r]) => r.kind === kind && (!profile || r.profile === profile)); return x ? `~${tail(e.identity)}/${x[0]}` : null; };
+export const refOf = (D, n, e, kind, profile) => { const x = Object.entries(refsOf(D, n, e)).find(([, r]) => r.kind === kind && (!profile || r.profile === profile)); return x ? `~${refName(e)}/${x[0]}` : null; };
 
 const wordsIn = (/** @type {string} */ x) => String(x).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).filter(Boolean);
 // @capability:discover-capability.v1 @scenario:search-at-caret @scenario:narrow-sources @scenario:search-elsewhere @capability:reuse-capability.v1 @scenario:find-published
 /** What the finder answers for the words typed, each source counted, the ones turned off left out. @param {any} D @param {any} n */
 export function searchOf(D, n) {
+  const S = D.native.index.sources.map((/** @type {any} */ x) => x.id), listed = (/** @type {any[]} */ all) => ({ all, shown: all.filter((e) => !n.off.includes(e.source)), counts: Object.fromEntries(S.map((/** @type {string} */ id) => [id, all.filter((e) => e.source === id).length])) });
+  // In a project the sources are read (js/native-search.js), and the matches stand in the order the finder put them.
+  if (D.native.finds) return n.found?.words === n.query.trim() ? listed(n.found.keys.map((/** @type {string} */ k) => n.met[k])) : null;
   const q = wordsIn(n.query);
   if (!q.length) return null;
   const score = (/** @type {any} */ e) => { const name = wordsIn(e.identity), all = [...name, ...wordsIn(e.purpose)]; return q.every((w) => all.some((x) => x.startsWith(w))) ? q.filter((w) => wordsIn(tail(e.identity)).includes(w)).length * 2 + q.filter((w) => name.includes(w)).length : -1; };
-  const S = D.native.index.sources.map((/** @type {any} */ x) => x.id), order = (/** @type {any} */ e) => S.indexOf(e.source);
-  const all = entriesOf(D, n).map((e) => ({ e, at: score(e) })).filter((x) => x.at >= 0).sort((a, b) => b.at - a.at || order(a.e) - order(b.e)).map((x) => x.e);
-  return { all, shown: all.filter((e) => !n.off.includes(e.source)), counts: Object.fromEntries(S.map((/** @type {string} */ id) => [id, all.filter((e) => e.source === id).length])) };
+  const order = (/** @type {any} */ e) => S.indexOf(e.source);
+  return listed(entriesOf(D, n).map((e) => ({ e, at: score(e) })).filter((x) => x.at >= 0).sort((a, b) => b.at - a.at || order(a.e) - order(b.e)).map((x) => x.e));
 }
 
 // ------------------------------------------------------------------ the binding generator
 
-/** What a rule's lines are filled with: the capability's contract in the project's language. @param {any} D @param {any} n @param {any} P @param {any} e */
-function bindingVars(D, n, P, e) {
-  const src = sourceOf(D, n, e), L = D.language.profiles[P.language], B = D.native.bindings[P.language], id = tail(e.identity);
-  const names = (/** @type {string} */ x) => ({ name: D.native.languages[P.language].names === 'snake' ? cased(x, 'snake') : x, Name: cased(x, 'pascal'), snake_name: cased(x, 'snake') });
-  const typeOf = (/** @type {any} */ t) => { const xs = [t].flat(), one = xs.find((x) => x !== 'null'), may = xs.includes('null'), N = L.nullable, base = L.types[one] ?? L.types.object; return may ? (typeof N === 'string' ? put(N, { type: base }) : N[one] ?? base) : base; };
-  const fields = src.given.map((/** @type {any} */ g) => ({ ...names(g.name), type: typeOf(g.schema?.type ?? g.type) })), answers = Object.entries(src.answer?.properties ?? {}).map(([k, v]) => ({ ...names(k), type: typeOf(/** @type {any} */ (v).type) }));
-  const v = { namespace: P.namespace, dir: P.dir, Type: cased(id, 'pascal'), var: cased(id, 'camel'), snake: cased(id, 'snake'), kebab: id, Entry: P.type, identity: e.identity, version: e.version, revision: sourceRevision(src), intent: e.purpose, scope: P.scope };
-  const ok = src.outcomes.filter((/** @type {any} */ o) => o.classification === 'success');
-  return { ...v, args: fields.map((/** @type {any} */ f) => put(B.argument, { ...v, ...f })).join(', '), arms: ok.map((/** @type {any} */ o) => put(B.arm, { ...v, id: o.id })).join('\n'),
-    lists: /** @type {Record<string, any[]>} */ ({ field: fields, outcome: src.outcomes.map((/** @type {any} */ o) => ({ id: o.id })), answer: answers }) };
+/** Does the engineer's project hold the authority a capability asks for; null where no read says what it asks for. @param {any} n @param {any} e @param {string} p */
+const allowed = (n, e, p) => e.found ? null : e.authority.granted.includes(p) || n.fixed.includes(`access:${p}:${e.authority.scope}`);
+/** A capability's contract as the generator takes it: what the finder read of it, or the circuit that stands here. @param {any} D @param {any} n @param {any} e @param {string} p */
+function contractOf(D, n, e, p) {
+  if (e.contract) return e.contract;
+  const src = sourceOf(D, n, e), fields = (/** @type {[string, any, boolean][]} */ xs) => xs.map(([name, type, required]) => ({ name, type: [type ?? 'object'].flat(), items: null, required }));
+  return { identity: e.identity, version: e.version, revision: sourceRevision(src), purpose: e.purpose, published: true, access: { scope: e.authority.scope, held: allowed(n, e, p) },
+    input: { contract: null, wrapped: false, fields: fields(src.given.map((/** @type {any} */ g) => [g.name, g.schema?.type ?? g.type, g.required !== false])) },
+    outcomes: src.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null })), answer: { says: null, fields: fields(Object.entries(src.answer?.properties ?? {}).map(([k, x]) => [k, /** @type {any} */ (x).type, true])) } };
 }
-/** The file the generator writes for a contract, each line with its rule. @param {any} B @param {any} v @returns {{ rule: string, text: string }[]} */
-const writtenLines = (B, v) => B.file.lines.flatMap((/** @type {any} */ l) => {
-  const list = l.each ? v.lists[l.each] : null, item = list ? { [`${l.each}s`]: list.map((/** @type {any} */ x) => put(l.item, { ...v, ...x })).join(l.join) } : {};
-  return put(list && !list.length && l.none ? l.none : l.text, { ...v, ...item }).split('\n').map((text) => ({ rule: l.rule, text }));
-});
-/** One rule carried out in a text: the lines it takes out and puts in, or null where the text already holds what it writes. @param {string} text @param {any} r @param {any} v @param {number | null} caret */
-function edited(text, r, v, caret) {
-  if (text.includes(put(r.unless, v))) return null;
-  const lines = text.split('\n'), find = (/** @type {string} */ re) => lines.findIndex((l) => new RegExp(re).test(l));
-  let at = 0, out = 0, add = r.lines.flatMap((/** @type {string} */ l) => put(l, v).split('\n'));
-  if (r.after) at = find(r.after) + 1;
-  else if (r.before) at = find(r.before);
-  else if (r.swap) { at = find(r.swap.from); out = 1; add = at < 0 ? [] : [lines[at].replace(new RegExp(r.swap.from), put(r.swap.to, v))]; }
-  else if (r.replace) { at = lines.findIndex((l) => l.includes(r.replace)); if (at < 0) at = caret ?? -1; const to = lines.findIndex((l, i) => i >= at && new RegExp(r.through).test(l)); out = at < 0 ? 0 : to - at + 1; }
-  if (at < 0 || (r.after && at === 0)) return null;
-  if (r.lines.some((/** @type {string} */ l) => l.includes('{comma}'))) add = add.map((/** @type {string} */ l) => put(l, { comma: /^\s*"/.test(lines[at] ?? '') ? ',' : '' }));
-  const removed = lines.slice(at, at + out);
-  return { text: [...lines.slice(0, at), ...add, ...lines.slice(at + out)].join('\n'), hunk: { rule: r.rule, at: at + 1, removed, added: add } };
+/** What the generator answered for a state, which never changes. @type {WeakMap<any, Map<string, any>>} */
+const written = new WeakMap();
+// @capability:generate-capability-binding.v1 @scenario:write-call @scenario:take-inputs @scenario:missing-library @scenario:missing-access @scenario:not-published @scenario:beside-my-code
+//   @scenario:second-call @scenario:same-name @scenario:write-again @scenario:nowhere-to-go
+/** A capability's call as the generator writes it for a project (agent/js/generate-capability-binding.sej.json). @param {any} D @param {any} n @param {string} p @param {any} e @param {boolean} [assumed] */
+function bindingOf(D, n, p, e, assumed = false) {
+  const had = written.get(n) ?? new Map(), key = canonical([p, entryRef(e), assumed]), P = projectsOf(D, n)[p], L = D.language.profiles[P.language];
+  written.set(n, had);
+  if (!had.has(key)) {
+    const contract = contractOf(D, n, e, p), paint = P.files[P.entry].language, names = [...contract.input.fields, ...contract.answer.fields].flatMap((/** @type {any} */ f) => [f.name, cased(f.name, 'camel'), cased(f.name, 'snake')]);
+    had.set(key, generateCapabilityBinding({ id: p, name: P.name }, { entry: P.entry, manifest: P.manifest, namespace: P.namespace, dir: P.dir, type: P.type, scope: P.scope },
+      filesOf(D, n, p).map((path) => ({ path, text: /** @type {any} */ (fileOf(D, n, `${p}/${path}`)).text })), n.front === entryKey(P) ? n.line : null, contract, D.native.bindings[P.language],
+      { names: D.native.languages[P.language].names, types: L.types, nullable: L.nullable, literals: L.literals, kept: [...new Set(names)].filter((x) => reservedIn(D.languages, paint, x)) },
+      [...(assumed || n.fixed.includes(`dependency:${p}`) ? ['dependency'] : []), ...(n.fixed.includes(`access:${p}:${contract.access.scope}`) ? ['access'] : [])]));
+  }
+  return had.get(key);
 }
-/** Does the engineer's project hold the authority a capability asks for. @param {any} n @param {any} e @param {string} p */
-const allowed = (n, e, p) => e.authority.granted.includes(p) || n.fixed.includes(`access:${p}:${e.authority.scope}`);
 // @capability:integrate-capability.v1 @scenario:preview-binding @scenario:recover-dependency @scenario:recover-access @scenario:insert-binding @scenario:regenerate-binding @capability:reuse-capability.v1 @scenario:insert-typed-call
 /**
- * What writing a capability into a project would change, file by file, each line by the rule that writes it, and what stands in its way:
- * the client library its project doesn't depend on yet, and the authority it doesn't hold. @param {any} D @param {any} n @param {string} p @param {string} key
+ * What writing a capability into a project would change, file by file, each line by the rule that writes it, and what stands in its way.
+ * @param {any} D @param {any} n @param {string} p @param {string} key
  */
 export function changeOf(D, n, p, key, assumed = n.change?.assumed) {
   const P = projectsOf(D, n)[p], e = entryOf(D, n, key);
-  if (!P || !e) return null;
-  const B = D.native.bindings[P.language], v = bindingVars(D, n, P, e), lib = B.dependency, files = /** @type {any[]} */ ([]);
-  const manifest = /** @type {any} */ (fileOf(D, n, manifestKey(P))), entry = /** @type {any} */ (fileOf(D, n, entryKey(P))), has = !!manifest?.text.includes(lib.unless), depends = has || assumed || n.fixed.includes(`dependency:${p}`);
-  const caret = n.front === entryKey(P) ? n.line : null, path = put(B.file.path, v), wrote = writtenLines(B, v), now = fileOf(D, n, `${p}/${path}`), text = `${wrote.map((x) => x.text).join('\n')}\n`;
-  const add = (/** @type {string} */ k, /** @type {any} */ f, /** @type {any[]} */ rules) => { let t = f.text; const hunks = []; for (const r of rules) { const x = edited(t, r, v, caret); if (x) { t = x.text; hunks.push(x.hunk); } } if (hunks.length) files.push({ key: k, path: f.path, language: f.language, before: f.text, after: t, hunks }); };
-  add(entryKey(P), entry, B.edits);
-  if (now?.text !== text) files.push({ key: `${p}/${path}`, path, language: entry.language, before: now?.text ?? null, after: text, hunks: [{ rule: null, at: 1, removed: [], added: wrote.map((x) => x.text), rules: wrote.map((x) => x.rule) }] });
-  if (manifest && depends && !has) add(manifestKey(P), manifest, [lib]);
-  const findings = [...(depends ? [] : [{ kind: 'dependency', name: lib.name, in: P.manifest }]), ...(allowed(n, e, p) ? [] : [{ kind: 'access', name: e.authority.scope, in: P.name }])];
-  return { project: p, key, revision: v.revision, files, findings, lines: sum(files.flatMap((f) => f.hunks.map((/** @type {any} */ h) => h.added.length))), rules: new Set(files.flatMap((f) => f.hunks.flatMap((/** @type {any} */ h) => h.rules ?? [h.rule]))).size };
+  if (!P || !e || (e.found && !e.contract)) return null;
+  const made = bindingOf(D, n, p, e, !!assumed);
+  return { project: p, key, revision: made.revision, findings: made.findings, lines: made.lines, rules: made.rules,
+    files: /** @type {any[]} */ (made.files).map((f) => ({ ...f, key: `${p}/${f.path}`, language: fileOf(D, n, `${p}/${f.path}`)?.language ?? P.files[P.entry].language })) };
 }
 
 // ------------------------------------------------------------------ the client, built and run
@@ -232,8 +249,8 @@ const buildOf = (D, n, p) => sha256(canonical(filesOf(D, n, p).map((f) => [f, sh
 export const builtNow = (D, n, p = n.project) => !!p && n.built[p]?.digest === buildOf(D, n, p);
 /** What the client does with an outcome: the arm of its code that takes it, or the error it raises where no arm does. @param {any} D @param {any} n @param {string} p @param {any} e @param {string | null} outcome */
 function clientOf(D, n, p, e, outcome) {
-  const P = projectsOf(D, n)[p], B = D.native.bindings[P.language], f = /** @type {any} */ (fileOf(D, n, entryKey(P))), v = bindingVars(D, n, P, e), lineAt = (/** @type {number} */ i) => f.text.slice(0, i).split('\n').length;
-  const arm = [...f.text.matchAll(new RegExp(B.armed, 'g'))].find((m) => m[1] === outcome), call = lineAt(f.text.indexOf(put(B.call, v)));
+  const P = projectsOf(D, n)[p], B = D.native.bindings[P.language], f = /** @type {any} */ (fileOf(D, n, entryKey(P))), lineAt = (/** @type {number} */ i) => f.text.slice(0, i).split('\n').length;
+  const arm = [...f.text.matchAll(new RegExp(B.armed, 'g'))].find((m) => m[1] === outcome), call = lineAt(f.text.indexOf(bindingOf(D, n, p, e).call));
   if (arm) return { handled: true, shows: arm[2].replace(/^["']|["']$/g, ''), line: lineAt(/** @type {number} */ (arm.index)), call };
   return { handled: false, shows: put(B.raises, { id: outcome }), line: lineAt(f.text.indexOf(B.unarmed)), call };
 }
@@ -397,7 +414,7 @@ function pressed(D, s, id) {
     // @capability:discover-capability.v1 @scenario:narrow-sources @scenario:resolve-same-name
     case 'scope': return set({ off: n.off.includes(arg) ? n.off.filter((/** @type {string} */ x) => x !== arg) : [...n.off, arg] });
     // @capability:discover-capability.v1 @scenario:resolve-same-name @scenario:search-elsewhere
-    case 'pick': { const e = entryOf(D, n, arg); return set({ sel: n.sel === arg ? null : arg, part: null, focus: null, version: '', rule: n.rule && { ...n.rule, shown: false } }, tally('pick', arg, 0, 0, sourceOf(D, n, e).given.length + sourceOf(D, n, e).outcomes.length, 0, 0, 0)); }
+    case 'pick': { const e = entryOf(D, n, arg); return set({ sel: n.sel === arg ? null : arg, part: null, focus: null, version: '', rule: n.rule && { ...n.rule, shown: false } }, tally('pick', arg, 0, 0, sidesOf(D, n, e).inputs.length + sidesOf(D, n, e).outcomes.length, 0, 0, 0)); }
     // @capability:integrate-capability.v1 @scenario:compare-contract
     case 'contract': return show(refOf(D, n, entryOf(D, n, n.sel), 'contract') ?? refOf(D, n, entryOf(D, n, n.sel), 'source'));
     // @capability:discover-capability.v1 @scenario:inspect-authority
@@ -415,12 +432,15 @@ function pressed(D, s, id) {
       return set({ part: n.part === arg ? null : arg, focus: null }, tally('part', arg, 0, 0, 1, 0, 0, 0));
     }
     // @capability:discover-capability.v1 @scenario:choose-capability @capability:reuse-capability.v1 @scenario:pin-version
-    case 'choose': { const e = entryOf(D, n, n.sel); return set({ chosen: { ...n.chosen, [n.project]: n.sel }, version: '', change: null, tool: 'change', focus: 'chosen' }, tally('choose', `${n.project}|${n.sel}`, 0, 0, 1, 0, 0, 0)); }
+    case 'choose': { const e = entryOf(D, n, n.sel);
+      // One that was found is chosen and its binding shown at once. Its contract has to be read first.
+      if (e.found) return e.contract ? natPress(D, { ...s, nat: { ...n, chosen: { ...n.chosen, [n.project]: n.sel }, version: '' } }, 'bind') : s;
+      return set({ chosen: { ...n.chosen, [n.project]: n.sel }, version: '', change: null, tool: 'change', focus: 'chosen' }, tally('choose', `${n.project}|${n.sel}`, 0, 0, 1, 0, 0, 0)); }
     // @capability:reuse-capability.v1 @scenario:pin-version
     case 'pin': {
       const key = n.chosen[n.project], e = entryOf(D, n, key);
       if (n.version !== e.version) return set({ focus: n.focus === 'unpinned' ? null : 'unpinned' });
-      return set({ held: { ...n.held, [n.project]: { key, version: e.version, revision: sourceRevision(sourceOf(D, n, e)) } }, focus: 'pinned' }, tally('pin', `${n.project}|${key}`, 0, 0, 1, 0, 0, 1));
+      return set({ held: { ...n.held, [n.project]: { key, version: e.version, revision: heldRevision(D, n, e) } }, focus: 'pinned' }, tally('pin', `${n.project}|${key}`, 0, 0, 1, 0, 0, 1));
     }
     // ---- the binding
     // @capability:integrate-capability.v1 @scenario:preview-binding @capability:reuse-capability.v1 @scenario:insert-typed-call
@@ -452,7 +472,7 @@ function pressed(D, s, id) {
     case 'follow': {
       const b = boundOf(n), e = entryOf(D, n, b?.key), B = N.bindings[here.language];
       if (arg === 'circuit') return set({ sel: b.key, part: n.part === N.follows ? null : N.follows, focus: null });
-      const path = put(B.file.path, bindingVars(D, n, here, e)), key = arg === 'definition' ? `${here.id}/${path}` : refOf(D, n, e, arg), text = /** @type {any} */ (fileOf(D, n, /** @type {string} */ (key))).text;
+      const path = bindingOf(D, n, here.id, e).file, key = arg === 'definition' ? `${here.id}/${path}` : refOf(D, n, e, arg), text = /** @type {any} */ (fileOf(D, n, /** @type {string} */ (key))).text;
       return show(key, { line: arg === 'definition' ? text.split('\n').findIndex((/** @type {string} */ l) => l.includes(B.follows)) : 0, sel: b.key }, tally('follow', `${b.key}|${arg}`, 0, 0, 0, 1, 0, 0));
     }
     // @capability:integrate-capability.v1 @scenario:compare-contract
@@ -555,8 +575,8 @@ export function natType(D, s, t, text) {
 export function circuitOf(D, s) {
   const n = s.nat, r = runIn(n);
   if (!r && n.rule?.shown && !n.sel && n.rule.read != null) return { entry: null, src: ruleSource(D, n), rule: true };
-  const e = entryOf(D, n, r?.key ?? n.sel);
-  return e ? { entry: e, src: sourceOf(D, n, e), rule: !!e.rule } : null;
+  const e = entryOf(D, n, r?.key ?? n.sel), src = sourceOf(D, n, e);
+  return e && src ? { entry: e, src, rule: !!e.rule } : null;
 }
 /** Every window the workspace draws for the state. What a step shows beside its scenario belongs to the replay, and no part of a project. @param {any} D @param {any} s */
 export const natPresent = (D, s) => { const n = s.nat, W = D.native.window;
@@ -588,7 +608,7 @@ export function natDocs(D, s) {
   const f = searchOf(D, n), e = entryOf(D, n, n.sel);
   if (here && f) {
     out.searchRequest = { contractId: C.searchRequest, words: n.query, language: here.language, scopes: N.index.sources.map((/** @type {any} */ x) => x.id).filter((/** @type {string} */ x) => !n.off.includes(x)) };
-    out.candidates = { contractId: C.candidates, words: n.query, candidates: f.shown.map((x) => ({ identity: x.identity, version: x.version, revision: sourceRevision(sourceOf(D, n, x)), source: x.source, scope: x.authority.scope, allowed: allowed(n, x, here.id) })) };
+    out.candidates = { contractId: C.candidates, words: n.query, candidates: f.shown.map((x) => ({ identity: x.identity, version: x.version, revision: heldRevision(D, n, x), source: x.source, scope: x.authority.scope, allowed: allowed(n, x, here.id) })) };
   }
   const ch = n.change ? changeOf(D, n, n.change.project, n.change.key) : null, bound = boundOf(n);
   if (ch) {
@@ -610,7 +630,7 @@ export function natDocs(D, s) {
   if (n.compared) out.comparison = { contractId: C.comparison, capability: R(D).identity, revision: n.compared.revision, native: n.compared.native, cases: n.compared.rows.map((/** @type {any} */ y) => ({ label: y.label, native: y.native, sej: y.sej, agree: y.agree, ...(y.pointer ? { pointer: y.pointer } : {}) })), holds: n.compared.holds };
   if (n.approving || n.receipt) out.publicationRequest = { contractId: C.publicationRequest, capability: R(D).identity, version: R(D).version, revision: n.receipt?.revision ?? n.verified.revision, scope: R(D).authority.publishes };
   if (n.receipt) out.receipt = { contractId: C.receipt, capability: R(D).identity, version: n.receipt.version, revision: n.receipt.revision, at: n.receipt.at, cases: n.receipt.cases, simulated: true };
-  if (here && e?.rule && n.chosen[here.id] === n.sel) out.reuseRequest = { contractId: C.reuseRequest, project: here.id, language: here.language, capability: e.identity, revision: sourceRevision(sourceOf(D, n, e)) };
+  if (here && e?.rule && n.chosen[here.id] === n.sel) out.reuseRequest = { contractId: C.reuseRequest, project: here.id, language: here.language, capability: e.identity, revision: heldRevision(D, n, e) };
   return { ...out, ...walkDocs(D, s) };
 }
 /** What a scene ends on: its outcome contract, from the state and what the scene handled. @param {any} D @param {any} s @param {string} contract @param {any} handled */
@@ -618,7 +638,7 @@ export function natResult(D, s, contract, handled) {
   const n = s.nat, C = D.native.contracts, d = natDocs(D, s), P = projectsOf(D, n), here = n.project ? P[n.project] : null, b = boundOf(n), last = n.runs.at(-1), ref = (/** @type {any} */ x) => ({ contract: x.contractId, digest: sha256(canonical(x)) });
   const id = (/** @type {string | undefined} */ key) => entryOf(D, n, key ?? null)?.identity;
   const body = contract === C.projectResult ? { status: D.native.outcomes.opened, project: here?.id, language: here?.language, file: d.context.file, context: ref(d.context), unsaved: unsavedOf(D, n).length }
-    : contract === C.selection ? { status: D.native.outcomes.selected, capability: id(n.chosen[n.project]), version: entryOf(D, n, n.chosen[n.project])?.version, revision: sourceRevision(sourceOf(D, n, entryOf(D, n, n.chosen[n.project]))), from: ref(d.candidates ?? { contractId: C.candidates }) }
+    : contract === C.selection ? { status: D.native.outcomes.selected, capability: id(n.chosen[n.project]), version: entryOf(D, n, n.chosen[n.project])?.version, revision: heldRevision(D, n, entryOf(D, n, n.chosen[n.project])), from: ref(d.candidates ?? { contractId: C.candidates }) }
     : contract === C.bindingResult ? { status: D.native.outcomes.bound, project: here?.id, capability: id(b?.key), revision: b?.revision, files: n.inserted.files.length, lines: n.inserted.lines, duplicated: n.again?.lines ?? 0 }
     : contract === C.runResult ? { status: D.native.outcomes.reached, run: last.id, mode: D.native.modes[last.live ? 'live' : 'fixture'], capability: id(last.key), revision: last.revision, outcome: last.outcome, retained: n.runs.filter((/** @type {any} */ r) => !r.live).length, executed: n.runs.filter((/** @type {any} */ r) => r.live).length }
     : contract === C.ruleResult ? { status: D.native.outcomes.extracted, capability: R(D).identity, revision: d.reading.revision, reading: ref(d.reading), native: d.reading.stays.length, unread: d.reading.unread.length }
@@ -646,13 +666,13 @@ export function natData(D, s) {
     typed: front && n.line != null ? front.text.split('\n').slice(0, n.line + 1).filter((/** @type {string} */ l) => l.trim()).at(-1)?.trim() ?? '' : '', namespace: c?.namespace ?? '', imports: c?.imports.length ?? 0, importList: list(c?.imports ?? []), dependencies: c?.dependencies.length ?? 0, dependencyList: list(c?.dependencies ?? []), manifest: here?.manifest ?? '',
     dirty: dirty.length, dirtyFile: dirty[0]?.split('/').at(-1) ?? '', open: n.tabs.length, reference: !!front?.reference, readOnly: front?.reference ? N.words.readOnly : N.words.editable, ranges: front?.ranges?.length ?? 0, made: made ? { name: made.name, language: profile(made.language), files: Object.keys(made.files).length, list: Object.keys(made.files).map((x) => x.split('/').at(-1)).join(', ') } : null,
     search: f ? { query: n.query, count: f.all.length, shown: f.shown.length, sources: N.index.sources.filter((/** @type {any} */ x) => f.counts[x.id] && !n.off.includes(x.id)).map((/** @type {any} */ x) => `${x.word} ${f.counts[x.id]}`).join(' · '), asked: N.index.sources.length - n.off.length, first: f.shown[0] ? entryRef(f.shown[0]) : '', names: list(f.shown.map((x) => tail(x.identity))) } : null,
-    sel: e && src ? { identity: e.identity, version: e.version, key: entryRef(e), revision: short(sourceRevision(src)), inputs: list(src.given.map((/** @type {any} */ g) => g.name)), outcomes: list(src.outcomes.map((/** @type {any} */ o) => o.id)), count: src.outcomes.length, scope: e.authority.scope, owner: e.authority.owner, effects: e.effects.length, effect: e.effects.at(-1), examples: casesOf(src).length,
-      providers: list([...new Set(src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))]), kernel: kernels(D, e).kernel, usages: e.usages.length, purpose: e.purpose, source: N.index.sources.find((/** @type {any} */ x) => x.id === e.source)?.word, same: same.length, sameNames: same.map(entryRef).join(' · ') } : null,
+    sel: e && src ? { identity: e.identity, version: e.version, key: entryRef(e), revision: short(heldRevision(D, n, e)), inputs: list(src.given.map((/** @type {any} */ g) => g.name)), outcomes: list(src.outcomes.map((/** @type {any} */ o) => o.id)), count: src.outcomes.length, scope: e.authority.scope, owner: e.authority.owner, effects: e.effects?.length ?? 0, effect: e.effects?.at(-1), examples: casesOf(src).length,
+      providers: list([...new Set(src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))]), kernel: kernels(D, e).kernel, usages: e.usages?.length ?? 0, purpose: e.purpose, source: N.index.sources.find((/** @type {any} */ x) => x.id === e.source)?.word, same: same.length, sameNames: same.map(entryRef).join(' · ') } : null,
     usage: u ? { project: u.project, file: u.file, line: u.line, text: u.text } : null, part: n.part ? n.part.split(':').slice(1).join(':') || n.part : '',
-    chosen: here && n.chosen[here.id] ? { key: n.chosen[here.id], revision: short(sourceRevision(sourceOf(D, n, entryOf(D, n, n.chosen[here.id])))) } : null, version: n.version,
+    chosen: here && n.chosen[here.id] ? { key: n.chosen[here.id], revision: short(heldRevision(D, n, entryOf(D, n, n.chosen[here.id]))) } : null, version: n.version,
     change: ch ? { project: P[ch.project].name, language: profile(P[ch.project].language), files: ch.files.length, list: list(ch.files.map((x) => x.path.split('/').at(-1))), lines: ch.lines, rules: ch.rules, findings: ch.findings.length, blocked: list(ch.findings.map((x) => x.name)), revision: short(ch.revision), import: ch.files.flatMap((x) => x.hunks).find((/** @type {any} */ h) => h.rule === N.importRule)?.added.at(-1) ?? '' } : null,
     fixed: n.fixed.length, fixedLast: n.fixed.at(-1)?.split(':').at(-1) ?? '', inserted: n.inserted ? { files: n.inserted.files.length, lines: n.inserted.lines } : null, past: n.past.length, future: n.future.length, again: n.again, entry: here ? short(sha256(/** @type {any} */ (fileOf(D, n, entryKey(here))).text)) : '', wasEntry: here ? short(sha256(n.past[0]?.docs[entryKey(here)] ?? here.files[here.entry].text)) : '',
-    pinned: here && n.held[here.id] ? { version: n.held[here.id].version, revision: short(n.held[here.id].revision), key: n.held[here.id].key } : null, bound: b && be ? { key: b.key, name: tail(be.identity), version: b.version, revision: short(b.revision), call: here ? put(N.bindings[here.language].call, bindingVars(D, n, here, be)) + '…)' : '' } : null, newer: be?.newer ? { version: be.newer.version, adds: be.newer.adds.name, says: be.newer.says } : null, kept: n.kept ?? '',
+    pinned: here && n.held[here.id] ? { version: n.held[here.id].version, revision: short(n.held[here.id].revision), key: n.held[here.id].key } : null, bound: b && be ? { key: b.key, name: tail(be.identity), version: b.version, revision: short(b.revision), call: here ? bindingOf(D, n, here.id, be).call + '…)' : '' } : null, newer: be?.newer ? { version: be.newer.version, adds: be.newer.adds.name, says: be.newer.says } : null, kept: n.kept ?? '',
     built: here && n.built[here.id] ? { files: n.built[here.id].files, now: builtNow(D, n), digest: short(n.built[here.id].digest) } : null,
     run: r ? { id: r.id, label: r.label, outcome: r.outcome, shows: r.shows, line: r.line, call: r.call, handled: r.handled, calls: r.calls, kernel: r.kernel, revision: short(r.revision), given: Object.entries(r.given).map(([k, v]) => `${k} ${v}`).join(', '), mode: r.live ? N.words.live : N.words.fixture, scope: r.scope ?? '', before: r.before ?? '', after: r.after ?? '', receipt: r.result?.[N.live.receipt] ?? '', provider: call?.provider ?? '', request: call ? JSON.stringify(call.calls[0].request) : '', pointer: pointerOf(src, r.outcome) } : null,
     asked: n.asked ?? '', into: n.into, runs: n.runs.length, retained: n.runs.length - lives.length, executed: lives.length, placed: lives.length, lastLive: lives.at(-1)?.id ?? '',

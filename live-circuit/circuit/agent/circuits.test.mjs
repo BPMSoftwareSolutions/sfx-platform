@@ -31,8 +31,9 @@ for (const doc of circuits) test(`${doc.file}: written from its feature, and eve
   const [port] = Object.values(doc.module.original.out), source = doc.module.sources[port], { feature, ...compiled } = applySejEdits({}, [{ source: spec.id, feature: spec }])[spec.id];
   assert.deepEqual(source, { ...compiled, id: port });
   // One recorded run can prove several scenarios. Every case proves at least one.
-  assert.deepEqual(source.examples.map((/** @type {any} */ f) => f.label).sort(), [...new Set(spec.scenarios.flatMap((/** @type {any} */ s) => s.fixtures ?? []))].sort());
-  for (const f of source.examples) {
+  const cases = source.examples ?? [];
+  assert.deepEqual(cases.map((/** @type {any} */ f) => f.label).sort(), [...new Set(spec.scenarios.flatMap((/** @type {any} */ s) => s.fixtures ?? []))].sort());
+  for (const f of cases) {
     assert.deepEqual(departs(spec.input.contract, { contractId: spec.input.contract, ...f.given }), [], `${f.label}: its input`);
     const run = /** @type {any} */ (await fixtureRun(source, f, { world: doc.module.sources }));
     assert.equal(run.outcome, f.expect.outcome, f.label);
@@ -40,5 +41,5 @@ for (const doc of circuits) test(`${doc.file}: written from its feature, and eve
     assert.deepEqual(departs(spec.outcomeContract, run.result), [], `${f.label}: what it answers`);
   }
   const unproven = spec.scenarios.filter((/** @type {any} */ s) => !s.fixtures?.length).map((/** @type {any} */ s) => s.id);
-  t.diagnostic(`${source.examples.length} cases hold${unproven.length ? `; not proven, no case: ${unproven.join(', ')}` : ''}`);
+  t.diagnostic(`${cases.length} cases hold${unproven.length ? `; not proven, no case: ${unproven.join(', ')}` : ''}`);
 });

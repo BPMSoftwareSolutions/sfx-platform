@@ -152,7 +152,12 @@
            "boundary": {"op":"path","from":"x","path":"said.boundary"},
            "providers": {
             "op": "map",
-            "from": {"op":"path","from":"x","path":"f.providers"},
+            "from": {
+             "op": "if",
+             "when": {"op":"greater-than","left":{"op":"length","value":{"op":"path","from":"x","path":"f.providers"}},"right":{"op":"literal","value":0}},
+             "then": {"op":"path","from":"x","path":"f.providers"},
+             "else": {"op":"array","items":[{"op":"path","from":"x","path":"f.own"}]}
+            },
             "as": "p",
             "value": {
              "op": "object",
@@ -2527,6 +2532,451 @@
         ]
        },
        "writes": {"changed":["docs/README.md","docs/evidence/README.md","docs/maintenance/check-and-size-2026-12-31.md"]}
+      },
+      "expect": {"outcome":"REGISTERED","check":{"says":null,"status":"REGISTERED"}}
+     },
+     {
+      "label": "A circuit that works everything out",
+      "given": {"features":["generate-capability-binding.v1"],"record":null},
+      "answers": {
+       "reads": {
+        "features": [
+         {
+          "id": "generate-capability-binding.v1",
+          "refused": null,
+          "file": "live-circuit/circuit/agent/frontend/data/interface/generate-capability-binding.v1.feature",
+          "within": "frontend/data/interface/generate-capability-binding.v1.feature",
+          "contract": "live-circuit/circuit/agent/frontend/data/interface/generate-capability-binding.v1.contract.json",
+          "place": "page",
+          "circuit": "generate-capability-binding",
+          "title": "Write the typed call a project needs",
+          "who": "An engineer",
+          "goal": "My code sends the right inputs, takes each outcome by name and calls exactly the revision I chose.",
+          "about": "Every line comes from a rule of the language and is credited to it. Nothing is written while something stands in the way, and writing it again writes nothing twice. The file that sends the call stands in my project too. It holds no address and no token.",
+          "asked": "What is given when the call to it is worked out.",
+          "input": "generate-capability-binding-request.v1",
+          "fields": [
+           {
+            "name": "project",
+            "says": "The project the call goes in.",
+            "required": true,
+            "schema": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": ["id","name"],
+             "properties": {"id":{"type":"string","pattern":"^[A-Za-z0-9-]{1,120}$"},"name":{"type":"string","maxLength":200}}
+            }
+           },
+           {
+            "name": "code",
+            "says": "Where its code stands: the file I call from, its manifest, and the names both are written with.",
+            "required": true,
+            "schema": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": ["entry","manifest","namespace","dir","type","scope"],
+             "properties": {
+              "entry": {"type":"string"},
+              "manifest": {"type":"string"},
+              "namespace": {"type":"string"},
+              "dir": {"type":"string"},
+              "type": {"type":"string"},
+              "scope": {"type":"string","minLength":1}
+             }
+            }
+           },
+           {
+            "name": "files",
+            "says": "Its files as they stand, each with its text.",
+            "required": true,
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path","text"],
+              "properties": {"path":{"type":"string","minLength":1,"maxLength":400},"text":{"type":"string"}}
+             },
+             "maxItems": 2000
+            }
+           },
+           {
+            "name": "caret",
+            "says": "The line I am on in the file I call from, counted from 0. Nothing when I am in another.",
+            "required": true,
+            "schema": {"type":["integer","null"],"minimum":0}
+           },
+           {
+            "name": "capability",
+            "says": "The capability I chose: its revision, what it takes, how it ends and what it answers.",
+            "required": true,
+            "schema": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": ["identity","version","revision","purpose","published","access","input","outcomes","answer"],
+             "properties": {
+              "identity": {"type":"string","pattern":"^[a-z][-a-z0-9:]*/[a-z0-9][-a-z0-9._:]*$","maxLength":250},
+              "version": {"type":["string","null"]},
+              "revision": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+              "purpose": {"type":"string","maxLength":2000},
+              "published": {"type":"boolean"},
+              "access": {
+               "type": "object",
+               "additionalProperties": false,
+               "required": ["scope","held"],
+               "properties": {"scope":{"type":["string","null"]},"held":{"type":["boolean","null"]}}
+              },
+              "input": {
+               "type": "object",
+               "additionalProperties": false,
+               "required": ["contract","wrapped","fields"],
+               "properties": {
+                "contract": {"type":["string","null"]},
+                "wrapped": {"type":"boolean"},
+                "fields": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name","type","required"],
+                  "properties": {
+                   "name": {"type":"string","minLength":1,"maxLength":200},
+                   "type": {"type":"array","items":{"type":"string"},"minItems":1,"maxItems":8},
+                   "items": {"type":["string","null"]},
+                   "required": {"type":"boolean"},
+                   "fixed": {"type":["string","number","boolean","null"]}
+                  }
+                 },
+                 "maxItems": 200
+                }
+               }
+              },
+              "outcomes": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id","classification"],
+                "properties": {"id":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,59}$"},"classification":{"type":["string","null"]}}
+               },
+               "minItems": 1,
+               "maxItems": 100
+              },
+              "answer": {
+               "type": "object",
+               "additionalProperties": false,
+               "required": ["says","fields"],
+               "properties": {
+                "says": {"type":["string","null"]},
+                "fields": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name","type","required"],
+                  "properties": {
+                   "name": {"type":"string","minLength":1,"maxLength":200},
+                   "type": {"type":"array","items":{"type":"string"},"minItems":1,"maxItems":8},
+                   "items": {"type":["string","null"]},
+                   "required": {"type":"boolean"}
+                  }
+                 },
+                 "maxItems": 200
+                }
+               }
+              }
+             }
+            }
+           },
+           {
+            "name": "rules",
+            "says": "The rules my language is written by.",
+            "required": true,
+            "schema": {"type":"object","required":["language","revision","file","dependency","edits","argument","arm","call"]}
+           },
+           {
+            "name": "language",
+            "says": "What my language calls each type, and which of these names it keeps for itself.",
+            "required": true,
+            "schema": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": ["names","types","nullable","literals","kept"],
+             "properties": {
+              "names": {"enum":["camel","snake"]},
+              "types": {"type":"object"},
+              "nullable": {"type":["string","object"]},
+              "literals": {"type":"object"},
+              "kept": {"type":"array","items":{"type":"string"}}
+             }
+            }
+           },
+           {
+            "name": "agreed",
+            "says": "What I agreed to already: adding the library, or asking for the access.",
+            "required": true,
+            "schema": {"type":"array","items":{"enum":["dependency","access"]},"maxItems":2}
+           }
+          ],
+          "result": "generated-binding.v1",
+          "answer": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": ["contractId","status","capability","revision","by","file","call","files","findings","lines","rules"],
+           "properties": {
+            "contractId": {"const":"generated-binding.v1"},
+            "status": {"type":"string","enum":["READY","WRITTEN","BLOCKED"]},
+            "capability": {"type":"string"},
+            "revision": {"type":"string"},
+            "by": {"type":"string"},
+            "file": {"type":"string"},
+            "call": {"type":"string"},
+            "files": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path","before","after","hunks"],
+              "properties": {
+               "path": {"type":"string"},
+               "before": {"type":["string","null"]},
+               "after": {"type":"string"},
+               "hunks": {
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "additionalProperties": false,
+                 "required": ["rule","at","removed","added","rules"],
+                 "properties": {
+                  "rule": {"type":["string","null"]},
+                  "at": {"type":"integer","minimum":1},
+                  "removed": {"type":"array","items":{"type":"string"}},
+                  "added": {"type":"array","items":{"type":"string"}},
+                  "rules": {"type":["array","null"],"items":{"type":"string"}}
+                 }
+                },
+                "minItems": 1
+               }
+              }
+             }
+            },
+            "findings": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind","name","in","lines"],
+              "properties": {
+               "kind": {"enum":["dependency","access","unpublished","place"]},
+               "name": {"type":"string"},
+               "in": {"type":"string"},
+               "lines": {"type":"array","items":{"type":"string"}}
+              }
+             }
+            },
+            "lines": {"type":"integer","minimum":0},
+            "rules": {"type":"integer","minimum":0}
+           }
+          },
+          "providers": [],
+          "own": {
+           "id": "generate-capability-binding",
+           "kind": "module",
+           "says": [
+            "Name the contract, each input, each outcome and each answer in the language.",
+            "Write the file of the contract and the file that sends the call, line by line.",
+            "Find the place of each line the project’s own files need, and lay them in.",
+            "Say what is left to write, and what stands in the way."
+           ]
+          },
+          "scenarios": [
+           {
+            "id": "write-call",
+            "given": ["I chose a capability for my project"],
+            "when": ["the call to it is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 4
+           },
+           {
+            "id": "take-inputs",
+            "given": ["my message doesn’t hold an input the capability takes"],
+            "when": ["the call to it is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 1
+           },
+           {
+            "id": "missing-library",
+            "given": ["my project doesn’t declare the library that reads the answer"],
+            "when": ["the call to it is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 2
+           },
+           {
+            "id": "missing-access",
+            "given": ["my project doesn’t hold the access the capability asks for"],
+            "when": ["the call to it is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 1
+           },
+           {
+            "id": "not-published",
+            "given": ["the circuit I chose stands only in a project"],
+            "when": ["the call to it is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 1
+           },
+           {
+            "id": "beside-my-code",
+            "given": ["I wrote code where the call goes"],
+            "when": ["the call to it is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 1
+           },
+           {
+            "id": "second-call",
+            "given": ["my file already calls one capability"],
+            "when": ["the call to another is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 1
+           },
+           {
+            "id": "same-name",
+            "given": ["my project calls a capability with the same name from somewhere else"],
+            "when": ["the call to this one is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 1
+           },
+           {
+            "id": "write-again",
+            "given": ["my project already holds the call"],
+            "when": ["the call to it is worked out again"],
+            "providers": ["generate-capability-binding"],
+            "cases": 1
+           },
+           {
+            "id": "nowhere-to-go",
+            "given": ["my file doesn’t show where the call goes"],
+            "when": ["the call to it is worked out"],
+            "providers": ["generate-capability-binding"],
+            "cases": 1
+           }
+          ],
+          "cases": 14,
+          "lines": [
+           "Stands in: The window of a project that calls a capability, in Project code.",
+           "Boundary: It writes lines and sends nothing. It reads only the files and the contract it is given.",
+           "generate-capability-binding: Typed call. Never call a model; write a line twice; grant an access; hold an address or a token."
+          ],
+          "shapes": [],
+          "modules": []
+         }
+        ],
+        "contracts": [
+         {"id":"system-one-answers.v1","derived":false},
+         {"id":"project-document.v1","derived":false},
+         {"id":"page-binding","derived":false},
+         {"id":"interface-experience","derived":false},
+         {"id":"active-host-catalog.v1","derived":false},
+         {"id":"agent-code-run.v1","derived":false},
+         {"id":"agent-conversation-list.v1","derived":false},
+         {"id":"agent-conversation-press.v1","derived":false},
+         {"id":"agent-conversation-view.v1","derived":false},
+         {"id":"agent-conversation.v1","derived":false},
+         {"id":"agent-declaration.v1","derived":false},
+         {"id":"agent-inspection.v1","derived":false},
+         {"id":"agent-occurrence.v1","derived":false},
+         {"id":"agent-program.v1","derived":false},
+         {"id":"agent-project-code.v1","derived":false},
+         {"id":"agent-proposal.v1","derived":false},
+         {"id":"agent-repository.v1","derived":false},
+         {"id":"capability-operations.v1","derived":false},
+         {"id":"circuit-catalog.v1","derived":false},
+         {"id":"console-file-conversion-request.v1","derived":false},
+         {"id":"console-file-conversion.v1","derived":false},
+         {"id":"conversion-inspection-request.v1","derived":false},
+         {"id":"conversion-inspection.v1","derived":false},
+         {"id":"convert-estate-capabilities-request.v1","derived":false},
+         {"id":"convert-estate-capabilities-result.v1","derived":false},
+         {"id":"executive-financial-report-request.v3","derived":false},
+         {"id":"executive-financial-report.v1","derived":false},
+         {"id":"executive-report-page-request.v1","derived":false},
+         {"id":"executive-report-page-result.v1","derived":false},
+         {"id":"frontend-turn","derived":false},
+         {"id":"host-catalog-list.v1","derived":false},
+         {"id":"page-address-request.v1","derived":false},
+         {"id":"page-address.v1","derived":false},
+         {"id":"held-document-request.v1","derived":false},
+         {"id":"held-document.v1","derived":false},
+         {"id":"read-answer-request.v1","derived":false},
+         {"id":"read-answer.v1","derived":false},
+         {"id":"page-run-request.v1","derived":false},
+         {"id":"page-run.v1","derived":false},
+         {"id":"prepare-conversion-candidate-request.v1","derived":false},
+         {"id":"prepare-conversion-candidate-result.v1","derived":false},
+         {"id":"place-code-steps-request.v1","derived":false},
+         {"id":"place-code-steps-result.v1","derived":false},
+         {"id":"bound-kernel-result.v1","derived":false},
+         {"id":"transform-resolve-action-set-result.v1","derived":false},
+         {"id":"extract-file-mechanics-result.v1","derived":false},
+         {"id":"project-store-v2-result.v1","derived":false},
+         {"id":"sql-database-reader-result.v1","derived":false},
+         {"id":"project-file-view.v1","derived":false},
+         {"id":"project-file.v1","derived":false},
+         {"id":"project-list-request.v1","derived":false},
+         {"id":"project-list.v1","derived":false},
+         {"id":"arrange-my-projects-result.v1","derived":false},
+         {"id":"project-versions-request.v1","derived":false},
+         {"id":"project-versions.v1","derived":false},
+         {"id":"keep-project-version-result.v1","derived":false},
+         {"id":"open-project-version-result.v1","derived":false},
+         {"id":"relate-project-files-request.v1","derived":false},
+         {"id":"contract-relationships.v1","derived":false},
+         {"id":"contract-review-request.v1","derived":false},
+         {"id":"contract-review.v1","derived":false},
+         {"id":"find-contract-uses-result.v1","derived":false},
+         {"id":"prepare-capability-declaration-request.v1","derived":false},
+         {"id":"prepare-capability-declaration-result.v1","derived":false},
+         {"id":"case-request.v1","derived":false},
+         {"id":"kept-case.v1","derived":false},
+         {"id":"live-cases-request.v1","derived":false},
+         {"id":"feature-cases.v1","derived":false},
+         {"id":"live-run.v1","derived":false},
+         {"id":"live-cases.v1","derived":false},
+         {"id":"project-release-request.v1","derived":false},
+         {"id":"project-release.v1","derived":false},
+         {"id":"declared-change-receipt.v1","derived":false},
+         {"id":"author-provider-result.v1","derived":false},
+         {"id":"read-declared-capability-document-result.v1","derived":false},
+         {"id":"find-project-request.v1","derived":false},
+         {"id":"found-projects.v1","derived":false},
+         {"id":"arrange-projects-request.v1","derived":false},
+         {"id":"arranged-projects.v1","derived":false},
+         {"id":"try-draft-request.v1","derived":false},
+         {"id":"tried-draft.v1","derived":false},
+         {"id":"open-saved-project-request.v1","derived":false},
+         {"id":"saved-project.v1","derived":false},
+         {"id":"project-place-request.v1","derived":false},
+         {"id":"project-place.v1","derived":false},
+         {"id":"project-start-request.v1","derived":false},
+         {"id":"project-start-result.v1","derived":false},
+         {"id":"read-public-source-file-result.v1","derived":false},
+         {"id":"read-public-source-repository-result.v1","derived":false},
+         {"id":"run-evidence.v1","derived":false},
+         {"id":"run-project-request.v1","derived":false},
+         {"id":"run-project-result.v1","derived":false},
+         {"id":"sej-conversion-kept.v1","derived":false},
+         {"id":"sej-conversion.v1","derived":false},
+         {"id":"stream","derived":false},
+         {"id":"projects-build-request.v1","derived":false},
+         {"id":"projects-build.v1","derived":false},
+         {"id":"saved-builds.v1","derived":true},
+         {"id":"frame-build.v1","derived":true},
+         {"id":"listed-operations.v1","derived":true},
+         {"id":"generate-capability-binding-request.v1","derived":false},
+         {"id":"generated-binding.v1","derived":false}
+        ]
+       },
+       "writes": {"changed":["live-circuit/circuit/agent/frontend/data/interface/generate-capability-binding.v1.contract.json"]}
       },
       "expect": {"outcome":"REGISTERED","check":{"says":null,"status":"REGISTERED"}}
      }

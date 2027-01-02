@@ -61,6 +61,7 @@ import { projectContracts } from './contract-uses.js';
 import { projectReleases } from './project-release.js';
 import { projectLiveCases } from './live-cases.js';
 import { projectBuilds } from './project-builds.js';
+import { projectFinder } from './native-search.js';
 import { projectStarts } from './project-start.js';
 import { projectFilePresses } from './project-file-presses.js';
 import { camera as projectCamera } from './resolution-camera.js';
@@ -1068,6 +1069,15 @@ const pressCases = projectLiveCases({ now: () => fk, holder, draw: drawFrontend,
 //   calls read-agent-project → saved-builds.v1
 // Every project that changed, built in one press: agent/js/build-projects.sej.json chooses each, what is pressed in it and what it came to, and agent/js/project-builds.js answers what it asks for and draws it over the list.
 const pressBuilds = projectBuilds({ now: () => fk, holder, estateRead, readList, catalogueListed, draw: drawFrontend, list: () => S.list });
+// @capability:find-capability.v1 (find-capability-request.v1 → found-capabilities.v1) @scenario:find-estate @scenario:find-catalogue
+//   @scenario:find-here @scenario:find-in-projects @scenario:tell-apart @scenario:open-match @scenario:contract-unread @scenario:source-unread
+//   @scenario:nothing-read @scenario:none-found @scenario:not-asked
+//   calls estate-circuits → read-capabilities.v1
+//   calls read-agent-project → other-project-circuits.v1
+//   calls search-catalogue → estate-matches.v1
+// A capability found by what the engineer types: agent/js/find-capability.sej.json puts the matches in order and says what couldn’t be read, and agent/js/native-search.js answers what it asks for.
+const searchNative = projectFinder({ now: () => fk, holder, fetched, listed: catalogueListed, draw: drawFrontend, list: () => S.list?.projects ?? [],
+  moves: (/** @type {(D: any, s: any) => any} */ how) => { if (fk) fk.S.resolution = how(fk.D.resolution, fk.S.resolution); } });
 // @capability:start-project.v1 (project-start-request.v1 → project-start-result.v1) @scenario:start-estate
 // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:name-unread
 // @capability:hold-document.v1 (held-document-request.v1 → held-document.v1) @scenario:answer-departs
@@ -1697,9 +1707,7 @@ const codeOf = (err) => String(err instanceof Error ? err.message : err);
 //   calls declare-feature-obligation → feature-obligation.v1, feature-spec
 //   calls estate-circuits → capability-operations.v1, circuit-catalog.v1
 //   calls export-walkthrough-video → recording-result.v1, walkthrough-video.v1
-//   calls find-capability → capability-candidates.v1
 //   calls generate-adapters → adapter-generation.v1
-//   calls generate-capability-binding → binding-change.v1, capability-binding-result.v1
 //   calls generate-fixtures → fixture-generation.v1
 //   calls guide-walkthrough → walkthrough-result.v1, walkthrough-step.v1
 //   calls keep-workspace-layout → workspace-layout.v1
@@ -2459,6 +2467,7 @@ export function showProject(data, state, push = false) {
   ++frontendTurn;
   fk = { D: { resolution: data }, S };
   keepBuild(data, state);
+  searchNative(data, state);
   // @capability:work-in-project.v1 (project-place-request.v1 → project-place.v1) @scenario:agent-window
   if (shell.docked() !== S.dock) shell.command('agent');
   // A dock another view left open is asked again, so the project answers it with its workspace's window.
@@ -2971,6 +2980,9 @@ function projectPress(t) {
   if (t.startsWith('lay:') || (D.takes && resolution.needOfPress(D, s, t))) return void openPlace(t);
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:write-scenario-fixture
   // @capability:execute-scenario-circuit.v1 (scenario-run-request.v1 → scenario-execution-result.v1) @scenario:run-integrated
+  // @capability:generate-capability-binding.v1 (generate-capability-binding-request.v1 → generated-binding.v1) @scenario:write-call
+  //   @scenario:take-inputs @scenario:missing-library @scenario:missing-access @scenario:not-published @scenario:beside-my-code @scenario:second-call
+  //   @scenario:same-name @scenario:write-again @scenario:nowhere-to-go
   let x = !D.takes && t === 'integrate' ? resolution.startIntegrated(D, s, true) : fixturesKept(D, s, resolution.apply(D, s, t));
   // @capability:view-project-file.v1 (project-file.v1 → project-file-view.v1) @scenario:run-preflight
   if (D.takes && (t === 'build:run' || t === 'build:run-live')) {

@@ -1,0 +1,376 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/found-capabilities.v1.json",
+ "title": "Find a capability by what I need: what it came to",
+ "description": "Four sources are read together: this project, my other projects, the API catalogue and the estate. Each answer comes from a published read, so searching starts no run. A source that can’t be read is named. Nothing is said of a capability that no read says.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "words",
+  "entries",
+  "unread",
+  "more",
+  "code"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "found-capabilities.v1"
+  },
+  "status": {
+   "enum": [
+    "FOUND",
+    "PARTLY",
+    "NONE",
+    "NOT_READ",
+    "NOT_ASKED"
+   ]
+  },
+  "words": {
+   "type": "string"
+  },
+  "entries": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "key",
+     "identity",
+     "version",
+     "revision",
+     "source",
+     "from",
+     "title",
+     "purpose",
+     "published",
+     "calls",
+     "contract",
+     "code"
+    ],
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "identity": {
+      "type": "string"
+     },
+     "version": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "revision": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source": {
+      "enum": [
+       "local",
+       "projects",
+       "catalogue",
+       "estate"
+      ]
+     },
+     "from": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "name"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       }
+      }
+     },
+     "title": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "purpose": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "published": {
+      "type": "boolean"
+     },
+     "calls": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "string"
+      }
+     },
+     "contract": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "identity",
+       "version",
+       "revision",
+       "purpose",
+       "published",
+       "access",
+       "input",
+       "outcomes",
+       "answer"
+      ],
+      "properties": {
+       "identity": {
+        "type": "string"
+       },
+       "version": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "revision": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "purpose": {
+        "type": "string"
+       },
+       "published": {
+        "type": "boolean"
+       },
+       "access": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "scope",
+         "held"
+        ],
+        "properties": {
+         "scope": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "held": {
+          "type": [
+           "boolean",
+           "null"
+          ]
+         }
+        }
+       },
+       "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "contract",
+         "wrapped",
+         "fields"
+        ],
+        "properties": {
+         "contract": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "wrapped": {
+          "type": "boolean"
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "name",
+            "type",
+            "items",
+            "required"
+           ],
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "type": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "minItems": 1
+            },
+            "items": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "required": {
+             "type": "boolean"
+            },
+            "fixed": {
+             "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+             ]
+            }
+           }
+          }
+         }
+        }
+       },
+       "outcomes": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "classification"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "classification": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         }
+        },
+        "minItems": 1
+       },
+       "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "says",
+         "fields"
+        ],
+        "properties": {
+         "says": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "name",
+            "type",
+            "items",
+            "required"
+           ],
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "type": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "minItems": 1
+            },
+            "items": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "required": {
+             "type": "boolean"
+            },
+            "fixed": {
+             "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+             ]
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "code": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "unread": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "source",
+     "name",
+     "code"
+    ],
+    "properties": {
+     "source": {
+      "enum": [
+       "local",
+       "projects",
+       "catalogue",
+       "estate"
+      ]
+     },
+     "name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "code": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "more": {
+   "type": "boolean"
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

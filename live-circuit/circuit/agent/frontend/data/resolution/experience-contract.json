@@ -10,7 +10,7 @@
   "sides": [
    {
     "side": "micro-frontend",
-    "says": "The engineer’s own Java, C#, Node or Python source, or a new project’s features, stands beside the circuit in focus. The explorer separates the read-only import from editable SEJ, one file per circuit. Edit with IntelliSense, run a fixture, compare the application and step between files. Every other window opens only when a step needs it, and each is the engineer’s to arrange.",
+    "says": "The engineer’s own Java, C#, Node or Python source, or a new project’s features, stands beside the circuit in focus. A capability is found from the line that needs it, and its typed call is written there by rule. The explorer separates the read-only import from editable SEJ, one file per circuit. Edit with IntelliSense, run a fixture and step between files. Other windows open when needed.",
     "by": [
      "console-layout-js",
      "ide-js",
@@ -20,12 +20,14 @@
      "sej-editor",
      "workspace-layout-js",
      "native-project-js",
+     "find-capability",
+     "generate-capability-binding",
      "record-walkthrough"
     ]
    },
    {
     "side": "backend",
-    "says": "By rule, features compile into SEJ, providers bind by port, typed calls and adapters are written and a rule in native code is read into SEJ. The agent transforms the code and accounts for every behavior. On approval the catalogue stores each circuit by digest. The kernels run it on its fixtures first, and a walkthrough acts only inside what the engineer approved.",
+    "says": "By rule, features compile into SEJ, providers bind by port, adapters are written and a rule in native code is read into SEJ. The agent transforms the code and accounts for every behavior. On approval the catalogue stores each circuit by digest. The kernels run it on its fixtures first, and a walkthrough acts only inside what the engineer approved.",
     "by": [
      "transformation-agent",
      "inference-model",
@@ -55,8 +57,6 @@
      "compare-kernel-runs",
      "open-native-project",
      "resolve-language-service",
-     "find-capability",
-     "generate-capability-binding",
      "build-native-project",
      "admit-capability-run",
      "read-native-rule",
@@ -4860,7 +4860,7 @@
      {
       "step": "find",
       "id": "find-capability",
-      "kind": "capability",
+      "kind": "module",
       "takes": [
        "capability-search-request.v1"
       ],
@@ -5072,8 +5072,8 @@
        "says": "The capability to call, by its identity.",
        "schema": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
-        "maxLength": 120
+        "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+        "maxLength": 250
        }
       },
       {
@@ -5117,7 +5117,7 @@
      {
       "step": "bind",
       "id": "generate-capability-binding",
-      "kind": "capability",
+      "kind": "module",
       "takes": [
        "capability-binding-request.v1",
        "capability-selection.v1"
@@ -5367,8 +5367,8 @@
        "says": "The capability it calls, by its identity.",
        "schema": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
-        "maxLength": 120
+        "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+        "maxLength": 250
        }
       },
       {
@@ -5760,7 +5760,7 @@
      {
       "step": "compare",
       "id": "find-capability",
-      "kind": "capability",
+      "kind": "module",
       "takes": [
        "rule-extraction-request.v1"
       ],
@@ -5947,8 +5947,8 @@
        "says": "The capability to publish, by its identity.",
        "schema": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
-        "maxLength": 120
+        "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+        "maxLength": 250
        }
       },
       {
@@ -6220,8 +6220,8 @@
        "says": "The published capability, by its identity.",
        "schema": {
         "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
-        "maxLength": 120
+        "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+        "maxLength": 250
        }
       },
       {
@@ -6265,7 +6265,7 @@
      {
       "step": "find",
       "id": "find-capability",
-      "kind": "capability",
+      "kind": "module",
       "takes": [
        "capability-reuse-request.v1"
       ],
@@ -6275,7 +6275,7 @@
      {
       "step": "bind",
       "id": "generate-capability-binding",
-      "kind": "capability",
+      "kind": "module",
       "takes": [
        "capability-selection.v1",
        "capability-reuse-request.v1"
@@ -8946,8 +8946,8 @@
   {
    "id": "find-capability",
    "word": "capability finder",
-   "kind": "capability",
-   "side": "backend",
+   "kind": "module",
+   "side": "micro-frontend",
    "consumes": [
     "capability-search-request.v1",
     "rule-extraction-request.v1",
@@ -8974,7 +8974,7 @@
    "then": [
     "the SEJ open here, the projects they may read, the API capability catalogue and the estate are searched together and each match names its source",
     "every match is an identity at a version with its revision by digest, so two with one name are two matches",
-    "each one names the authority it asks for and whether this project holds it",
+    "each one names the authority it asks for and whether this project holds it where its source says so, and otherwise says the API decides when it’s called",
     "tried on the engineer’s cases, a match names what it needs that they don’t hold"
    ],
    "never": [
@@ -8983,14 +8983,14 @@
    ],
    "proven": {
     "by": "fixtures",
-    "says": "Its fixtures hold two capabilities with one name, a source turned off and a source that can’t be reached, each answer held to capability-candidates.v1."
+    "says": "Its kept runs and native-project.test.mjs hold two capabilities with one name, a source that can’t be read and a contract that can’t be read, each answer held to found-capabilities.v1."
    }
   },
   {
    "id": "generate-capability-binding",
    "word": "binding generator",
-   "kind": "capability",
-   "side": "backend",
+   "kind": "module",
+   "side": "micro-frontend",
    "consumes": [
     "capability-binding-request.v1",
     "capability-selection.v1",
@@ -9028,7 +9028,7 @@
    ],
    "proven": {
     "by": "fixtures",
-    "says": "Each language’s binding is written, compiled on its own toolchain and written again with nothing to add, its change held to binding-change.v1."
+    "says": "Each language’s binding is written and written again with nothing to add in its kept runs, its change held to generated-binding.v1. native-project.test.mjs runs the Node and the Python call."
    }
   },
   {

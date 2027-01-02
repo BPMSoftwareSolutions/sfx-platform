@@ -1,0 +1,90 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/find-capability-request.v1.json",
+ "title": "Find a capability by what I need: what is asked",
+ "description": "What is given when I type what I need, or open a match.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "words",
+  "project",
+  "files",
+  "others",
+  "opened"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "find-capability-request.v1"
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "What I typed, in plain words."
+  },
+  "project": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9-]{1,120}$",
+   "description": "The project I am in."
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "digest"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "maxItems": 2000,
+   "description": "The features it holds, each at its digest."
+  },
+  "others": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "name"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200
+     }
+    }
+   },
+   "maxItems": 2000,
+   "description": "My other projects, without the archived ones, the latest change first."
+  },
+  "opened": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 250
+   },
+   "maxItems": 25,
+   "description": "The matches I opened, whose contracts are read whatever their place in the list."
+  }
+ }
+}

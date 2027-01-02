@@ -188,12 +188,12 @@ function languageOf(languages) {
  */
 function nativeOf(languages) {
   const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = keptDoc(file); hold(name, x, file); const { $schema: _s, ...rest } = x; return rest; };
-  // A binding's rules are served as the design took them. What a new project starts from is served in words of its own, held to the same
-  // contract, and the design's are kept evidence: they name its example.
+  // What a new project starts from, and what its bindings are written by, are served in words of their own. The design's are kept evidence: a
+  // template names its example, and a binding names a client library nobody publishes. The scenes replay the design's.
   const taken = (/** @type {string} */ name, /** @type {string} */ file) => {
-    const mine = doc(name, file), x = read(file), { $schema: _s, ...rest } = x;
-    hold(name, x, `the served ${file}`);
-    if (name === 'native-binding' && canonical(rest) !== canonical(mine)) throw new Error(`the served ${file} is not the ${file} the design took`);
+    const { $schema: _s, ...kept } = keptDoc(file), mine = name === 'native-binding' ? bindingAsRead(kept) : kept;
+    hold(name, mine, file);
+    hold(name, read(file), `the served ${file}`);
     return mine;
   };
   const painted = (/** @type {any} */ f, /** @type {string} */ where) => { if (!languages[f.language]) throw new Error(`${where} is painted as ${f.language}, which no language profile is`); };
@@ -218,6 +218,14 @@ function nativeOf(languages) {
   for (const e of index.entries) if (!index.sources.some((/** @type {any} */ x) => x.id === e.source)) throw new Error(`${N.index} ${e.identity} is from ${e.source}, which is no source`);
   if (!projects[rule.project]?.files[rule.path]?.text.includes(rule.method)) throw new Error(`${N.rule} reads ${rule.method}, which ${rule.project} doesn't hold`);
   return { ...N, projects, templates: byLanguage('native-template', 'templates'), bindings: byLanguage('native-binding', 'bindings'), index, rule: { ...rule, spec }, walk, recording };
+}
+
+/** The design's binding rules as the generator reads them: each pattern that finds a line is what the line starts and ends with. @param {any} kept */
+function bindingAsRead(kept) {
+  const line = (/** @type {string} */ re) => { const [starts, ends] = re.replace(/^\^/, '').replace(/^\\s\*/, '').replace(/\$$/, '').split('.*').map((x) => x.replace(/\\(.)/g, '$1')); return { ...(starts ? { starts } : {}), ...(ends ? { ends } : {}) }; };
+  const shaped = (/** @type {any} */ { after, before, swap, replace, through, ...r }) => (swap ? { ...r, at: 'within', has: '{Entry}(', lines: [swap.to.slice(1, -1)] }
+    : replace ? { ...r, at: 'instead', has: replace, through: line(through).starts, beside: r.lines.slice(0, 1) } : { ...r, at: after ? 'after' : 'before', ...line(after ?? before) });
+  return { ...kept, dependency: shaped(kept.dependency), edits: kept.edits.map(shaped) };
 }
 
 /**

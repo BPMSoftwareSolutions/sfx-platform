@@ -20,7 +20,7 @@ Feature: Turn a rule in the engineer’s own code into a capability
       | UNREAD    | failure        | A branch can’t be read yet. The answer names its range and why.                      | read.status is "UNREAD"    |
     And it calls its providers
       | step    | provider          | kind       | takes                                                                | spec              | what it is asked for                                                                               |
-      | compare | find-capability   | capability | rule-extraction-request.v1                                           | find-capability   | Try the closest capability on the engineer’s cases and name what it asks for that they don’t hold. |
+      | compare | find-capability   | module     | rule-extraction-request.v1                                           | find-capability   | Try the closest capability on the engineer’s cases and name what it asks for that they don’t hold. |
       | read    | read-native-rule  | capability | rule-extraction-request.v1                                           | read-native-rule  | Read each branch into SEJ by the language’s profile, or answer the range it can’t read.            |
       | show    | native-project-js | module     | capability-candidates.v1, rule-reading.v1, rule-extraction-result.v1 | native-project-js | Keep the method, the canonical feature, the SEJ and the circuit in view and in step.               |
 

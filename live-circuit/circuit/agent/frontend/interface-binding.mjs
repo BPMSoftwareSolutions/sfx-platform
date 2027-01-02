@@ -94,7 +94,7 @@ export function lawOf(F, consumers, all = [F]) {
 
 /** What answers each published path. @type {Record<string, string>} */
 const PATHS = {
-  'circuits': 'estate-circuits', 'fixture-circuits': 'estate-circuits', 'declarations': 'estate-circuits', 'ontology': 'estate-circuits',
+  'circuits': 'estate-circuits', 'fixture-circuits': 'estate-circuits', 'declarations': 'estate-circuits', 'ontology': 'estate-circuits', 'catalogue': 'search-catalogue',
   'runs': 'run-reads', 'retained-runs': 'run-reads', 'agent-projects': 'read-agent-project', 'project-documents': 'project-store',
   'conversations': 'list-agent-conversations', 'conversations/': 'read-agent-conversation', 'conversations/events': 'follow-agent-conversations',
 };

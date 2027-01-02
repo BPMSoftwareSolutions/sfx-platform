@@ -1,0 +1,26 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/listed-capabilities.v1.json",
+ "title": "The capabilities the catalogue publishes",
+ "description": "Each capability the API catalogue publishes, by its id. Listing one starts nothing.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "code"
+ ],
+ "properties": {
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why nothing came back, by its code, or null where it did."
+  },
+  "listed": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

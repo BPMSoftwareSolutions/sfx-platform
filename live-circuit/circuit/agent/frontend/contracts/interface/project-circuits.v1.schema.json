@@ -1,0 +1,220 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/project-circuits.v1.json",
+ "title": "The circuits of this project",
+ "description": "Each feature this project holds, read into its parts. A file that doesn’t read as a feature is left out.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "code"
+ ],
+ "properties": {
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why nothing came back, by its code, or null where it did."
+  },
+  "circuits": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "title",
+     "purpose",
+     "digest",
+     "calls",
+     "input",
+     "ends",
+     "answer",
+     "code"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "The capability’s own id."
+     },
+     "title": {
+      "type": "string",
+      "description": "Its name in words."
+     },
+     "purpose": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "What it is for, or null where nothing says."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Its revision, by digest."
+     },
+     "calls": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The providers it calls, each by its id."
+     },
+     "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "contract",
+       "wrapped",
+       "fields"
+      ],
+      "properties": {
+       "contract": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The contract it takes."
+       },
+       "wrapped": {
+        "type": "boolean",
+        "description": "Whether the contract carries its inputs in a payload."
+       },
+       "fields": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "type",
+          "items",
+          "required"
+         ],
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "type": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "minItems": 1
+          },
+          "items": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "What a list holds."
+          },
+          "required": {
+           "type": "boolean"
+          },
+          "fixed": {
+           "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+           ],
+           "description": "The one value it takes, where there is only one."
+          }
+         }
+        }
+       }
+      },
+      "description": "What it takes."
+     },
+     "ends": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "classification"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "classification": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      },
+      "description": "How it ends. An empty list means its feature doesn’t say."
+     },
+     "answer": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "type",
+        "items",
+        "required",
+        "values"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "type": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "minItems": 1
+        },
+        "items": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "What a list holds."
+        },
+        "required": {
+         "type": "boolean"
+        },
+        "fixed": {
+         "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+         ],
+         "description": "The one value it takes, where there is only one."
+        },
+        "values": {
+         "type": [
+          "array",
+          "null"
+         ],
+         "items": {
+          "type": "string"
+         },
+         "description": "The words it may be, where it is one of a few."
+        }
+       }
+      },
+      "description": "What it answers with."
+     },
+     "code": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Why its contract couldn’t be read, or null where it could."
+     }
+    }
+   }
+  }
+ }
+}

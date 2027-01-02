@@ -1,0 +1,376 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/generate-capability-binding-request.v1.json",
+ "title": "Write the typed call a project needs: what is asked",
+ "description": "What is given when the call to it is worked out.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "project",
+  "code",
+  "files",
+  "caret",
+  "capability",
+  "rules",
+  "language",
+  "agreed"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "generate-capability-binding-request.v1"
+  },
+  "project": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "name"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9-]{1,120}$"
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 200
+    }
+   },
+   "description": "The project the call goes in."
+  },
+  "code": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "entry",
+    "manifest",
+    "namespace",
+    "dir",
+    "type",
+    "scope"
+   ],
+   "properties": {
+    "entry": {
+     "type": "string"
+    },
+    "manifest": {
+     "type": "string"
+    },
+    "namespace": {
+     "type": "string"
+    },
+    "dir": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    },
+    "scope": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "Where its code stands: the file I call from, its manifest, and the names both are written with."
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "maxItems": 2000,
+   "description": "Its files as they stand, each with its text."
+  },
+  "caret": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "The line I am on in the file I call from, counted from 0. Nothing when I am in another."
+  },
+  "capability": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "identity",
+    "version",
+    "revision",
+    "purpose",
+    "published",
+    "access",
+    "input",
+    "outcomes",
+    "answer"
+   ],
+   "properties": {
+    "identity": {
+     "type": "string",
+     "pattern": "^[a-z][-a-z0-9:]*/[a-z0-9][-a-z0-9._:]*$",
+     "maxLength": 250
+    },
+    "version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "purpose": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "published": {
+     "type": "boolean"
+    },
+    "access": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "scope",
+      "held"
+     ],
+     "properties": {
+      "scope": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "held": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      }
+     }
+    },
+    "input": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "contract",
+      "wrapped",
+      "fields"
+     ],
+     "properties": {
+      "contract": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "wrapped": {
+       "type": "boolean"
+      },
+      "fields": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "type",
+         "required"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "type": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 8
+         },
+         "items": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "required": {
+          "type": "boolean"
+         },
+         "fixed": {
+          "type": [
+           "string",
+           "number",
+           "boolean",
+           "null"
+          ]
+         }
+        }
+       },
+       "maxItems": 200
+      }
+     }
+    },
+    "outcomes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "classification"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]{0,59}$"
+       },
+       "classification": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     },
+     "minItems": 1,
+     "maxItems": 100
+    },
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "says",
+      "fields"
+     ],
+     "properties": {
+      "says": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "fields": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "type",
+         "required"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "type": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 8
+         },
+         "items": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "required": {
+          "type": "boolean"
+         }
+        }
+       },
+       "maxItems": 200
+      }
+     }
+    }
+   },
+   "description": "The capability I chose: its revision, what it takes, how it ends and what it answers."
+  },
+  "rules": {
+   "type": "object",
+   "required": [
+    "language",
+    "revision",
+    "file",
+    "dependency",
+    "edits",
+    "argument",
+    "arm",
+    "call"
+   ],
+   "description": "The rules my language is written by."
+  },
+  "language": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "types",
+    "nullable",
+    "literals",
+    "kept"
+   ],
+   "properties": {
+    "names": {
+     "enum": [
+      "camel",
+      "snake"
+     ]
+    },
+    "types": {
+     "type": "object"
+    },
+    "nullable": {
+     "type": [
+      "string",
+      "object"
+     ]
+    },
+    "literals": {
+     "type": "object"
+    },
+    "kept": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "What my language calls each type, and which of these names it keeps for itself."
+  },
+  "agreed": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "dependency",
+     "access"
+    ]
+   },
+   "maxItems": 2,
+   "description": "What I agreed to already: adding the library, or asking for the access."
+  }
+ }
+}

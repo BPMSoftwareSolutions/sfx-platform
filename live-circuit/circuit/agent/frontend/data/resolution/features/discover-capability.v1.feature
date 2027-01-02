@@ -19,9 +19,9 @@ Feature: Find a capability from the code that needs it
       | UNMATCHED   | success        | No capability does what they asked for.             | choose.status is "UNMATCHED"   |
       | UNAVAILABLE | failure        | A source couldn’t be searched. The answer names it. | choose.status is "UNAVAILABLE" |
     And it calls its providers
-      | step   | provider          | kind       | takes                        | spec              | what it is asked for                                                                      |
-      | find   | find-capability   | capability | capability-search-request.v1 | find-capability   | Search every source in scope for the words and answer each match by identity and version. |
-      | choose | native-project-js | module     | capability-candidates.v1     | native-project-js | Take the words at the caret, show each match’s contract and keep the one chosen.          |
+      | step   | provider          | kind   | takes                        | spec              | what it is asked for                                                                      |
+      | find   | find-capability   | module | capability-search-request.v1 | find-capability   | Search every source in scope for the words and answer each match by identity and version. |
+      | choose | native-project-js | module | capability-candidates.v1     | native-project-js | Take the words at the caret, show each match’s contract and keep the one chosen.          |
 
   @scenario:search-at-caret @providers:find-capability,native-project-js
   Scenario: Search from the caret

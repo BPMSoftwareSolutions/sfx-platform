@@ -8,11 +8,11 @@ Feature: Call a capability from the engineer’s own code
 
   Background:
     Given the input capability-binding-request.v1
-      | field      | type   | what it is                               | schema                                                                          |
-      | project    | string | The project the call goes in, by its id. | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80}               |
-      | language   | string | The language the call is written in.     | {"type":"string","pattern":"^[a-z][a-z0-9-]{0,39}$"}                            |
-      | capability | string | The capability to call, by its identity. | {"type":"string","pattern":"^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$","maxLength":120} |
-      | revision   | string | The exact revision to call, by digest.   | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                             |
+      | field      | type   | what it is                               | schema                                                                                                |
+      | project    | string | The project the call goes in, by its id. | {"type":"string","pattern":"^[A-Za-z0-9-]{1,80}$","maxLength":80}                                     |
+      | language   | string | The language the call is written in.     | {"type":"string","pattern":"^[a-z][a-z0-9-]{0,39}$"}                                                  |
+      | capability | string | The capability to call, by its identity. | {"type":"string","pattern":"^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$","maxLength":250} |
+      | revision   | string | The exact revision to call, by digest.   | {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}                                                   |
     When Show the typed call a project needs in its own language and write it once the engineer accepts it.
     Then it ends at one of its outcomes in capability-binding-result.v1
       | outcome | classification | what it means                                                                            | decided by               |
@@ -20,7 +20,7 @@ Feature: Call a capability from the engineer’s own code
       | UNBOUND | failure        | A dependency, an authority or a contract stands in the way. The project is as it was.    | bind.status is "UNBOUND" |
     And it calls its providers
       | step   | provider                    | kind       | takes                                                                     | spec                        | what it is asked for                                                                              |
-      | bind   | generate-capability-binding | capability | capability-binding-request.v1, capability-selection.v1                    | generate-capability-binding | Work out every line the project needs, name what stands in the way and write only what’s missing. |
+      | bind   | generate-capability-binding | module     | capability-binding-request.v1, capability-selection.v1                    | generate-capability-binding | Work out every line the project needs, name what stands in the way and write only what’s missing. |
       | follow | resolve-language-service    | capability | binding-change.v1                                                         | resolve-language-service    | Follow the symbol the engineer is on to where it’s defined.                                       |
       | edit   | native-project-js           | module     | native-source-context.v1, binding-change.v1, capability-binding-result.v1 | native-project-js           | Show the change before it’s written, insert it, take it back out and open what a symbol leads to. |
 
