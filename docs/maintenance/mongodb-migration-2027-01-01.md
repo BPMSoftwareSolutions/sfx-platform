@@ -14,6 +14,7 @@ disagrees with [`sla/`](../sla/), `sla/` governs.
 | --- | --- | --- |
 | Migrate Capability To MongoDB | `6aec2013-f040-a450-ca64-2583e6800b34` | The canonical feature, the compiled circuit, four saved bindings and seven written rules. |
 | JMI Evidence Source Pin | `35549d79-0284-4674-fcb9-491ea92caaf7` | The source declaration read out of the estate before anything was migrated, as eight files. |
+| Invoke Capability From MongoDB | `c8599127-aba6-f993-04d0-a67da9f8d3c5` | The five rules that resolve the declaration from MongoDB and hand it to the graph runner. |
 
 The migrator is an API project. Its request is
 `migrate-capability-to-mongodb-request.v1` — `sourceEstate`, `namespaceId`,
@@ -111,13 +112,62 @@ table gives `principal_id`, `realm`, `identifier` and `active`; the row whose
 analysis's own SQL pane does not answer this: it has no database selected
 (`sfx-identity — No session`) and returns no rows.
 
+## Invoking it with the estate out of the path
+
+A second project, **Invoke Capability From MongoDB**
+(`c8599127-aba6-f993-04d0-a67da9f8d3c5`), does the decisive test's own work:
+`pinned` admits the request, `held` asks `read-mongodb-document` for the
+declaration at its address, `graph` reads the document's text as the authority
+graph and checks it digests to the revision asked for, `ran` hands that graph
+and the caller's input to `run-declared-graph`, and `answer` reports. Nothing
+about the capability is read from the estate — not its revision, not its
+scenarios, not its bindings.
+
+Run with the pilot's own `real-jmi-signal-record-adapted` input, the first half
+holds. `read-mongodb-document` completed — run
+`7a257458-d84b-98c0-597d-1e12594e2e1e`, `READ`, 17 of 17 steps — and the text it
+returned digests to `sha256:ec8e375391a2…`, the revision MongoDB was asked for,
+so `graph` answered `HELD` and named the root scenario. **The declaration
+resolves from MongoDB alone.**
+
+`run-declared-graph` then answered `RUN_NOT_CONFIRMED · CELL_EXECUTION_FAILED`,
+and `evidence.run` holds no row for it at all — the call never became a run.
+Its declaration says why. In Maintenance (`?open=run-declared-graph`) the
+generic graph runner has two operations, `compile` and `execute`, on the
+platform ports `sda-semantic-execution-graph-compiler` and
+`sda-semantic-execution-graph-executor`. The compiler's platform mechanic is
+marked **NOT DECLARED**; `run-declared-graph-request.v1` declares no fields and
+offers **Add field**; `run-declared-graph-result.v1` declares no outcomes and
+offers **Add outcome**; and the capability is **"Unobserved: no run of it is
+recorded"**. It is a declared shell that has never executed anything.
+
+So the last step of the decisive test is blocked by an estate declaration, not
+by the migration and not by MongoDB: the runner needs its request fields, its
+outcomes and its platform mechanic declared through the catalogue before any
+graph — from MongoDB or anywhere else — can execute through it. Invoking the
+capability through its *own* API operation would resolve its declaration from
+the estate, which is the thing the test exists to avoid, so that is not a
+substitute.
+
 ## What is still untested
 
-Publication and activation of the migrated revision in MongoDB, the cold
-invocation with the source estate unreachable, and withdrawal of the first
-selection. The declaration is held as a document in MongoDB and read back from
-it; nothing here claims it has been *selected* there, or that anything has yet
-executed from it.
+Execution from MongoDB, for the reason above. With it, publication and
+activation of the migrated revision in MongoDB, withdrawal of the first
+selection, and interruption and resumption of the migration. The declaration is
+held as a document in MongoDB, read back from it, and proven to be the pinned
+revision; nothing here claims it has been *selected* there, or that anything has
+yet executed from it.
+
+## Writing a rule into a built step
+
+A step the feature gives a platform port is scaffolded with **no** `provider`
+key, and a keep may not add or change one — the step keeps its name and its
+provider, by rule. A rule written for `pinned`, `graph` or `answer` that carries
+`"provider": "sda-authority-transformation-port.v1"` is therefore rejected
+silently from the page's point of view: the circuit still shows
+`"value": null` and Live preview still says **Still to write**. Write those
+steps as `name`, optional `when` and `expression` only. Steps that name a
+capability provider keep that key, because the scaffold already wrote it.
 
 ## Findings
 
