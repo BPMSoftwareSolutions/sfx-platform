@@ -16,7 +16,7 @@ import { createIdentity } from './session.mjs';
 import { permits, savesDownload } from './permissions.mjs';
 import { principalWatch } from './principal-watch.mjs';
 import { menuTemplate } from './menu.mjs';
-import { addressOfLink, pageAllowed } from './addresses.mjs';
+import { addressOfLink, pageAllowed, walkAllowed, ofTheHost } from './addresses.mjs';
 import { createPreferences } from './preferences.mjs';
 // The places' own rules (live-circuit/circuit/places), the ones the web applies in the page: what a contract, a tracker
 // snapshot and an exported draft must be. Read once the app is ready: entry.cjs requires this module, so it awaits nothing.
@@ -100,29 +100,55 @@ else app.whenReady().then(async () => {
   // read and picture taken in the order they are named, and the controls the screen then offers and the words it shows
   // read back after each. The window is the walk's own and it closes it — `desktop` shows it where the person watches,
   // `fresh` renders it off the screen where nobody does. The page that asked is never touched and nothing is kept.
-  // The steps are made by the frontend kernel's own rule, so the walk is the same one wherever it happens.
-  const KERNEL = '/circuit/kernel/js/hosts.js';
+  // The steps are made by the frontend kernel's own rule, so the walk is the same one wherever it happens: a page of
+  // ours reads it from the module it is served, and a page that is not ours — which can import nothing of ours, since
+  // an import of ours would reach that site's own address and find nothing — is given that same module's text, which
+  // imports nothing itself for exactly this reason.
+  const WALKING = '/circuit/kernel/js/walking.js';
+  let walkingText = null;
+  const walkingRule = async () => walkingText ??=
+    (await readFile(path.join(platformRoot(), 'live-circuit/circuit/kernel/js/walking.js'), 'utf8')).replace(/^export /gm, '');
   const nowhere = code => ({ answered: false, ready: false, at: null, opened: null, steps: [], code, ranIn: null });
+  // A walk is the work a person would do in a browser, so its address is any address. A page that is not ours is
+  // walked in a session made for that walk and thrown away with it: no preload, so the bridge is not in it; no cookie
+  // of ours, which is set on `isolated` alone; nothing downloaded, no permission granted, and every request that would
+  // reach this application cancelled. The walk reads that page and presses it, reaches nothing of ours, and leaves
+  // nothing behind.
+  let walks = 0;
   async function walkPage(q) {
     let url;
     try { url = new URL(String(q?.address ?? ''), host.origin); } catch { return nowhere('WALK_PAGE_NOT_REACHED'); }
-    if (!pageAllowed(host.origin, url.href)) return nowhere('WALK_PAGE_NOT_REACHED');
+    if (!walkAllowed(host.origin, url.href)) return nowhere('WALK_PAGE_NOT_REACHED');
+    const ours = pageAllowed(host.origin, url.href);
     const wants = q?.browser ?? 'mine';
     if (!['mine', 'fresh', 'desktop'].includes(wants)) return nowhere('WALK_BROWSER_NOT_REALIZED');
     const settle = Math.min(Math.max(Math.trunc(Number(q?.settle)) || 1, 1), 180) * 1000;
     const presses = Array.isArray(q?.presses) ? q.presses.slice(0, 32) : [];
     const watched = wants !== 'fresh';
+    const outside = ours ? null : session.fromPartition(`sidefx-walk-${process.pid}-${++walks}`, { cache: false });
+    if (outside) {
+      outside.setPermissionRequestHandler((wc, permission, callback) => callback(false));
+      outside.setPermissionCheckHandler(() => false);
+      outside.on('will-download', event => event.preventDefault());
+      outside.webRequest.onBeforeRequest((details, callback) => callback({ cancel: ofTheHost(host.origin, details.url) }));
+    }
     // The walked window is not one of the app's: it is never added to `windows`, so the bridge refuses everything it
     // asks and it cannot ask for a walk of its own.
     const w = new BrowserWindow({ width: 1440, height: 900, show: false, title: 'SideFX', backgroundColor: '#06111f',
       icon: path.join(desktopRoot, 'resources/sidefx.png'),
-      webPreferences: { preload: path.join(desktopRoot, 'src/preload.cjs'), contextIsolation: true, sandbox: true,
-        nodeIntegration: false, webSecurity: true, session: isolated, offscreen: !watched } });
+      webPreferences: { ...(ours ? { preload: path.join(desktopRoot, 'src/preload.cjs') } : {}),
+        contextIsolation: true, sandbox: true,
+        nodeIntegration: false, webSecurity: true, session: ours ? isolated : outside, offscreen: !watched } });
     w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    w.webContents.on('will-navigate', (event, to) => { if (!pageAllowed(host.origin, to)) event.preventDefault(); });
+    // Where it may go from here: one of our pages stays among our pages, and a page that is not ours may follow its
+    // own links, because a walk presses what a person would — but never into this application.
+    w.webContents.on('will-navigate', (event, to) => {
+      if (ours ? !pageAllowed(host.origin, to) : !(walkAllowed(host.origin, to) && !ofTheHost(host.origin, to))) event.preventDefault();
+    });
     const rest = ms => new Promise(resolve => setTimeout(resolve, ms));
     const run = js => w.webContents.executeJavaScript(js, true);
-    const inKernel = call => run(`import(${JSON.stringify(KERNEL)}).then(m => m.${call})`);
+    const inKernel = async call => ours ? run(`import(${JSON.stringify(WALKING)}).then(m => m.${call})`)
+      : run(`(async () => { ${await walkingRule()}\n return await (${call}); })()`);
     const at = () => w.webContents.getURL();
     const offering = () => inKernel('walkOffering(document)');
     try {
@@ -130,9 +156,7 @@ else app.whenReady().then(async () => {
       if (watched) w.show();
       await rest(settle);
       // Nothing is pressed before the control that says the screen is up is there, so no press lands on the wrong page.
-      const up = await run(`new Promise(resolve => { const end = Date.now() + ${settle * 4};
-        const look = () => { try { if (document.querySelector(${JSON.stringify(String(q?.ready ?? ''))})) return resolve(true); } catch { return resolve(false); }
-          if (Date.now() >= end) resolve(false); else setTimeout(look, 100); }; look(); })`);
+      const up = await inKernel(`walkUp(document, ${JSON.stringify(String(q?.ready ?? ''))}, ${settle * 4})`);
       if (!up) return { answered: true, ready: false, at: at(), opened: await offering(), steps: [], code: null, ranIn: wants };
       const opened = await offering(), steps = [];
       for (const press of presses) {
@@ -156,6 +180,8 @@ else app.whenReady().then(async () => {
     } finally {
       // The walk keeps nothing, and its window outlives it by nothing.
       if (!w.isDestroyed()) w.destroy();
+      // A page that was not ours leaves no storage, no cache and no cookie: its session is emptied and dropped with it.
+      if (outside) await outside.clearStorageData().catch(() => {});
     }
   }
 

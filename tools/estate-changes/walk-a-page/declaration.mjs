@@ -160,3 +160,27 @@ export async function expected() {
     cases: [...feature.matchAll(/^\s*#@case (\{.*)$/gm)].map((m) => JSON.parse(m[1])),
   };
 }
+
+/** Writes the generated lines of the declaration from the feature, so the document is the rule's and never a hand's:
+ *  node tools/estate-changes/walk-a-page/declaration.mjs --write
+ *  The prose lines — intent, outcome, inquiry, given/when/then — are the capability's own words and are left alone. */
+if (process.argv.includes('--write')) {
+  const { writeFile } = await import('node:fs/promises');
+  const want = await expected();
+  const lines = (await readFile(inRepo(CAPABILITY), 'utf8')).split('\n');
+  const put = (/** @type {string} */ head, /** @type {string} */ body) => {
+    const at = lines.findIndex((l) => l.startsWith(head));
+    if (at < 0) throw new Error('the declaration has no ' + head);
+    lines[at] = head + body;
+  };
+  put('input contract walk-a-page-request.v1 ', JSON.stringify(want.request));
+  put('output contract walk-a-page-result.v1 ', JSON.stringify(want.result));
+  let step = '';
+  for (let i = 0; i < lines.length; i += 1) {
+    if (lines[i].startsWith('operation walk-a-page.')) step = lines[i].split(' ')[1].split('.')[1];
+    if (lines[i].startsWith('config: {"expression"') && want[/** @type {'asked' | 'answer'} */ (step)])
+      lines[i] = 'config: ' + JSON.stringify({ expression: want[/** @type {'asked' | 'answer'} */ (step)] });
+  }
+  await writeFile(inRepo(CAPABILITY), lines.join('\n'));
+  console.log('written', CAPABILITY);
+}

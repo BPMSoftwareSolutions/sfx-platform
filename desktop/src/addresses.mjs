@@ -23,3 +23,19 @@ export function pageAllowed(origin, href) {
     return url.origin === origin && PAGE.test(url.pathname);
   } catch { return false; }
 }
+
+// Whether the walk may open this URL: one of the host's own pages, or any page on the web. A walk is robotic process
+// automation — the work a person would do in a browser — so the address it is given is any address, and what keeps a
+// page that is not ours away from what is ours is the window it is walked in (main.mjs), never a list of sites.
+// Credentials in the address are refused: a walk carries nobody's sign-in, and one written there would be read back.
+export function walkAllowed(origin, href) {
+  if (pageAllowed(origin, href)) return true;
+  try {
+    const url = new URL(href);
+    return ['http:', 'https:'].includes(url.protocol) && !!url.hostname && !url.username && !url.password;
+  } catch { return false; }
+}
+
+// Whether this URL is one of the host's own pages. The walk's window for a page that is not ours may reach neither
+// the host nor its transport, so nothing of this application's is in reach of a page it walks.
+export const ofTheHost = (origin, href) => { try { return new URL(href).origin === origin; } catch { return false; } };

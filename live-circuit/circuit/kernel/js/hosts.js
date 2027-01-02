@@ -19,6 +19,7 @@
  *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer, walk }
  */
 import { sha256, canonical } from '../../sej/js/declaration.js';
+import { walkOffering, walkStep, walkUp, waitFor } from './walking.js';
 import K from '../data/kernel.json' with { type: 'json' };
 
 /** An independent region for an exported part of a view. @param {string} tag */
@@ -46,92 +47,6 @@ async function load(binding) {
 
 /** @param {Record<string, any>} entries @param {string} key */
 const own = (entries, key) => Object.hasOwn(entries, key) ? entries[key] : undefined;
-
-/** What a walked page offers a person: the controls it shows, and the words on it. @param {Document} page */
-/** On the screen as a person sees it: laid out, and not hidden by the page. @param {any} el */
-const onScreen = (el) => el.getClientRects().length > 0
-  && (typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }) : true);
-
-/** What the screen offers a person: on the screen, and not refused by the page. A control the page refuses is not offered,
- * however plainly it is drawn, so reading it and acting on it answer the same. @param {any} el */
-const offers = (el) => !!el && onScreen(el) && !el.disabled && !el.readOnly
-  && el.getAttribute('aria-disabled') !== 'true' && !el.closest('[disabled],fieldset:disabled,[aria-disabled="true"]');
-
-const offering = page => ({
-  controls: [...new Set([...page.querySelectorAll('[data-t],[data-form]')]
-    .filter(offers)
-    .map(el => el.getAttribute('data-t') ?? el.getAttribute('data-form') ?? ''))].filter(Boolean).sort(),
-  words: (page.body?.innerText ?? '').replace(/\s+/g, ' ').trim(),
-});
-
-/** Something waited for, answering null once the time is up. @param {() => any} got @param {number} within */
-const waitFor = (got, within) => new Promise(resolve => {
-  const end = Date.now() + within;
-  const look = () => { const it = got(); if (it) resolve(it); else if (Date.now() >= end) resolve(null); else setTimeout(look, 100); };
-  look();
-});
-
-/** One control of a walked page, by the name the walk gave it. @param {Document} page @param {string} name @param {string} attribute */
-const controlOf = (page, name, attribute) => { const el = page.querySelector(`[${attribute}=${JSON.stringify(name)}]`); return offers(el) ? el : null; };
-
-/** Text typed into a field of a walked page, as a person's typing reaches it, and what the field then holds. @param {any} el @param {string} text */
-const typeInto = (el, text) => {
-  const win = el.ownerDocument.defaultView;
-  const proto = win.HTMLTextAreaElement && el instanceof win.HTMLTextAreaElement ? win.HTMLTextAreaElement.prototype : win.HTMLInputElement.prototype;
-  const set = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-  if (set) set.call(el, text); else el.value = text;
-  for (const kind of ['input', 'change']) el.dispatchEvent(new win.Event(kind, { bubbles: true }));
-  return String(el.value ?? '');
-};
-
-/** The whole text a walked page holds under a name: what a field holds, or the words the screen shows there.
- * A button has a `value` of its own, empty and not what it says, so only a field is read by value. @param {any} el */
-const textOf = (el) => String(/^(input|textarea|select)$/i.test(el.tagName) ? el.value ?? '' : el.textContent ?? '');
-
-/** What a walked page offers a person, for whoever is making the walk: the page's own reading of itself.
- * The desktop asks the walked page for this across its bridge, so one rule answers in both. @param {Document} page */
-export const walkOffering = (page) => offering(page);
-
-/** Whether a step did what it was asked to do. A field must hold exactly the walk's text, a read must come back with
- * text, and a picture must come back as a picture; anything else did what it was asked by being offered at all.
- * @param {any} step @param {any} press */
-export const walkDone = (step, press) => {
-  if (!step.offered) return false;
-  if (step.does === 'fill') return step.text === String(press?.text ?? '');
-  if (step.does === 'picture') return typeof step.picture === 'string';
-  return true;
-};
-
-/** One step of a walk, made in the page it is given: a control pressed, a field filled with the walk's own text, or a
- * named file read back as the screen holds it. Nothing of the person's disk is reached and nothing is kept. A picture
- * is not one of them — a page cannot photograph another page — so it comes back not made, with what it would take,
- * for a caller that can take one to answer in its place. @param {Document} page @param {any} press */
-export function walkStep(page, press) {
-  const does = typeof press === 'string' ? 'press' : press.does;
-  const name = typeof press === 'string' ? press : (press.name ?? press.does);
-  /** @type {any} */
-  const step = { control: name, does, offered: false, done: false, text: null };
-  if (does === 'press') {
-    const el = controlOf(page, name, 'data-t');
-    if (el) { /** @type {any} */ (el).click(); step.offered = true; }
-  } else if (does === 'fill') {
-    const el = controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t');
-    if (el) { step.text = typeInto(el, String(press.text ?? '')); step.offered = true; }
-  } else if (does === 'read') {
-    // The file a read names is the one the screen offers, found as a fill finds its field: its whole text
-    // comes back as the screen holds it. Nothing of the person's disk is reached, and nothing is kept.
-    const el = /** @type {any} */ (controlOf(page, name, 'data-form') ?? controlOf(page, name, 'data-t'));
-    // A password field holds the person's own secret, and a walk's answer is read by whoever asked for it,
-    // agents and models among them. It is never read back: the walk stops here and says why.
-    if (el && /^password$/i.test(String(el.type ?? ''))) step.says = 'A password is the person\'s own. A walk never reads one back.';
-    else if (el) { step.text = textOf(el); step.offered = true; }
-  } else {
-    // A page cannot picture another page: that wants a window whoever opened it can photograph.
-    step.says = 'A page cannot take a picture of another page. The person watching sees it instead.';
-  }
-  step.done = walkDone(step, press);
-  return step;
-}
 
 /** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings]
  * @param {{ part?: boolean, signal?: AbortSignal, hold?: (task: Promise<any>) => void }} [mount] */
@@ -422,9 +337,11 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
       // Otherwise this host is the browser it is already in, and that is the only one it can be.
       if (wants !== 'mine') return nothing('WALK_BROWSER_NOT_REALIZED');
       let target;
-      // Only this application's own pages: another origin is not this application, and its document cannot be read from here.
       try { target = new URL(q.address, win.location.href); } catch { return nothing('WALK_PAGE_NOT_REACHED'); }
-      if (target.origin !== win.location.origin) return nothing('WALK_PAGE_NOT_REACHED');
+      // A page may only read a page of its own origin: a window it opens anywhere else answers nothing it asks. A page
+      // that is not this application's is walked from outside the page, in a window a client opens and drives, which
+      // only the desktop client has. Asked for here, the honest answer is that no browser that could do it was had.
+      if (target.origin !== win.location.origin) return nothing('WALK_BROWSER_NOT_REALIZED');
       const settle = Math.min(Math.max(Math.trunc(Number(q.settle)) || 1, 1), 180) * 1000;
       // Opened before anything is awaited, so the person's press still stands behind it.
       const walked = win.open(target.href, 'sfx-walk');

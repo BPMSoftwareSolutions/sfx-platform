@@ -9,7 +9,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { accelerator, menuTemplate } from '../src/menu.mjs';
-import { addressOfLink, linkOf, pageAllowed } from '../src/addresses.mjs';
+import { addressOfLink, linkOf, ofTheHost, pageAllowed, walkAllowed } from '../src/addresses.mjs';
 import { createPreferences } from '../src/preferences.mjs';
 import { principalWatch } from '../src/principal-watch.mjs';
 import { startDesktopHost } from '../src/server.mjs';
@@ -73,6 +73,20 @@ test("a window opens only the host's own pages", () => {
   for (const ok of ['/circuit/explorer', '/circuit/experience?run=1', '/circuit/ontology?open=x', '/circuit/maintenance?run=1&open=x', '/circuit/api-catalogue', '/circuit/workspace']) assert(pageAllowed(origin, origin + ok), ok);
   for (const bad of [origin + '/', origin + '/workspace/runs', origin + '/healthz', 'http://127.0.0.1:5001/circuit/explorer', 'https://sidefx.io/circuit/explorer', 'about:blank'])
     assert(!pageAllowed(origin, bad), bad);
+});
+
+test('a walk opens any page, and knows which of them are ours', () => {
+  const origin = 'http://127.0.0.1:5000';
+  // A walk is the work a person would do in a browser, so the address it is given is any address.
+  for (const ok of [origin + '/circuit/explorer', 'https://www.sidefx.io/', 'https://finance.yahoo.com/', 'http://example.test/a?b=1'])
+    assert(walkAllowed(origin, ok), ok);
+  // Not an address at all, or one carrying a sign-in that would be read back in the walk's answer.
+  for (const bad of ['', 'circuit/explorer', 'javascript:alert(1)', 'file:///c:/secrets.txt', 'ftp://example.test/', 'https://u:p@example.test/', 'https:///'])
+    assert(!walkAllowed(origin, bad), String(bad));
+  // Which are ours decides the window the walk happens in: ours keeps the bridge and the session; anything else is
+  // walked in a session of its own that may not reach this application at all.
+  for (const mine of [origin + '/circuit/explorer', origin + '/workspace/runs', origin + '/healthz']) assert(ofTheHost(origin, mine), mine);
+  for (const theirs of ['https://www.sidefx.io/', 'http://127.0.0.1:5001/circuit/explorer', 'about:blank']) assert(!ofTheHost(origin, theirs), theirs);
 });
 
 test('the desktop serves every page and file at the address the web serves it', async t => {

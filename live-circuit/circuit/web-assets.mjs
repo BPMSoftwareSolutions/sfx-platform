@@ -68,7 +68,7 @@ export function previewDocument(html, origin, prefix, build) {
   const declaration = new URL(prefix + previewDeclaration, origin).href;
   return page.replace("default-src 'none';", "default-src 'none'; connect-src " + declaration + ";");
 }
-const kernelModules = ['open-sej','kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','controller','project-page','build-page','page-policy','run-scenario-circuit','debug-session'];
+const kernelModules = ['open-sej','kernel','hosts','walking','operators','parity','live','boot','stand-in','loads','contract','controller','project-page','build-page','page-policy','run-scenario-circuit','debug-session'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
