@@ -98,8 +98,19 @@ const controlSaying = (page, name) => {
 /** Text typed into a field of a walked page, as a person's typing reaches it, and what the field then holds. @param {any} el @param {string} text */
 const typeInto = (el, text) => {
   const win = el.ownerDocument.defaultView;
-  const proto = win.HTMLTextAreaElement && el instanceof win.HTMLTextAreaElement ? win.HTMLTextAreaElement.prototype : win.HTMLInputElement.prototype;
-  const set = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+  // A field a page writes into itself only hears its own value setter, so the text is put there the way a person's
+  // typing reaches it, and the field is then read back. Which setter is the element's own, by what it is: a text a
+  // person writes into is not always an input or a textarea, and the wrong prototype's setter refuses outright.
+  if (el.isContentEditable) {
+    el.focus?.();
+    el.textContent = text;
+    for (const kind of ['input', 'change']) el.dispatchEvent(new win.Event(kind, { bubbles: true }));
+    return String(el.textContent ?? '');
+  }
+  const proto = /^textarea$/i.test(el.tagName) ? win.HTMLTextAreaElement?.prototype
+    : /^select$/i.test(el.tagName) ? win.HTMLSelectElement?.prototype
+    : /^input$/i.test(el.tagName) ? win.HTMLInputElement?.prototype : null;
+  const set = proto && Object.getOwnPropertyDescriptor(proto, 'value')?.set;
   if (set) set.call(el, text); else el.value = text;
   for (const kind of ['input', 'change']) el.dispatchEvent(new win.Event(kind, { bubbles: true }));
   return String(el.value ?? '');

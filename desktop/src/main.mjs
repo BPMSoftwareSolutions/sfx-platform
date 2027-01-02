@@ -7,7 +7,7 @@
 // it names. No renderer gets Node; the session's bearer never reaches a page.
 import { app, BrowserWindow, session, ipcMain, dialog, safeStorage, Menu } from 'electron';
 import path from 'node:path';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { desktopRoot, platformRoot } from './paths.mjs';
@@ -43,7 +43,9 @@ const linked = argv => argv.map(addressOfLink).find(Boolean) ?? null;
 let first = linked(process.argv), opened = null;
 app.on('open-url', (event, link) => { event.preventDefault(); const address = addressOfLink(link); if (!address) return; if (opened) opened(address); else first = address; });
 const codeOf = error => /^[A-Z_]+(?::|$)/.test(error?.message ?? '') ? error.message.split(':')[0] : 'DESKTOP_OPERATION_FAILED';
-if (!app.requestSingleInstanceLock()) app.quit();
+// A walk asked for from a command line is not the app: it opens no window of the app, keeps nothing and goes,
+// so it runs beside a SideFX already open instead of being turned away by its lock.
+if (!process.env.SFX_DESKTOP_WALK && !app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(async () => {
   const [{ validateContract, contractLimit }, { importedSnapshot, snapshotLimit }, { exportable }] = await Promise.all(['contracts.mjs', 'project-model.mjs', 'drafts.mjs'].map(place));
   const identity = await createIdentity(platformRoot(), app.getPath('userData'), safeStorage, { loopbackEndpoint });
@@ -250,10 +252,39 @@ else app.whenReady().then(async () => {
   };
   Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(nav, frame, { mac: process.platform === 'darwin', command })));
 
+  // A walk asked for from the command line (sfx walk) is the whole of this launch: no window of the app is opened,
+  // the walk happens in the window the walk opens for itself, its answer is written out as it stands, and the app
+  // goes. It is the same walkPage the page's host delegates to, so the command line and the app answer alike.
+  if (process.env.SFX_DESKTOP_WALK) {
+    // The app is a window program, and on Windows a window program has no console to write to, so the walk's answer
+    // goes to the file the command line named and the command line prints it. Nothing else is written anywhere.
+    const out = process.env.SFX_DESKTOP_WALK_OUT;
+    // The walk closes the window it opened, and with no window of the app open, the app would otherwise be gone
+    // before it had answered. It stays until the answer is written, and then goes by its own hand.
+    app.on('window-all-closed', () => {});
+    const answer = async () => {
+      let asked;
+      try { asked = JSON.parse(Buffer.from(process.env.SFX_DESKTOP_WALK ?? '', 'base64').toString('utf8')); }
+      catch { return nowhere('WALK_REQUEST_NOT_READ'); }
+      return await walkPage(asked).catch(error => ({ ...nowhere('WALK_PAGE_NOT_REACHED'), says: codeOf(error) }));
+    };
+    const answered = await answer();
+    if (out) writeFileSync(out, JSON.stringify(answered));
+    quitting = true; identity.dispose(); await host.close().catch(() => {});
+    app.exit(answered?.answered ? 0 : 1);
+    return;
+  }
+
   opened = address => open(address);
   app.on('second-instance', (_event, argv) => { const address = linked(argv); if (address) open(address); else { const w = latest(); if (w) show(w); else open(home); } });
   app.on('activate', () => { const w = latest(); if (w) show(w); else open(home); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
   app.on('before-quit', () => { quitting = true; identity.dispose(); void host.close(); });
   open(first ?? home);
-}).catch(error => { console.error('DESKTOP_START_FAILED', error.message); app.quit(); });
+}).catch(error => {
+  console.error('DESKTOP_START_FAILED', error.message);
+  // A walk asked for from a command line is answered even when the app could not start, so the person is told why.
+  const out = process.env.SFX_DESKTOP_WALK && process.env.SFX_DESKTOP_WALK_OUT;
+  if (out) try { writeFileSync(out, JSON.stringify({ answered: false, ready: false, at: null, opened: null, steps: [], code: 'DESKTOP_START_FAILED', ranIn: null, says: codeOf(error) })); } catch { /* nothing more can be said */ }
+  app.quit();
+});

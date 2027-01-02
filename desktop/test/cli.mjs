@@ -30,6 +30,15 @@ else { fs.writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ args: proc
   assert.notEqual(run(['desktop', 'instal']).status, 0);
   assert.match(run(['desktop', 'setup']).stderr, /dependencies are missing/);
   assert.match(run(['start', '--source']).stderr, /runtime is missing/);
+  // A walk is asked for as JSON and is refused in plain words before any app is started.
+  assert.match(ok(run(['walk', '--help'])).stdout, /sfx walk --input/);
+  assert.match(run(['walk']).stderr, /the walk reads its request as JSON/);
+  assert.match(run(['walk', '--input', 'not json']).stderr, /WALK_REQUEST_NOT_READ/);
+  assert.match(run(['walk', '--input', '[]']).stderr, /WALK_REQUEST_NOT_READ/);
+  assert.match(run(['walk', '--input', '{}']).stderr, /Name the page to walk/);
+  assert.match(run(['walk', '--input', '{"address":"https://example.test/"}']).stderr, /Name the control that says the screen is up/);
+  assert.match(run(['walk', '--input', '@no-such-file.json']).stderr, /No such file/);
+  assert.match(run(['walk', '--input', '{"address":"https://example.test/","ready":"main"}', '--source']).stderr, /runtime is missing/);
   assert.notEqual(run(['start', '--source', '--installed']).status, 0);
   assert.notEqual(run(['start', '--no-sandbox']).status, 0);
   for (const endpoint of ['http://example.test', 'http://192.168.0.5:8792', 'http://127.0.0.1:8792/path', 'http://user:secret@127.0.0.1:8792', 'http://127.0.0.1:8792?token=x'])

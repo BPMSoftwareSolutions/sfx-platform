@@ -13,6 +13,7 @@ const desktop = path.join(root, 'desktop');
 const windows = process.platform === 'win32';
 const help = `SideFX desktop
 
+  sfx walk --input <json|@file|->  Walk any page and print what each press showed
   sfx start                       Open SideFX (this checkout, or installed app)
   sfx start --installed           Open the installed app
   sfx start --source --endpoint=http://127.0.0.1:8792
@@ -27,6 +28,11 @@ const help = `SideFX desktop
   sfx desktop dist mac x64        Build the Intel .dmg on a native Mac
   sfx desktop register            Add these commands to the installed sfx launcher
   sfx desktop help                Show this help
+
+A walk is the work a person would do in a browser: any address, one of this application's
+or any page on the web, the control that says its screen is up, then the steps to make in
+order. It opens a window of its own, answers as JSON and goes; nothing is kept.
+  sfx walk --input '{"address":"https://example.com/","ready":"main","presses":["Sign in"]}'
 
 Run these from any directory after registration. Before registration use
 .\\sfx in PowerShell or ./sfx on Linux, from the repository root.
@@ -85,6 +91,42 @@ function installedExecutable() {
   ] : ['/usr/bin/sidefx-desktop', '/opt/SideFX/sidefx-desktop'];
   return candidates.find(isFile);
 }
+/** One walk, made by the app itself: the same walk the page's host delegates to, asked for from a command line.
+ *  The app opens no window of its own for it, writes the walk's answer out as it stands, and goes. */
+async function walk(args) {
+  if (args.length === 1 && ['-h', '--help'].includes(args[0])) { console.log(help); return 0; }
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
+    input: { type: 'string' }, installed: { type: 'boolean' }, source: { type: 'boolean' }, json: { type: 'boolean' } } });
+  if (positionals.length || (values.installed && values.source)) fail('Use sfx walk --input <json|@file.json|-> [--installed | --source].');
+  if (values.input === undefined) fail('Use sfx walk --input <json|@file.json|->: the walk reads its request as JSON.');
+  let text = values.input;
+  if (text === '-') text = fs.readFileSync(0, 'utf8');
+  else if (text.startsWith('@')) { const file = text.slice(1); if (!isFile(file)) fail(`No such file: ${file}`); text = fs.readFileSync(file, 'utf8'); }
+  let asked;
+  try { asked = JSON.parse(text); } catch (error) { fail('WALK_REQUEST_NOT_READ: the request must be JSON. ' + error.message); }
+  if (!asked || typeof asked !== 'object' || Array.isArray(asked)) fail('WALK_REQUEST_NOT_READ: the request must be a JSON object.');
+  if (typeof asked.address !== 'string' || !asked.address) fail('Name the page to walk: {"address":"https://example.com/","ready":"main"}.');
+  if (typeof asked.ready !== 'string' || !asked.ready) fail('Name the control that says the screen is up: {"ready":"main"}.');
+  const source = sourceExecutable();
+  const useSource = !values.installed && isFile(source);
+  const executable = useSource ? source : !values.source && installedExecutable();
+  if (!executable) fail('The desktop runtime is missing. Run sfx desktop install, then sfx desktop setup, then sfx walk.');
+  // A walk keeps nothing, so it is given a place of its own that goes with it. The person's own sign-in is not in
+  // there: the app reads the saved sfx session, so a page of this application is walked as the person it signed in as.
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-walk-'));
+  // The app is a window program, which has no console of its own on Windows, so it writes the walk's answer here.
+  const answerFile = path.join(profile, 'walk.json');
+  const env = { ...process.env, SFX_DESKTOP_WALK: Buffer.from(JSON.stringify(asked), 'utf8').toString('base64'),
+    SFX_DESKTOP_WALK_OUT: answerFile, SFX_DESKTOP_USER_DATA: profile };
+  delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env.SFX_DESKTOP_ARGV_B64;
+  try {
+    const code = await run(executable, useSource ? [desktop] : [], env, desktop, true);
+    if (!isFile(answerFile)) fail('WALK_NOT_ANSWERED: the app ended without answering. It exited ' + code + '.');
+    process.stdout.write(fs.readFileSync(answerFile, 'utf8').trimEnd() + '\n');
+    return code;
+  } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+}
+
 async function start(args) {
   if (args.length === 1 && ['-h', '--help'].includes(args[0])) { console.log(help); return 0; }
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { installed: { type: 'boolean' }, source: { type: 'boolean' }, endpoint: { type: 'string' } } });
@@ -164,6 +206,7 @@ function register(args) {
 async function main(argv) {
   if (!argv.length || ['help', '-h', '--help'].includes(argv[0])) { console.log(help); return 0; }
   if (argv[0] === 'start') return start(argv.slice(1));
+  if (argv[0] === 'walk') return walk(argv.slice(1));
   if (argv[0] !== 'desktop') fail('Unknown command. Use sfx desktop help.');
   const [command = 'help', ...args] = argv.slice(1);
   if (['help', '-h', '--help'].includes(command)) { console.log(help); return 0; }
