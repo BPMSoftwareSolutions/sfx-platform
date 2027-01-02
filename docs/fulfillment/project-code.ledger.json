@@ -2,25 +2,8 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "980a7da914964f9ed9963fd0285636a517adccda",
-  "changed": [
-   "docs/features.md",
-   "live-circuit/circuit/agent/frontend/contracts/interface/resolve-language-service-request.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/contracts/interface/source-context-reading.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/contracts/resolution-native-words.schema.json",
-   "live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.contract.json",
-   "live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature",
-   "live-circuit/circuit/agent/frontend/data/resolution/native.json",
-   "live-circuit/circuit/agent/frontend/resolution-design.mjs",
-   "live-circuit/circuit/agent/js/native.js",
-   "live-circuit/circuit/agent/js/resolve-language-service.sej.json",
-   "live-circuit/circuit/agent/registry.json",
-   "live-circuit/circuit/web-assets.mjs",
-   "tools/frontend-kernel/page/consumer-bases.mjs",
-   "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
-   "tools/frontend-kernel/page/fixtures/consumers/resolve-language-service.json",
-   "tools/fulfillment/rules.json"
-  ]
+  "commit": "a42aff634b4dcbb205f56dce1b26a714bac1ecd8",
+  "changed": []
  },
  "experience": {
   "path": "live-circuit/circuit/agent/frontend/data/resolution/experience-contract.json",
