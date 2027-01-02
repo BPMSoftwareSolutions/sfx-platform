@@ -52,7 +52,7 @@ import BUILD_MANIFEST from '../../../live-circuit/circuit/agent/frontend/contrac
 import { commandsOf as assemblerCommands, designRequest } from '../../../docs/coding-agent/assemble-software/command.mjs';
 import { runCommand, runLeaf } from '../../../docs/coding-agent/verify-circuit-coverage/leaf.mjs';
 import { program as gherkinLeaf } from '../../../docs/coding-agent/compile-gherkin/parse.mjs';
-import { fileOf as nativeFile, filesOf as nativeFiles, namesOf, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, put, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
+import { fileOf as nativeFile, filesOf as nativeFiles, namesOf, natData, natDocs, natField, natFrames, natPress, projectsOf as nativeProjects, put, readRule, ruleKey, ruleSource, sourceContext } from '../../../live-circuit/circuit/agent/js/native.js';
 import NATIVE_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-project-request.v1.schema.json' with { type: 'json' };
 import NATIVE_CONTEXT from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-source-context.v1.schema.json' with { type: 'json' };
 import NATIVE_BUILD from '../../../live-circuit/circuit/agent/frontend/contracts/flow/native-build.v1.schema.json' with { type: 'json' };
@@ -63,6 +63,7 @@ import NATIVE_RUN from '../../../live-circuit/circuit/agent/frontend/contracts/f
 import RUN_ADMISSION from '../../../live-circuit/circuit/agent/frontend/contracts/flow/run-admission.v1.schema.json' with { type: 'json' };
 import REC_REQUEST from '../../../live-circuit/circuit/agent/frontend/contracts/flow/recording-request.v1.schema.json' with { type: 'json' };
 import RECORDING from '../../../live-circuit/circuit/agent/frontend/contracts/flow/recording.v1.schema.json' with { type: 'json' };
+import RULE_READING from '../../../live-circuit/circuit/agent/frontend/contracts/flow/rule-reading.v1.schema.json' with { type: 'json' };
 
 export const D = bundle(), R = ctx(D), first = D.project.revisions[0], rev = first.id;
 // The code reader's answer for every file of the project: the catalogue's command as this machine runs it (writing/linked.mjs), each
@@ -855,7 +856,7 @@ async function serviceOf({ scene, change }) {
 
 // ------------------------------------------------------------------ the walkthrough, the live run and the recording
 
-const FLOW = { project: inlined(NATIVE_REQUEST), built: inlined(NATIVE_BUILD), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
+const FLOW = { project: inlined(NATIVE_REQUEST), reading: inlined(RULE_READING), built: inlined(NATIVE_BUILD), opening: inlined(PROJECT_RESULT), step: inlined(WALK_STEP), seen: inlined(WALK_SEEN), run: inlined(NATIVE_RUN), admission: inlined(RUN_ADMISSION), recording: inlined(RECORDING), capture: inlined(REC_REQUEST) };
 /** The scene played to a beat, then the presses a change names made through the page's own hooks. @param {string} scene @param {any} change */
 function played(scene, change) {
   const beats = beatsOf(D.scenes[scene]), i = change.beat ? beats.findIndex((/** @type {any} */ b) => b.id === change.beat) : 0;
@@ -927,6 +928,46 @@ async function builderOf({ scene, change }) {
   }
   const end = nativeEnd(D, s);
   return { answer: { status: end.status, project: n.project, built: docs.build ? docs.build.files.slice(7, 17) : null, compiled: docs.build?.compiled ?? 0, reason: end.refused?.check ?? null } };
+}
+
+/**
+ * A rule read out of the engineer's own method (read-native-rule, whose rules are read-native-rule.v1): the contribute scene played to a
+ * beat. What was read is held to rule-reading.v1, so an unchanged case crosses its handoff with the workspace's own product. Four guards
+ * earn the labels: the method stands exactly as the engineer wrote it and reading it twice answers the same thing, every branch read
+ * names the condition it became and that condition is in the circuit, every branch left unread is at an exact range of its own line with
+ * the code that says why and nothing stands in its place, and branches, statements and the lines that are nothing account for every line
+ * between the method's first and its last, each exactly once.
+ */
+async function extractorOf({ scene, change }) {
+  const s = played(scene, change), n = s.nat;
+  if (n.rule?.read == null) return { answer: { status: 'UNEXTRACTED', read: 0, unread: 0, reason: null } };
+  const text = /** @type {any} */ (nativeFile(D, n, ruleKey(D))).text, x = readRule(D, n.rule.read), src = ruleSource(D, n), docs = natDocs(D, s);
+  holding(docs, [['reading', FLOW.reading, 'RULE_READING_INVALID']]);
+  // It never changes the engineer's method: the file stands as it did, and reading the same source again answers the same thing.
+  if (/** @type {any} */ (nativeFile(D, n, ruleKey(D))).text !== text) throw Error('METHOD_CHANGED');
+  if (canonical(readRule(D, n.rule.read).branches) !== canonical(x.branches)) throw Error('READ_ANOTHER_WAY');
+  // Each branch read is the condition of the outcome it answers, and that condition is in the circuit the reading became.
+  const lines = n.rule.read.split('\n');
+  for (const b of x.branches.filter((/** @type {any} */ y) => y.sej)) {
+    if (nodeAt(src, `/outcomes/${b.id}/when`) === undefined) throw Error('CONDITION_NOT_IN_THE_CIRCUIT: ' + b.id);
+    if (!docs.reading.read.some((/** @type {any} */ r) => r.line === b.line && r.pointer === `/outcomes/${b.id}/when`)) throw Error('BRANCH_UNNAMED: ' + b.id);
+  }
+  // A branch it couldn't read is left at an exact range of its own line, with the code that says why, and nothing stands in its place:
+  // the one the engineer went to and rewrote was left that way too, which is how they could go to it.
+  for (const r of [...x.branches.filter((/** @type {any} */ y) => y.refused), ...(n.rule.was ? readRule(D, n.rule.was).branches.filter((/** @type {any} */ y) => y.refused) : [])]) {
+    const on = (n.rule.was && !x.branches.includes(r) ? n.rule.was : n.rule.read).split('\n')[r.line - 1];
+    if (!(r.refused.to > r.refused.from) || r.refused.to > on.length + 1) throw Error('RANGE_NOT_EXACT: ' + r.id);
+    if (!/^[a-z][a-z0-9-]*$/.test(r.refused.code)) throw Error('NO_REASON_WHY: ' + r.id);
+    if (r.sej) throw Error('APPROXIMATED: ' + r.id);
+  }
+  if (docs.reading.unread.length !== x.branches.filter((/** @type {any} */ y) => y.refused).length) throw Error('UNREAD_UNCOUNTED');
+  // Every line between the method's first and its last is accounted for exactly once: a branch, a statement that stays, or nothing at all.
+  const told = [...x.branches.map((/** @type {any} */ y) => y.line), ...x.native.map((/** @type {any} */ y) => y.line), ...x.skipped].sort((a, z) => a - z);
+  const body = lines.map((/** @type {string} */ _, /** @type {number} */ i) => i + 1).filter((/** @type {number} */ i) => i > x.from && i < x.to);
+  if (canonical(told) !== canonical(body)) throw Error('LINES_UNACCOUNTED');
+  const end = nativeEnd(D, s), left = x.branches.find((/** @type {any} */ y) => y.refused);
+  return { answer: { status: end.status, read: docs.reading.read.length, unread: docs.reading.unread.length, stays: docs.reading.stays.length,
+    reason: end.status === endsAt(scene) ? null : String(left?.refused.code ?? 'unread').toUpperCase().replaceAll('-', '_') } };
 }
 
 /**
@@ -1025,7 +1066,7 @@ const atOf = (i) => D.native.walk.steps.slice(0, i).reduce((/** @type {number} *
 
 /** Each subject a fixture names, and the starting state its change is made to: add a consumer's own here, beside its base. */
 export const subjects = { turn: turnOf, inference: turnOf, wording: turnOf, runner: runnerOf, debug: debugOf, reader: readerOf, kernel: kernelOf, code: codeOf, coverage: coverOf, language: langOf, layout: layoutOf,
-  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
+  assembly: assemblyOf, gherkin: gherkinOf, binding: bindingOf, service: serviceOf, opener: openerOf, builder: builderOf, extractor: extractorOf, walker: walkerOf, admission: admissionOf, recorder: recorderOf };
 
 const CODE = /^[A-Z][A-Z_]+\b/;
 const bases = new Map();

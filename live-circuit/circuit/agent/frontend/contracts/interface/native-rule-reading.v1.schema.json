@@ -1,0 +1,142 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/native-rule-reading.v1.json",
+ "title": "Say what was read of the engineer's method, and what is left of it: what it came to",
+ "description": "A method is read branch by branch: a branch that answers an outcome becomes that outcome's condition in SEJ, named by the line it is on and the pointer it became. A branch the language's profile can't read is left where it is, at the exact columns it stops at, with the code that says why, and it is counted. Every other line of the method is either a statement that stays in it or nothing at all, and the two together with the branches account for every line between the method's first and its last. A branch that is neither read nor left at an exact range is an approximation, and there are none.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "file",
+  "capability",
+  "native",
+  "revision",
+  "read",
+  "unread",
+  "stays",
+  "counted",
+  "whole",
+  "told",
+  "lines"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "native-rule-reading.v1"
+  },
+  "status": {
+   "enum": [
+    "READ",
+    "UNREAD",
+    "UNACCOUNTED",
+    "APPROXIMATED"
+   ]
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The file that holds the method."
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+   "maxLength": 250,
+   "description": "The capability the rule is for."
+  },
+  "native": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The method this reading holds for, by digest."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The circuit it became, by digest."
+  },
+  "read": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "line",
+     "pointer"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "pointer": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 200
+     }
+    }
+   },
+   "description": "Each branch read into a condition, at its line and pointer."
+  },
+  "unread": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "line",
+     "from",
+     "to",
+     "code"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "from": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "to": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+     }
+    }
+   },
+   "description": "Each branch left unread, at the exact columns it stops at, with why."
+  },
+  "stays": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "description": "Each line that stays in the method."
+  },
+  "counted": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many branches were left unread."
+  },
+  "whole": {
+   "type": "boolean",
+   "description": "Whether every branch was read."
+  },
+  "told": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "How many lines the reading told of."
+  },
+  "lines": {
+   "type": "integer",
+   "description": "How many lines there are between the method's first and its last."
+  }
+ }
+}

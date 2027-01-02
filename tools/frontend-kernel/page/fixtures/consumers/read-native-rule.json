@@ -1,0 +1,82 @@
+{
+  "$schema": "../../contracts/consumer-fixtures.schema.json",
+  "consumer": "read-native-rule",
+  "about": "A rule read out of the engineer's own method (live-circuit/circuit/agent/js/read-native-rule.sej.json, from frontend/data/interface/read-native-rule.v1.feature): the contribute scene played to a beat. What was read is held to rule-reading.v1 (consumer-bases.mjs, extractorOf). Four guards earn the labels: the method stands exactly as the engineer wrote it and reading it twice answers the same thing, every branch read names the condition it became and that condition is in the circuit, every branch left unread is at an exact range of its own line with the code that says why and nothing stands in its place, and branches, statements and the lines that are nothing account for every line between the method's first and its last, each exactly once. A case ends on the scene's success once every branch is a condition, else on UNREAD with the code the reader stopped at.",
+  "fixtures": [
+    {
+      "id": "rule-base",
+      "label": "Nothing is read while the engineer is still writing the method",
+      "clause": "/never/0",
+      "scene": "contribute",
+      "subject": "extractor",
+      "change": {},
+      "expect": "UNEXTRACTED"
+    },
+    {
+      "id": "rule-read",
+      "label": "Each branch is the condition of the outcome it answers, at its own line and pointer",
+      "clause": "/then/0",
+      "scene": "contribute",
+      "subject": "extractor",
+      "change": { "beat": "rewrite-branch" },
+      "expect": "EXTRACTED"
+    },
+    {
+      "id": "rule-left-exactly",
+      "label": "The branch the engineer went to was left at the exact columns the reader stopped at, with why, and counted",
+      "clause": "/then/1",
+      "scene": "contribute",
+      "subject": "extractor",
+      "change": { "beat": "rewrite-branch" },
+      "expect": "EXTRACTED"
+    },
+    {
+      "id": "rule-unread",
+      "label": "An operator the profile doesn't name leaves its branch unread, and the reading says so",
+      "clause": "/then/1",
+      "scene": "contribute",
+      "subject": "extractor",
+      "change": { "beat": "find-unread" },
+      "expect": "UNREAD",
+      "reason": "UNSUPPORTED"
+    },
+    {
+      "id": "rule-accounted",
+      "label": "Every line between the method's first and its last is a branch, a statement that stays, or nothing at all",
+      "clause": "/then/2",
+      "scene": "contribute",
+      "subject": "extractor",
+      "change": { "beat": "keep-native" },
+      "expect": "EXTRACTED"
+    },
+    {
+      "id": "rule-unchanged",
+      "label": "The method stands as the engineer wrote it, first reading to last",
+      "clause": "/never/0",
+      "scene": "contribute",
+      "subject": "extractor",
+      "change": { "beat": "rule-savings" },
+      "expect": "EXTRACTED"
+    },
+    {
+      "id": "rule-nothing-in-its-place",
+      "label": "Nothing stands in place of the branch it couldn't read: that outcome's condition is the feature's own",
+      "clause": "/never/1",
+      "scene": "contribute",
+      "subject": "extractor",
+      "change": { "beat": "extract-rule" },
+      "expect": "UNREAD",
+      "reason": "UNSUPPORTED"
+    },
+    {
+      "id": "rule-by-rule",
+      "label": "It reads by rule: no model was asked anything, and the same source answers the same thing",
+      "clause": "/never/2",
+      "scene": "contribute",
+      "subject": "extractor",
+      "change": { "beat": "follow-outcome" },
+      "expect": "EXTRACTED",
+      "asked": { "questions": 0 }
+    }
+  ]
+}

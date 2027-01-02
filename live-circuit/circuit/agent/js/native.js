@@ -42,6 +42,7 @@ const { admitCapabilityRun } = await openSej('agent/js/admit-capability-run.sej.
 const { holdRecording } = await openSej('agent/js/hold-recording.sej.json');
 const { openProjectInLanguage } = await openSej('agent/js/open-project-in-language.sej.json');
 const { buildNativeProject } = await openSej('agent/js/build-native-project.sej.json');
+const { readNativeRule } = await openSej('agent/js/read-native-rule.sej.json');
 
 export const short = (/** @type {string} */ d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 10);
 /** A template filled: a name it isn't given stays as written. @param {string} t @param {Record<string, any>} v */
@@ -87,6 +88,8 @@ const entryKey = (/** @type {any} */ P) => `${P.id}/${P.entry}`;
 const manifestKey = (/** @type {any} */ P) => `${P.id}/${P.manifest}`;
 /** What `native-project-result.v1` calls an opening that did not hold. Its own enum's word, never the page's. */
 const UNOPENED = 'UNOPENED';
+/** What `rule-extraction-result.v1` calls a reading that did not hold. Its own enum's word, never the page's. */
+const UNREAD = 'UNREAD';
 
 // @capability:open-project-in-language.v1 @scenario:open-existing @scenario:create-project @scenario:keep-the-unsaved @scenario:main-file-unread @scenario:check-refused @scenario:role-unwritten
 /**
@@ -344,16 +347,17 @@ const readings = new Map();
 export function readRule(D, text) {
   if (readings.has(text)) return readings.get(text);
   const r = R(D), lines = text.split('\n'), a = lines.findIndex((l) => l.includes(r.method)), z = lines.findIndex((l, i) => i > a && l === r.closes), src = applySejEdits({}, [{ source: r.spec.id, feature: r.spec }])[r.spec.id];
-  const branches = /** @type {any[]} */ ([]), native = /** @type {any[]} */ ([]);
+  const branches = /** @type {any[]} */ ([]), native = /** @type {any[]} */ ([]), skipped = /** @type {number[]} */ ([]);
   for (let i = a + 1; i < z; i++) {
     const m = new RegExp(r.branch).exec(lines[i]);
-    if (!m) { if (!new RegExp(r.skip).test(lines[i])) native.push({ line: i + 1, text: lines[i].trim() }); continue; }
+    // A line the language counts as nothing at all is said so, not passed over: the reading accounts for every line of the method.
+    if (!m) { if (new RegExp(r.skip).test(lines[i])) skipped.push(i + 1); else native.push({ line: i + 1, text: lines[i].trim() }); continue; }
     const x = readExpression(m[1], D.language.profiles[r.language], src, pointerOf(src, m[2])), from = lines[i].indexOf(m[1]);
     // An operator the profile doesn't name is read whole: the reader stops at the first character of it that it can't take.
     const op = x.refused ? [...new Array(x.refused.from).keys()].reverse().findIndex((k) => !/[<>=!&|]/.test(m[1][k])) : 0, left = x.refused && /^[<>=!&|]/.test(x.refused.name) ? x.refused.from - Math.max(0, op) : x.refused?.from;
     branches.push({ line: i + 1, id: m[2], text: m[1], ...(x.refused ? { refused: { code: x.refused.code, name: m[1].slice(left, x.refused.from) + x.refused.name, from: from + left + 1, to: from + x.refused.to } } : { sej: x.sej, tree: x.tree }) });
   }
-  const out = { branches, native, from: a + 1, to: z + 1, source: src };
+  const out = { branches, native, skipped, from: a + 1, to: z + 1, source: src };
   readings.set(text, out);
   return out;
 }
@@ -370,6 +374,15 @@ export function ruleSource(D, n, text = n.rule?.read) {
 }
 /** The rule's circuit before its last reading. @param {any} D @param {any} n */
 export const ruleBefore = (D, n) => (n.rule?.was ? ruleSource(D, n, n.rule.was) : n.rule?.read != null ? readRule(D, n.rule.read).source : null);
+// @capability:read-native-rule.v1 @scenario:extract-rule @scenario:rewrite-branch @scenario:find-unread @scenario:keep-native @scenario:count-twice @scenario:leave-nothing-behind
+/** What the reading says, by the circuit's own rule: the page hands it what the reader found, line by line, and every line of the
+ * method. @param {any} D @param {any} n @param {any} x what the rule reader read @param {any} src the rule's circuit */
+function readingOf(D, n, x, src) {
+  const r = R(D);
+  return readNativeRule(r.identity, r.path, r.language, sha256(n.rule.read).slice(7), sourceRevision(src).slice(7), x.from, x.to,
+    x.branches.map((/** @type {any} */ b) => ({ line: b.line, outcome: b.id, ...(b.sej ? { pointer: pointerOf(src, b.id) } : {}), ...(b.refused ? { code: b.refused.code, from: b.refused.from, to: b.refused.to } : {}) })),
+    x.native.map((/** @type {any} */ y) => y.line), x.skipped);
+}
 /** The rule as its language works it out: the first branch that holds. @param {any} D @param {any} x @param {any} given */
 const nativeOf = (D, x, given) => x.branches.find((/** @type {any} */ b) => b.tree && valueOf(b.tree, D.language.profiles[R(D).language], given) === true)?.id ?? null;
 /** The inputs at each condition's boundary that no case holds: a value either side of every number the rule or its circuit compares a boundary
@@ -712,7 +725,9 @@ export function natDocs(D, s) {
   if (n.rule?.read != null) {
     const x = readRule(D, n.rule.read), src = ruleSource(D, n);
     out.ruleRequest = { contractId: C.ruleRequest, project: R(D).project, file: R(D).path, lines: [x.from, x.to], language: R(D).language };
-    out.reading = { contractId: C.reading, file: R(D).path, native: sha256(n.rule.read), capability: R(D).identity, revision: sourceRevision(src), read: x.branches.filter((/** @type {any} */ b) => b.sej).map((/** @type {any} */ b) => ({ line: b.line, pointer: pointerOf(src, b.id) })), unread: x.branches.filter((/** @type {any} */ b) => b.refused).map((/** @type {any} */ b) => ({ line: b.line, from: b.refused.from, to: b.refused.to, code: b.refused.code })), stays: x.native.map((/** @type {any} */ y) => y.line) };
+    // What the reading says is the circuit's answer: which branch became which condition, which was left where, and what stays.
+    const g = readingOf(D, n, x, src);
+    out.reading = { contractId: C.reading, file: g.file, native: `sha256:${g.native}`, capability: g.capability, revision: `sha256:${g.revision}`, read: g.read, unread: g.unread, stays: g.stays };
   }
   if (n.compared) out.comparison = { contractId: C.comparison, capability: R(D).identity, revision: n.compared.revision, native: n.compared.native, cases: n.compared.rows.map((/** @type {any} */ y) => ({ label: y.label, native: y.native, sej: y.sej, agree: y.agree, ...(y.pointer ? { pointer: y.pointer } : {}) })), holds: n.compared.holds };
   if (n.approving || n.receipt) out.publicationRequest = { contractId: C.publicationRequest, capability: R(D).identity, version: R(D).version, revision: n.receipt?.revision ?? n.verified.revision, scope: R(D).authority.publishes };
@@ -726,11 +741,13 @@ export function natResult(D, s, contract, handled) {
   const id = (/** @type {string | undefined} */ key) => entryOf(D, n, key ?? null)?.identity;
   // Where opening ends is the circuit's answer, not the page's: it says OPENED only once the language service has read the main file.
   const opened = contract === C.projectResult && here ? openingOf(D, n, here) : null;
+  // Where the reading ends is the circuit's answer too: EXTRACTED only once every branch is a condition and every line is accounted for.
+  const got = contract === C.ruleResult ? readingOf(D, n, readRule(D, n.rule.read), ruleSource(D, n)) : null;
   const body = contract === C.projectResult ? { status: opened.open ? D.native.outcomes.opened : UNOPENED, project: here?.id, language: here?.language, file: d.context.file, context: ref(d.context), unsaved: opened.unsaved, ...(opened.open ? {} : { refused: { check: opened.status.toLowerCase(), says: opened.says } }) }
     : contract === C.selection ? { status: D.native.outcomes.selected, capability: id(n.chosen[n.project]), version: entryOf(D, n, n.chosen[n.project])?.version, revision: heldRevision(D, n, entryOf(D, n, n.chosen[n.project])), from: ref(d.candidates ?? { contractId: C.candidates }) }
     : contract === C.bindingResult ? { status: D.native.outcomes.bound, project: here?.id, capability: id(b?.key), revision: b?.revision, files: n.inserted.files.length, lines: n.inserted.lines, duplicated: n.again?.lines ?? 0 }
     : contract === C.runResult ? { status: D.native.outcomes.reached, run: last.id, mode: D.native.modes[last.live ? 'live' : 'fixture'], capability: id(last.key), revision: last.revision, outcome: last.outcome, retained: n.runs.filter((/** @type {any} */ r) => !r.live).length, executed: n.runs.filter((/** @type {any} */ r) => r.live).length }
-    : contract === C.ruleResult ? { status: D.native.outcomes.extracted, capability: R(D).identity, revision: d.reading.revision, reading: ref(d.reading), native: d.reading.stays.length, unread: d.reading.unread.length }
+    : contract === C.ruleResult ? { status: got.status === 'READ' ? D.native.outcomes.extracted : UNREAD, capability: R(D).identity, revision: d.reading.revision, reading: ref(d.reading), native: d.reading.stays.length, unread: d.reading.unread.length }
     : contract === C.publicationResult ? { status: D.native.outcomes.published, capability: d.receipt.capability, version: d.receipt.version, revision: d.receipt.revision, receipt: ref(d.receipt), comparison: ref(d.comparison) }
     : contract === C.reuseResult ? { status: D.native.outcomes.reused, project: n.runs.at(-1).project, capability: id(n.runs.at(-1).key), revision: n.runs.at(-1).revision, runs: n.runs.filter((/** @type {any} */ r) => r.project === n.runs.at(-1).project).map((/** @type {any} */ r) => r.id), ordered: n.runs.filter((/** @type {any} */ r) => r.live && r.project === n.runs.at(-1).project).length }
     : d.results[contract];

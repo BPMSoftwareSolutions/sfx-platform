@@ -1,0 +1,1421 @@
+{
+  "$schema": "../../../../.sej.schema.json",
+  "file": "agent/js/read-native-rule.sej.json",
+  "feature": "agent/frontend/data/interface/read-native-rule.v1.feature",
+  "module": {
+    "sources": {
+      "read-native-rule": {
+        "id": "read-native-rule",
+        "intent": "A method is read branch by branch: a branch that answers an outcome becomes that outcome's condition in SEJ, named by the line it is on and the pointer it became. A branch the language's profile can't read is left where it is, at the exact columns it stops at, with the code that says why, and it is ",
+        "given": [
+          {
+            "name": "capability",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+              "maxLength": 250
+            }
+          },
+          {
+            "name": "file",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}$"
+            }
+          },
+          {
+            "name": "native",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "revision",
+            "type": "string",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "from",
+            "type": "integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "to",
+            "type": "integer",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "branches",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line",
+                  "outcome"
+                ],
+                "properties": {
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "pattern": "^/",
+                    "maxLength": 200
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "to": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "stays",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "name": "nothing",
+            "type": "array",
+            "schema": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "name": "asked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "read": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "branches"
+                  },
+                  "as": "b",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "b",
+                        "path": "pointer"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                },
+                "left": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "branches"
+                  },
+                  "as": "b",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "b",
+                        "path": "code"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  }
+                },
+                "loose": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "branches"
+                  },
+                  "as": "b",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "pointer"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "right": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "code"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    }
+                  }
+                },
+                "at": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "branches"
+                  },
+                  "as": "b",
+                  "value": {
+                    "op": "path",
+                    "from": "b",
+                    "path": "line"
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "read": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "read",
+                      "path": ""
+                    },
+                    "as": "b",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "line": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "line"
+                        },
+                        "pointer": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "pointer"
+                        }
+                      }
+                    }
+                  },
+                  "left": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "left",
+                      "path": ""
+                    },
+                    "as": "b",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "line": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "line"
+                        },
+                        "from": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "from"
+                        },
+                        "to": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "to"
+                        },
+                        "code": {
+                          "op": "path",
+                          "from": "b",
+                          "path": "code"
+                        }
+                      }
+                    }
+                  },
+                  "loose": {
+                    "op": "path",
+                    "from": "loose",
+                    "path": ""
+                  },
+                  "at": {
+                    "op": "path",
+                    "from": "at",
+                    "path": ""
+                  },
+                  "count": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "branches"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "checked",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "body": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "path",
+                      "path": "to"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "from"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 1
+                  }
+                },
+                "told": {
+                  "op": "add",
+                  "left": {
+                    "op": "add",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "branches"
+                      }
+                    },
+                    "right": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "stays"
+                      }
+                    }
+                  },
+                  "right": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "nothing"
+                    }
+                  }
+                },
+                "twice": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "asked.at"
+                  },
+                  "as": "l",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "path",
+                      "path": "stays"
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "l",
+                      "path": ""
+                    }
+                  }
+                },
+                "over": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "asked.at"
+                  },
+                  "as": "l",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "path",
+                      "path": "nothing"
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "l",
+                      "path": ""
+                    }
+                  }
+                },
+                "early": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "asked.at"
+                  },
+                  "as": "l",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "l",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "from"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "late": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "asked.at"
+                  },
+                  "as": "l",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "path": "to"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "l",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "vague": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "asked.left"
+                  },
+                  "as": "b",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "b",
+                        "path": "to"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "b",
+                        "path": "from"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "body": {
+                    "op": "path",
+                    "from": "body",
+                    "path": ""
+                  },
+                  "told": {
+                    "op": "path",
+                    "from": "told",
+                    "path": ""
+                  },
+                  "accounted": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "told",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "path",
+                      "from": "body",
+                      "path": ""
+                    }
+                  },
+                  "doubled": {
+                    "op": "add",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "twice",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "over",
+                        "path": ""
+                      }
+                    }
+                  },
+                  "outside": {
+                    "op": "add",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "early",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "from": "late",
+                        "path": ""
+                      }
+                    }
+                  },
+                  "vague": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "from": "vague",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "made",
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "asked.loose"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "APPROXIMATED"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "path": "checked.vague"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "APPROXIMATED"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "checked.accounted"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "UNACCOUNTED"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "path",
+                            "path": "checked.doubled"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "UNACCOUNTED"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "path",
+                              "path": "checked.outside"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 0
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "UNACCOUNTED"
+                          },
+                          "else": {
+                            "op": "if",
+                            "when": {
+                              "op": "greater-than",
+                              "left": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "path": "asked.left"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 0
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": "UNREAD"
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": "READ"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "path",
+                    "from": "status",
+                    "path": ""
+                  },
+                  "whole": {
+                    "op": "equals",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "asked.read"
+                      }
+                    },
+                    "right": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "branches"
+                      }
+                    }
+                  },
+                  "counted": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "asked.left"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "ended",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "native-rule-reading.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "made.status"
+                },
+                "file": {
+                  "op": "path",
+                  "path": "file"
+                },
+                "capability": {
+                  "op": "path",
+                  "path": "capability"
+                },
+                "native": {
+                  "op": "path",
+                  "path": "native"
+                },
+                "revision": {
+                  "op": "path",
+                  "path": "revision"
+                },
+                "read": {
+                  "op": "path",
+                  "path": "asked.read"
+                },
+                "unread": {
+                  "op": "path",
+                  "path": "asked.left"
+                },
+                "stays": {
+                  "op": "path",
+                  "path": "stays"
+                },
+                "counted": {
+                  "op": "path",
+                  "path": "made.counted"
+                },
+                "whole": {
+                  "op": "path",
+                  "path": "made.whole"
+                },
+                "told": {
+                  "op": "path",
+                  "path": "checked.told"
+                },
+                "lines": {
+                  "op": "path",
+                  "path": "checked.body"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "READ",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "READ"
+              }
+            }
+          },
+          {
+            "id": "UNREAD",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNREAD"
+              }
+            }
+          },
+          {
+            "id": "UNACCOUNTED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNACCOUNTED"
+              }
+            }
+          },
+          {
+            "id": "APPROXIMATED",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "made.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "APPROXIMATED"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "Packing read whole",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "file": "src/main/java/com/example/checkout/PackingRule.java",
+              "language": "java",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "from": 13,
+              "to": 19,
+              "branches": [
+                {
+                  "line": 16,
+                  "outcome": "SINGLE_ITEM",
+                  "pointer": "/outcomes/SINGLE_ITEM/when"
+                },
+                {
+                  "line": 17,
+                  "outcome": "MULTI_ITEM",
+                  "pointer": "/outcomes/MULTI_ITEM/when"
+                }
+              ],
+              "stays": [
+                15
+              ],
+              "nothing": [
+                14,
+                18
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READ",
+              "check": {
+                "status": "READ",
+                "counted": 0,
+                "whole": true,
+                "told": 5,
+                "lines": 5,
+                "unread": []
+              }
+            }
+          },
+          {
+            "label": "A rule of one branch",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "file": "src/main/java/com/example/checkout/PackingRule.java",
+              "language": "java",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "from": 13,
+              "to": 17,
+              "branches": [
+                {
+                  "line": 16,
+                  "outcome": "SINGLE_ITEM",
+                  "pointer": "/outcomes/SINGLE_ITEM/when"
+                }
+              ],
+              "stays": [
+                15
+              ],
+              "nothing": [
+                14
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READ",
+              "check": {
+                "status": "READ",
+                "counted": 0,
+                "whole": true,
+                "told": 3,
+                "lines": 3
+              }
+            }
+          },
+          {
+            "label": "The branch was rewritten",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "file": "src/main/java/com/example/checkout/PackingRule.java",
+              "language": "java",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "from": 13,
+              "to": 19,
+              "branches": [
+                {
+                  "line": 16,
+                  "outcome": "SINGLE_ITEM",
+                  "pointer": "/outcomes/SINGLE_ITEM/when"
+                },
+                {
+                  "line": 17,
+                  "outcome": "MULTI_ITEM",
+                  "pointer": "/outcomes/MULTI_ITEM/when"
+                }
+              ],
+              "stays": [
+                15
+              ],
+              "nothing": [
+                14,
+                18
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "READ",
+              "check": {
+                "status": "READ",
+                "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+                "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+                "read": [
+                  {
+                    "line": 16,
+                    "pointer": "/outcomes/SINGLE_ITEM/when"
+                  },
+                  {
+                    "line": 17,
+                    "pointer": "/outcomes/MULTI_ITEM/when"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "label": "The operator isn't in the profile",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "file": "src/main/java/com/example/checkout/PackingRule.java",
+              "language": "java",
+              "native": "8f97a48afd5862530f3f5068f792ae6fc9b12dc0c6035536e04d5cd9bb7dd5de",
+              "revision": "71e9e9a393b70569615bf31a8cf1940a0437b1fdc95fbc7f99c133bf09f5d128",
+              "from": 13,
+              "to": 19,
+              "branches": [
+                {
+                  "line": 16,
+                  "outcome": "SINGLE_ITEM",
+                  "pointer": "/outcomes/SINGLE_ITEM/when"
+                },
+                {
+                  "line": 17,
+                  "outcome": "MULTI_ITEM",
+                  "code": "unsupported",
+                  "from": 32,
+                  "to": 33
+                }
+              ],
+              "stays": [
+                15
+              ],
+              "nothing": [
+                14,
+                18
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNREAD",
+              "check": {
+                "status": "UNREAD",
+                "counted": 1,
+                "whole": false,
+                "told": 5,
+                "lines": 5,
+                "unread": [
+                  {
+                    "line": 17,
+                    "from": 32,
+                    "to": 33,
+                    "code": "unsupported"
+                  }
+                ],
+                "read": [
+                  {
+                    "line": 16,
+                    "pointer": "/outcomes/SINGLE_ITEM/when"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "label": "A statement was dropped",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "file": "src/main/java/com/example/checkout/PackingRule.java",
+              "language": "java",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "from": 13,
+              "to": 19,
+              "branches": [
+                {
+                  "line": 16,
+                  "outcome": "SINGLE_ITEM",
+                  "pointer": "/outcomes/SINGLE_ITEM/when"
+                },
+                {
+                  "line": 17,
+                  "outcome": "MULTI_ITEM",
+                  "pointer": "/outcomes/MULTI_ITEM/when"
+                }
+              ],
+              "stays": [],
+              "nothing": [
+                14,
+                18
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNACCOUNTED",
+              "check": {
+                "status": "UNACCOUNTED",
+                "told": 4,
+                "lines": 5,
+                "whole": true
+              }
+            }
+          },
+          {
+            "label": "The same line counted twice",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "file": "src/main/java/com/example/checkout/PackingRule.java",
+              "language": "java",
+              "native": "468b8d45dffeaa54ef174d935fae5034ebaac1618eed317e1ddb179dcdffcb83",
+              "revision": "9be5c4cce1d64ca4bb4990b3d3aa45eb427b85f1da88afaa88acddeca1ee6df5",
+              "from": 13,
+              "to": 20,
+              "branches": [
+                {
+                  "line": 16,
+                  "outcome": "SINGLE_ITEM",
+                  "pointer": "/outcomes/SINGLE_ITEM/when"
+                },
+                {
+                  "line": 17,
+                  "outcome": "MULTI_ITEM",
+                  "pointer": "/outcomes/MULTI_ITEM/when"
+                }
+              ],
+              "stays": [
+                15,
+                17
+              ],
+              "nothing": [
+                14,
+                18
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "UNACCOUNTED",
+              "check": {
+                "status": "UNACCOUNTED",
+                "told": 6,
+                "lines": 6
+              }
+            }
+          },
+          {
+            "label": "Unread with nowhere to go",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "file": "src/main/java/com/example/checkout/PackingRule.java",
+              "language": "java",
+              "native": "8f97a48afd5862530f3f5068f792ae6fc9b12dc0c6035536e04d5cd9bb7dd5de",
+              "revision": "71e9e9a393b70569615bf31a8cf1940a0437b1fdc95fbc7f99c133bf09f5d128",
+              "from": 13,
+              "to": 19,
+              "branches": [
+                {
+                  "line": 16,
+                  "outcome": "SINGLE_ITEM",
+                  "pointer": "/outcomes/SINGLE_ITEM/when"
+                },
+                {
+                  "line": 17,
+                  "outcome": "MULTI_ITEM"
+                }
+              ],
+              "stays": [
+                15
+              ],
+              "nothing": [
+                14,
+                18
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "APPROXIMATED",
+              "check": {
+                "status": "APPROXIMATED",
+                "whole": false,
+                "counted": 0
+              }
+            }
+          },
+          {
+            "label": "Read and refused at once",
+            "given": {
+              "capability": "checkout/choose-packing",
+              "file": "src/main/java/com/example/checkout/PackingRule.java",
+              "language": "java",
+              "native": "8f97a48afd5862530f3f5068f792ae6fc9b12dc0c6035536e04d5cd9bb7dd5de",
+              "revision": "71e9e9a393b70569615bf31a8cf1940a0437b1fdc95fbc7f99c133bf09f5d128",
+              "from": 13,
+              "to": 19,
+              "branches": [
+                {
+                  "line": 16,
+                  "outcome": "SINGLE_ITEM",
+                  "pointer": "/outcomes/SINGLE_ITEM/when"
+                },
+                {
+                  "line": 17,
+                  "outcome": "MULTI_ITEM",
+                  "pointer": "/outcomes/MULTI_ITEM/when",
+                  "code": "unsupported",
+                  "from": 32,
+                  "to": 33
+                }
+              ],
+              "stays": [
+                15
+              ],
+              "nothing": [
+                14,
+                18
+              ]
+            },
+            "answers": {},
+            "expect": {
+              "outcome": "APPROXIMATED",
+              "check": {
+                "status": "APPROXIMATED"
+              }
+            }
+          }
+        ],
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status",
+            "file",
+            "capability",
+            "native",
+            "revision",
+            "read",
+            "unread",
+            "stays",
+            "counted",
+            "whole",
+            "told",
+            "lines"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "native-rule-reading.v1"
+            },
+            "status": {
+              "enum": [
+                "READ",
+                "UNREAD",
+                "UNACCOUNTED",
+                "APPROXIMATED"
+              ]
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "The file that holds the method."
+            },
+            "capability": {
+              "type": "string",
+              "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+              "maxLength": 250,
+              "description": "The capability the rule is for."
+            },
+            "native": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The method this reading holds for, by digest."
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The circuit it became, by digest."
+            },
+            "read": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line",
+                  "pointer"
+                ],
+                "properties": {
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "pattern": "^/",
+                    "maxLength": 200
+                  }
+                }
+              },
+              "description": "Each branch read into a condition, at its line and pointer."
+            },
+            "unread": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line",
+                  "from",
+                  "to",
+                  "code"
+                ],
+                "properties": {
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "to": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                  }
+                }
+              },
+              "description": "Each branch left unread, at the exact columns it stops at, with why."
+            },
+            "stays": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "description": "Each line that stays in the method."
+            },
+            "counted": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many branches were left unread."
+            },
+            "whole": {
+              "type": "boolean",
+              "description": "Whether every branch was read."
+            },
+            "told": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many lines the reading told of."
+            },
+            "lines": {
+              "type": "integer",
+              "description": "How many lines there are between the method's first and its last."
+            }
+          }
+        }
+      }
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "read-native-rule": {
+          "says": "readNativeRule",
+          "source": "read-native-rule",
+          "given": {
+            "op": "path",
+            "from": "event",
+            "path": ""
+          },
+          "answer": "state",
+          "commit": ""
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "readNativeRule",
+      "out": {
+        "readNativeRule": "read-native-rule"
+      },
+      "construct": [
+        {
+          "port": "read-native-rule",
+          "type": "function",
+          "params": [
+            {
+              "name": "capability",
+              "mode": "value"
+            },
+            {
+              "name": "file",
+              "mode": "value"
+            },
+            {
+              "name": "language",
+              "mode": "value"
+            },
+            {
+              "name": "native",
+              "mode": "value"
+            },
+            {
+              "name": "revision",
+              "mode": "value"
+            },
+            {
+              "name": "from",
+              "mode": "value"
+            },
+            {
+              "name": "to",
+              "mode": "value"
+            },
+            {
+              "name": "branches",
+              "mode": "value"
+            },
+            {
+              "name": "stays",
+              "mode": "value"
+            },
+            {
+              "name": "nothing",
+              "mode": "value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

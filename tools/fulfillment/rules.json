@@ -113,6 +113,11 @@
       "says": "The client of one of the design's own native projects built, what the build is of worked out from its files, the binding and the capability it calls (consumer-bases.mjs, builderOf). No beat that holds a build ends a scene yet, so no unchanged case hands it across.",
       "crosses": []
     },
+    "extractor": {
+      "injects": ["design-state"],
+      "says": "A rule read out of the design's own method, the page handing the reader's branches, statements and blank lines to the circuit and taking the reading from it (consumer-bases.mjs, extractorOf). The starting state is the engineer still writing the method, with nothing read, so no unchanged case hands it across.",
+      "crosses": []
+    },
     "walker": {
       "injects": ["design-state"],
       "says": "One step of the design's own walkthrough made through the page's own hooks, the step held to walkthrough-step.v1 and the answer to walkthrough-observation.v1 (consumer-bases.mjs, walkerOf).",

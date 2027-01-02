@@ -2,21 +2,20 @@
  "$schema": "../../tools/fulfillment/contracts/evidence.schema.json",
  "plan": "project-code",
  "collected": {
-  "commit": "6620934a2c85f678f3ea85a5674c25fa6317eb6a",
+  "commit": "027b60cb68e27edd3fddc695266514a7ae0924b2",
   "changed": [
    "docs/features.md",
-   "docs/frontend-kernel/own-language.md",
-   "live-circuit/circuit/agent/frontend/contracts/interface/build-native-project-request.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/contracts/interface/native-build-reading.v1.schema.json",
-   "live-circuit/circuit/agent/frontend/data/interface/build-native-project.v1.contract.json",
-   "live-circuit/circuit/agent/frontend/data/interface/build-native-project.v1.feature",
-   "live-circuit/circuit/agent/js/build-native-project.sej.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/native-rule-reading.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/contracts/interface/read-native-rule-request.v1.schema.json",
+   "live-circuit/circuit/agent/frontend/data/interface/read-native-rule.v1.contract.json",
+   "live-circuit/circuit/agent/frontend/data/interface/read-native-rule.v1.feature",
    "live-circuit/circuit/agent/js/native.js",
+   "live-circuit/circuit/agent/js/read-native-rule.sej.json",
    "live-circuit/circuit/agent/registry.json",
    "live-circuit/circuit/web-assets.mjs",
    "tools/frontend-kernel/page/consumer-bases.mjs",
    "tools/frontend-kernel/page/contracts/consumer-fixtures.schema.json",
-   "tools/frontend-kernel/page/fixtures/consumers/build-native-project.json",
+   "tools/frontend-kernel/page/fixtures/consumers/read-native-rule.json",
    "tools/fulfillment/rules.json"
   ]
  },
@@ -247,6 +246,10 @@
      "sha256": "b62140f0ee0f0484214f924897c1f504000b973cb1784d727ac72171d142776b"
     },
     {
+     "path": "tools/frontend-kernel/page/fixtures/consumers/read-native-rule.json",
+     "sha256": "67b62f76f2514c2b59fdc09073771a48f4c657b4b58c336445e4025b516c8afd"
+    },
+    {
      "path": "tools/frontend-kernel/page/fixtures/consumers/record-walkthrough.json",
      "sha256": "36f33cc8487cdd151f83fe340a3f5d5694c21b97b7d1a6e399331afb28d53e8b"
     },
@@ -291,7 +294,7 @@
      "sha256": "4a6411ed30df7b35e83837eb7febf7a350ee765a97dd9fd6172fc08f21d7028c"
     }
    ],
-   "ok": 281,
+   "ok": 289,
    "failed": 0,
    "todo": 4
   }
@@ -1100,6 +1103,62 @@
    "consumer": "read-expression-into-sej",
    "clause": "/never/2",
    "id": "read-undeclared-provider",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-native-rule",
+   "clause": "/never/0",
+   "id": "rule-base",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-native-rule",
+   "clause": "/then/0",
+   "id": "rule-read",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-native-rule",
+   "clause": "/then/1",
+   "id": "rule-left-exactly",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-native-rule",
+   "clause": "/then/1",
+   "id": "rule-unread",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-native-rule",
+   "clause": "/then/2",
+   "id": "rule-accounted",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-native-rule",
+   "clause": "/never/0",
+   "id": "rule-unchanged",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-native-rule",
+   "clause": "/never/1",
+   "id": "rule-nothing-in-its-place",
+   "result": "ok"
+  },
+  {
+   "suite": "consumer-fixtures",
+   "consumer": "read-native-rule",
+   "clause": "/never/2",
+   "id": "rule-by-rule",
    "result": "ok"
   },
   {

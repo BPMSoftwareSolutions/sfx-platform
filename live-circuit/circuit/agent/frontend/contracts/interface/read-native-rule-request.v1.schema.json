@@ -1,0 +1,122 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/interface/read-native-rule-request.v1.json",
+ "title": "Say what was read of the engineer's method, and what is left of it: what is asked",
+ "description": "What is given when the method's branches are read into SEJ and every line of it accounted for.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "capability",
+  "file",
+  "language",
+  "native",
+  "revision",
+  "from",
+  "to",
+  "branches",
+  "stays",
+  "nothing"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "read-native-rule-request.v1"
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^([a-z][a-z0-9.-]*:)?[a-z][a-z0-9.-]*/[a-z][a-z0-9.-]*$",
+   "maxLength": 250,
+   "description": "The capability the rule is being read for, by its identity."
+  },
+  "file": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The file that holds the method, by its path in the project."
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "The language the method is written in."
+  },
+  "native": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The method as it stands, by digest."
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The circuit the reading became, by digest."
+  },
+  "from": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "The line the method opens on."
+  },
+  "to": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "The line it closes on."
+  },
+  "branches": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "line",
+     "outcome"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "pointer": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 200
+     },
+     "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+     },
+     "from": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "to": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "description": "Each branch of the method: the outcome it answers, and either the pointer it became or the exact range it stops at and why."
+  },
+  "stays": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "description": "Each line that decides nothing and stays in the method."
+  },
+  "nothing": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "description": "Each line the language counts as nothing at all: blank, a comment of its own, or the answer the method falls through to."
+  }
+ }
+}

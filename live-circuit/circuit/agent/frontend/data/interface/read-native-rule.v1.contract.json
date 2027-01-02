@@ -1,0 +1,70 @@
+{
+ "$schema": "frontend/contracts/interface-experience.schema.json",
+ "about": "A method is read branch by branch: a branch that answers an outcome becomes that outcome's condition in SEJ, named by the line it is on and the pointer it became. A branch the language's profile can't read is left where it is, at the exact columns it stops at, with the code that says why, and it is counted. Every other line of the method is either a statement that stays in it or nothing at all, and the two together with the branches account for every line between the method's first and its last. A branch that is neither read nor left at an exact range is an approximation, and there are none.",
+ "feature": "frontend/data/interface/read-native-rule.v1.feature",
+ "service": {
+  "id": "read-native-rule",
+  "title": "Say what was read of the engineer's method, and what is left of it",
+  "consumer": "An engineer turning a rule I wrote into a capability",
+  "goal": "I can see exactly what became SEJ, exactly what didn't, and that my method was left alone.",
+  "surface": "The code workspace of Project code, while the engineer extracts a rule from their own method or reads it again after an edit.",
+  "sides": [
+   {
+    "side": "micro-frontend",
+    "says": "The page works with Rule reader.",
+    "by": [
+     "read-native-rule"
+    ]
+   }
+  ],
+  "boundaries": "One logical service. It decides what the reading says, from what the reader found. It reads no file, rewrites no method and calls nothing: the branch texts, their pointers and their refusals are handed to it."
+ },
+ "consumers": [
+  {
+   "id": "read-native-rule",
+   "word": "Rule reader",
+   "kind": "module",
+   "side": "micro-frontend",
+   "consumes": [
+    "read-native-rule-request.v1"
+   ],
+   "produces": [
+    "native-rule-reading.v1"
+   ],
+   "serves": [
+    "extract-rule",
+    "rewrite-branch",
+    "find-unread",
+    "keep-native",
+    "count-twice",
+    "leave-nothing-behind"
+   ],
+   "given": [
+    "a method every branch of which the language's profile can read",
+    "a branch the engineer has written another way",
+    "a branch that uses something the language's profile doesn't name",
+    "a method with a line that is neither a branch, a statement that stays nor nothing at all",
+    "a line counted both as a branch and as a statement that stays",
+    "a branch left unread with no range to point at"
+   ],
+   "when": [
+    "the method's branches are read into SEJ and every line of it accounted for"
+   ],
+   "then": [
+    "Read the branches apart: the ones read into a condition, and the ones left at a range with why.",
+    "Account for every line between the method's first and its last, and say which is counted twice or not at all.",
+    "Say what the reading is: read whole, a branch left unread, a line unaccounted for, or an approximation.",
+    "Answer the reading, naming the method it holds for and the circuit it became."
+   ],
+   "never": [
+    "change the engineer's method",
+    "approximate what it can't read",
+    "call a model: it reads by rule"
+   ],
+   "proven": {
+    "by": "fixtures",
+    "says": "Each case is a run kept from the app, and circuits.test.mjs runs it again."
+   }
+  }
+ ]
+}

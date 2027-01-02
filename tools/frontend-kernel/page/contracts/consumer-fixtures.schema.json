@@ -28,7 +28,7 @@
         "label": { "type": "string", "minLength": 1, "maxLength": 200 },
         "clause": { "description": "A JSON pointer into the consumer's contract: the clause the fixture proves.", "type": "string", "pattern": "^/((given|when|then|never)/(0|[1-9][0-9]*)|proven)$" },
         "scene": { "$ref": "#/$defs/id" },
-        "subject": { "enum": ["turn", "runner", "debug", "inference", "wording", "reader", "kernel", "code", "coverage", "language", "layout", "assembly", "gherkin", "binding", "service", "opener", "builder", "walker", "admission", "recorder"] },
+        "subject": { "enum": ["turn", "runner", "debug", "inference", "wording", "reader", "kernel", "code", "coverage", "language", "layout", "assembly", "gherkin", "binding", "service", "opener", "builder", "extractor", "walker", "admission", "recorder"] },
         "change": { "$ref": "#/$defs/change" },
         "expect": { "description": "The scene outcome the change ends on, why a debugging session's last pause stopped, what the coverage verifier answers, the furthest document an edit answered before a decision (VERIFICATION_HOLDS, VERIFICATION_FAILS, DRAFT_CHANGED, DRAFT_UNCHANGED, DRAFT_REFUSED, PROJECTED), or the refusal code it throws.", "$ref": "#/$defs/code" },
         "reason": { "description": "The code a failure outcome carries, the refusal a thrown code names after its colon, or, for a debugging session, the code its breakpoint's condition was refused with, else why the run overlay stands nothing beside the paused step.", "$ref": "#/$defs/code" },
@@ -60,6 +60,7 @@
         { "if": { "properties": { "subject": { "const": "service" } } }, "then": { "properties": { "scene": { "enum": ["start", "integrate"] }, "change": { "propertyNames": { "enum": ["beat", "project", "files", "open", "follow"] } } } } },
         { "if": { "properties": { "subject": { "const": "opener" } } }, "then": { "properties": { "scene": { "const": "start" }, "change": { "propertyNames": { "enum": ["beat", "press"] } } } } },
         { "if": { "properties": { "subject": { "const": "builder" } } }, "then": { "properties": { "scene": { "enum": ["run", "reuse", "integrate"] }, "change": { "propertyNames": { "enum": ["beat", "press"] } } } } },
+        { "if": { "properties": { "subject": { "const": "extractor" } } }, "then": { "properties": { "scene": { "const": "contribute" }, "change": { "propertyNames": { "enum": ["beat", "press"] } } } } },
         { "if": { "properties": { "subject": { "const": "walker" } } }, "then": { "properties": { "scene": { "const": "direct" }, "change": { "propertyNames": { "enum": ["beat", "press"] } } } } },
         { "if": { "properties": { "subject": { "const": "admission" } } }, "then": { "properties": { "scene": { "const": "run" }, "change": { "propertyNames": { "enum": ["beat", "press"] } } } } },
         { "if": { "properties": { "subject": { "const": "recorder" } } }, "then": { "properties": { "scene": { "const": "record" }, "change": { "propertyNames": { "enum": ["beat", "press"] } } } } }
