@@ -84,7 +84,29 @@ To go back, select the earlier revision of `walk-a-page`:
   `PROVIDER_LANGUAGE_UNAVAILABLE`, in run `9289eb0c-94dd-1be8-e196-32c33395f2ee`. A declaration that calls a capability now also names
   each provider that capability needs, and asks it nothing. The rule is in the release, so every later caller gets it.
 
+- **The same release, made again with that rule, runs in one language.** All seven steps of the walk ran, and each step of it ran.
+
+## Live runs on staging
+
+Both were made in Maintenance on 2 January 2027, on the second release.
+
+| Asked | Ended | Run |
+| --- | --- | --- |
+| `ftp://example.test/` | `REFUSED`, as it should | `1cdbfc7e-5556-0bd1-ad6d-2b8633b63291` |
+| The public website, two presses | `UNAVAILABLE`. **It should be `WALKED`** | `052971c5-5d7a-9909-6c44-4965c1adf062` |
+
+The second never reached the browser. In each step the vault answered in about 8 ms and the browser's provider in about 4 ms, so nothing
+was asked of the network. The provider had no request to work on, which is what it sees when the vault opens nothing for
+`SFX_HOSTED_BROWSER`. The browser itself answers at its address. It had been asleep, and took 44 seconds to wake.
+
+The reference was sealed earlier that day, in run `44608984-4315-4aa2-c2d6-b9a8b750f5bd`, which ended `CREDENTIAL_STORED`. The run history
+doesn't say which host kept it. [Two hosts share that history](mongodb-invocation-2027-01-02.md#which-host), and each has its own sealed
+store.
+
+**The walk also doesn't say why it failed.** Its `why` is empty when the browser can't be reached, and the provider gives no code when the
+vault opens nothing. Both need a reason a person can act on.
+
 ## Not established yet
 
-- That the runtime kernel reaches the hosted browser, and that the sealed connection opens there.
+- That the sealed connection opens on staging, and that the runtime kernel reaches the hosted browser.
 - How the hosted browser opens a page that needs a sign-in. It starts signed out.
