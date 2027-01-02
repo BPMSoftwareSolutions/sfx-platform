@@ -1,0 +1,97 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/prepare-mongodb-revision-request.v1.json",
+ "title": "The pinned source, and what the estate binds it to.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "capabilityId",
+  "pinned",
+  "source",
+  "bound",
+  "stands"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "prepare-mongodb-revision-request.v1"
+  },
+  "capabilityId": {
+   "type": "string",
+   "pattern": "^[a-z][-a-z0-9]{0,72}$",
+   "description": "The capability."
+  },
+  "pinned": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The source declaration I pinned, by digest."
+  },
+  "source": {
+   "type": "object",
+   "required": [
+    "capabilities",
+    "gaps",
+    "files"
+   ],
+   "properties": {
+    "capabilities": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "gaps": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "files": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    }
+   },
+   "description": "What the estate answered when it was asked for the capability as SEJ."
+  },
+  "bound": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "provider",
+     "digest",
+     "operations"
+    ],
+    "properties": {
+     "provider": {
+      "type": "string",
+      "minLength": 1
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "operations": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   },
+   "description": "What the estate binds each operation to now, by provider."
+  },
+  "stands": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The candidate MongoDB holds now. Nothing for the first one."
+  }
+ }
+}

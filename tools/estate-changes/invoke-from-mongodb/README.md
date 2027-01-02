@@ -1,5 +1,9 @@
 # Invoke a capability whose declaration is resolved from MongoDB — 2 January 2027
 
+> **Superseded the same day.** The reason given below for `ADMISSION_INVALID` is wrong, and the runner is now built. See
+> [Run a capability from its MongoDB revision](../../../docs/maintenance/mongodb-invocation-2027-01-02.md).
+> [check-locally.mjs](check-locally.mjs) repeats its local evidence. What follows is the history of the two probes.
+
 Two declarations that answer one question: can a declared capability execute an
 authority graph handed to it as data, rather than one read from the estate
 database? The [migration record](../../../docs/maintenance/mongodb-migration-2027-01-01.md)
@@ -51,10 +55,8 @@ the declaration: the same three operations with the graph-execution port
 replaced by a transformation that answers `{"ok": true}`. If this one is
 admitted and runs, the port is the only difference between them.
 
-Its declaration was submitted as run
-`3de678e3-60fb-eb0c-9c09-f5d5ba7f6703` and the client's session expired before
-the receipt was read, so **its disposition is unread**. Read that run before
-treating it as evidence:
+It runs: run `36b0a0b0-9cc0-4372-afd0-feaaa83a317b` answered `{"ok": true}`. Its
+declaration was submitted as run `3de678e3-60fb-eb0c-9c09-f5d5ba7f6703`:
 
 ```
 sfx-api run 3de678e3-60fb-eb0c-9c09-f5d5ba7f6703 --json

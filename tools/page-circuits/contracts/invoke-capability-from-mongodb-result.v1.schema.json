@@ -1,0 +1,196 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/invoke-capability-from-mongodb-result.v1.json",
+ "title": "The capability’s own answer, and the revision that gave it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "capabilityId",
+  "revision",
+  "lacks",
+  "run",
+  "outcome"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "invoke-capability-from-mongodb-result.v1"
+  },
+  "status": {
+   "enum": [
+    "RAN",
+    "NOT_SELECTED",
+    "DAMAGED",
+    "UNRESOLVED",
+    "NOT_FINISHED",
+    "REFUSED",
+    "UNAVAILABLE"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "capabilityId": {
+   "type": "string"
+  },
+  "revision": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The revision MongoDB named.",
+   "additionalProperties": false,
+   "required": [
+    "project",
+    "branch",
+    "version",
+    "manifest",
+    "generation",
+    "at",
+    "source",
+    "declaration",
+    "bindings"
+   ],
+   "properties": {
+    "project": {
+     "type": "string"
+    },
+    "branch": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    },
+    "manifest": {
+     "type": "string"
+    },
+    "generation": {
+     "type": "integer"
+    },
+    "at": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The source declaration it was written from."
+    },
+    "declaration": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "bindings": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "lacks": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Each provider the declaration needs and its bindings don't give."
+  },
+  "run": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "How it ran.",
+   "additionalProperties": false,
+   "required": [
+    "graph",
+    "path",
+    "disposition",
+    "ended",
+    "steps",
+    "scenarios",
+    "providers"
+   ],
+   "properties": {
+    "graph": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    },
+    "disposition": {
+     "type": "string"
+    },
+    "ended": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "steps": {
+     "type": "integer"
+    },
+    "scenarios": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "scenario",
+       "rule",
+       "ended",
+       "contract",
+       "digest"
+      ],
+      "properties": {
+       "scenario": {
+        "type": "string"
+       },
+       "rule": {
+        "type": "string"
+       },
+       "ended": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "contract": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "digest": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
+    },
+    "providers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "outcome": {
+   "description": "The capability's own answer, exactly."
+  }
+ }
+}

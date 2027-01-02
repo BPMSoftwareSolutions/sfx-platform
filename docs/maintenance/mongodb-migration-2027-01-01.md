@@ -211,6 +211,9 @@ with it.
 
 ## Declaring a runner, and what refuses it
 
+> **Corrected on 2 January.** The reason given here is wrong. The same probe was later admitted and ran, and stopped on a
+> missing provider rule. See [Run a capability from its MongoDB revision](mongodb-invocation-2027-01-02.md#what-was-in-the-way).
+
 `tools/estate-changes/invoke-from-mongodb/probe-graph-runner.capability`
 declares the smallest capability that could execute such a graph: admit a
 request naming one, hand it to a port, answer what came back. Its middle
@@ -244,6 +247,8 @@ every converted capability executes, so it belongs to the governing process
 rather than to this record.
 
 ## What is still untested
+
+> What has been built and proved since is in [the 2 January record](mongodb-invocation-2027-01-02.md).
 
 Execution from MongoDB, for the reason above. With it, publication and
 activation of the migrated revision in MongoDB, withdrawal of the first
@@ -293,7 +298,8 @@ capability provider keep that key, because the scaffold already wrote it.
 5. **`mongodb-document-store` admits only `keep` and `read`** in `operation`.
    There is no caller operation to ask it who it thinks is asking, so an
    engineer reads the principal in the SQL workspace instead.
-6. **`sda-semantic-execution-graph-execution-port.v1` has no declared platform
+6. *Corrected on 2 January; see the note above.*
+   **`sda-semantic-execution-graph-execution-port.v1` has no declared platform
    mechanic**, so a capability that binds it is declared and then refuses every
    run with `ADMISSION_INVALID`. Evidenced by `probe-graph-runner` above: the
    estate committed the declaration and Maintenance lists only the two

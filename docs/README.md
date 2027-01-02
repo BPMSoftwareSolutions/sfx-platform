@@ -83,6 +83,8 @@ Choose the estate capability workflow by what the caller needs.
   throwaway drivers it replaces, and each step up to 1 January 2027.
 - [Migrate an estate capability to MongoDB](maintenance/mongodb-migration-2027-01-01.md) records the
   reusable migrator, the digests a live run reconciles against the pilot, and what stops the keep.
+- [Run a capability from its MongoDB revision](maintenance/mongodb-invocation-2027-01-02.md) says what runs it, what
+  is proved on a local MongoDB, and what staging still needs.
 - [The language service, declared in the estate](maintenance/resolve-language-service-2027-01-02.md)
   records the two governed changes behind it, why an outcome's meaning is not its position in a
   contract's enum, and the refusal its first run answers.

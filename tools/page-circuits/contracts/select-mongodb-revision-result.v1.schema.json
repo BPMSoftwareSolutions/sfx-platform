@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/select-mongodb-revision-result.v1.json",
+ "title": "The request that moves the selection, or what holds it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "code",
+  "capabilityId",
+  "does",
+  "from",
+  "to",
+  "cases",
+  "keep"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "select-mongodb-revision-result.v1"
+  },
+  "status": {
+   "enum": [
+    "READY",
+    "HELD"
+   ]
+  },
+  "code": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "capabilityId": {
+   "type": "string"
+  },
+  "does": {
+   "enum": [
+    "select",
+    "restore",
+    "withdraw"
+   ]
+  },
+  "from": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The selection it moves from."
+  },
+  "to": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The revision it moves to.",
+   "additionalProperties": false,
+   "required": [
+    "version",
+    "manifest"
+   ],
+   "properties": {
+    "version": {
+     "type": "string"
+    },
+    "manifest": {
+     "type": "string"
+    }
+   }
+  },
+  "cases": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fixture",
+     "source",
+     "target",
+     "code"
+    ],
+    "properties": {
+     "fixture": {
+      "type": "string"
+     },
+     "source": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The run on the source."
+     },
+     "target": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The run on the candidate."
+     },
+     "code": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "What holds it. Nothing when both answers are the same."
+     }
+    }
+   }
+  },
+  "keep": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The request that moves the selection."
+  }
+ }
+}

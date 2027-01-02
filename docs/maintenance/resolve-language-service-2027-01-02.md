@@ -80,6 +80,10 @@ written from the feature by the same rule, and the check holds them to it.
 
 ## Its first run is refused
 
+> **Later the same day the refusal had cleared.** Run `6edba296-136d-421d-807f-027d12e60b30` was admitted, and stopped with
+> `OVERLAY_BINDING_MISSING: 'matches-all'`: the estate binds no provider to that operation. Why the refusal cleared is not
+> established.
+
 Every request sent to the declared capability is refused before a run is admitted:
 
 ```

@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/invoke-capability-from-mongodb-request.v1.json",
+ "title": "The capability, which revision, and what it is given.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "capabilityId",
+  "stands",
+  "given"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "invoke-capability-from-mongodb-request.v1"
+  },
+  "capabilityId": {
+   "type": "string",
+   "pattern": "^[a-z][-a-z0-9]{0,72}$",
+   "description": "The capability."
+  },
+  "stands": {
+   "type": "string",
+   "enum": [
+    "selected",
+    "candidate"
+   ],
+   "description": "Whether I run the revision that is selected, or try the candidate."
+  },
+  "given": {
+   "type": "object",
+   "description": "What the capability is given."
+  }
+ }
+}

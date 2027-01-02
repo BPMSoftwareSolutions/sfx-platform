@@ -1,0 +1,108 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/prepare-mongodb-revision-result.v1.json",
+ "title": "The request that keeps the candidate, or what holds it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "status",
+  "capabilityId",
+  "project",
+  "pinned",
+  "selected",
+  "lacks",
+  "rebound",
+  "related",
+  "keep"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "prepare-mongodb-revision-result.v1"
+  },
+  "status": {
+   "enum": [
+    "READY",
+    "HELD"
+   ]
+  },
+  "capabilityId": {
+   "type": "string"
+  },
+  "project": {
+   "type": "string",
+   "description": "Where MongoDB keeps the capability's revisions."
+  },
+  "pinned": {
+   "type": "string"
+  },
+  "selected": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The declaration the estate answered with."
+  },
+  "lacks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "code",
+     "says"
+    ],
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "says": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "Each thing that holds it back."
+  },
+  "rebound": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "operation",
+     "from",
+     "to"
+    ],
+    "properties": {
+     "operation": {
+      "type": "string"
+     },
+     "from": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "to": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "Each operation the revision binds to another provider than the source does."
+  },
+  "related": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Each relationship worked out from the declaration and the fixtures."
+  },
+  "keep": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The request that keeps the candidate."
+  }
+ }
+}

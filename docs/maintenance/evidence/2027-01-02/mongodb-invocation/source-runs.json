@@ -1,0 +1,170 @@
+{
+ "about": "The pilot run on the source estate on staging, 2 January 2027, once for each of its fixtures. Each outcome is what the run answered.",
+ "capability": "sidefx:capabilities/adapt-job-market-intelligence-evidence",
+ "endpoint": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+ "runs": [
+  {
+   "fixture": "missing-window-held",
+   "run": "46067900-e6de-4424-88ff-dcc6975ca991",
+   "input": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "sidefx-jmi-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:cf1bdb204ee933f79681d44225b59f8da4456c2c739741b26dd36a86ee87e67e",
+    "jmiRecordRef": "features/public-job-market-observation.feature",
+    "jmiRecordType": "public-job-market-observation-state.v1",
+    "observedWindow": ""
+   },
+   "outcome": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "sidefx-jmi-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:cf1bdb204ee933f79681d44225b59f8da4456c2c739741b26dd36a86ee87e67e",
+    "jmiRecordRef": "features/public-job-market-observation.feature",
+    "jmiRecordType": "public-job-market-observation-state.v1",
+    "observedWindow": "",
+    "adaptationDisposition": "ADAPTATION_HELD",
+    "findingCodes": [
+     "OBSERVATION_WINDOW_ABSENT"
+    ],
+    "adapterReceiptDigest": "sha256:6b21b7539d66d55c197cb836a89c652cb8ef2f4cda83e971dd78b83f943ce501",
+    "recordBindingResult": {
+     "bound": true
+    },
+    "typeAdmissionResult": {
+     "admitted": true
+    }
+   }
+  },
+  {
+   "fixture": "real-jmi-signal-record-adapted",
+   "run": "89be38b7-79d3-4ac7-9bba-4825704ef00e",
+   "input": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "sidefx-jmi-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:40c49cfd3fe8f4b201a7742d867db97ac270214d593372c8b19d15c15b4cc141",
+    "jmiRecordRef": "features/resolve-market-signals.feature",
+    "jmiRecordType": "job-market-intelligence-state.v1",
+    "observedWindow": "2026-01-01/2026-08-18"
+   },
+   "outcome": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "sidefx-jmi-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:40c49cfd3fe8f4b201a7742d867db97ac270214d593372c8b19d15c15b4cc141",
+    "jmiRecordRef": "features/resolve-market-signals.feature",
+    "jmiRecordType": "job-market-intelligence-state.v1",
+    "observedWindow": "2026-01-01/2026-08-18",
+    "adaptationDisposition": "ADAPTED_EVIDENCE_BINDING",
+    "findingCodes": [],
+    "adapterReceiptDigest": "sha256:1778c6cea17361c878efa00a01bcf2ac500fe31784ab710c08b64e54d3612111",
+    "recordBindingResult": {
+     "bound": true
+    },
+    "typeAdmissionResult": {
+     "admitted": true
+    }
+   }
+  },
+  {
+   "fixture": "unadmitted-authority-held",
+   "run": "e2bbeff0-44ab-448d-bf98-bdce5c95f383",
+   "input": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "unknown-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:e0f70104aeb3fa01f36fbaf22364a64ecc2fc255d8db95796bc6bfdfce842dfd",
+    "jmiRecordRef": "features/detect-established-market-patterns.feature",
+    "jmiRecordType": "job-market-intelligence-state.v1",
+    "observedWindow": "2026-01-01/2026-08-18"
+   },
+   "outcome": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "unknown-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:e0f70104aeb3fa01f36fbaf22364a64ecc2fc255d8db95796bc6bfdfce842dfd",
+    "jmiRecordRef": "features/detect-established-market-patterns.feature",
+    "jmiRecordType": "job-market-intelligence-state.v1",
+    "observedWindow": "2026-01-01/2026-08-18",
+    "adaptationDisposition": "ADAPTATION_HELD",
+    "findingCodes": [
+     "ADAPTER_AUTHORITY_UNADMITTED"
+    ],
+    "adapterReceiptDigest": "sha256:c9c975db28373605eab3f743d135ebb7ce975e749d2c0208aca210e94acd4354",
+    "recordBindingResult": {
+     "bound": true
+    },
+    "typeAdmissionResult": {
+     "admitted": false
+    }
+   }
+  },
+  {
+   "fixture": "unadmitted-type-held",
+   "run": "c9bad199-865d-4512-b1b9-e35d40331666",
+   "input": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "sidefx-jmi-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:e593929a9fdacaa6eb6e2d78686a01872c11587314749e7c5247849bc8eddc77",
+    "jmiRecordRef": "features/job-market-intelligence.feature",
+    "jmiRecordType": "unknown-jmi-record.v9",
+    "observedWindow": "2026-01-01/2026-08-18"
+   },
+   "outcome": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "sidefx-jmi-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:e593929a9fdacaa6eb6e2d78686a01872c11587314749e7c5247849bc8eddc77",
+    "jmiRecordRef": "features/job-market-intelligence.feature",
+    "jmiRecordType": "unknown-jmi-record.v9",
+    "observedWindow": "2026-01-01/2026-08-18",
+    "adaptationDisposition": "ADAPTATION_HELD",
+    "findingCodes": [
+     "JMI_RECORD_TYPE_UNADMITTED"
+    ],
+    "adapterReceiptDigest": "sha256:1ebfb5a52d651fcf97b218fb2f79c602c524da46bf279f141a21c7b17d66caac",
+    "recordBindingResult": {
+     "bound": true
+    },
+    "typeAdmissionResult": {
+     "admitted": false
+    }
+   }
+  },
+  {
+   "fixture": "unbound-record-held",
+   "run": "506e3b5e-133d-4427-8413-255d109b7757",
+   "input": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "sidefx-jmi-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:cf1bdb204ee933f79681d44225b59f8da4456c2c739741b26dd36a86ee87e67e",
+    "jmiRecordRef": "",
+    "jmiRecordType": "job-market-intelligence-state.v1",
+    "observedWindow": "2026-01-01/2026-08-18"
+   },
+   "outcome": {
+    "adapterAuthorityDigest": "sha256:3a4fb77d237ae56da1c6762ba4387403c35224980d3995907fd87443b0d82de1",
+    "adapterAuthorityId": "sidefx-jmi-adapter-authority.v1",
+    "contractId": "job-market-intelligence-adapter-record.v1",
+    "jmiRecordDigest": "sha256:cf1bdb204ee933f79681d44225b59f8da4456c2c739741b26dd36a86ee87e67e",
+    "jmiRecordRef": "",
+    "jmiRecordType": "job-market-intelligence-state.v1",
+    "observedWindow": "2026-01-01/2026-08-18",
+    "adaptationDisposition": "ADAPTATION_HELD",
+    "findingCodes": [
+     "JMI_RECORD_UNBOUND"
+    ],
+    "adapterReceiptDigest": "sha256:a638db82897a7d4d6d4dfa2c5a34117e2dcf142ea77229ac5552b325c940e93f",
+    "recordBindingResult": {
+     "bound": false
+    },
+    "typeAdmissionResult": {
+     "admitted": true
+    }
+   }
+  }
+ ]
+}

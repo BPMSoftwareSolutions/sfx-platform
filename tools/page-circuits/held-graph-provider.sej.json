@@ -1,0 +1,1002 @@
+{
+ "$schema": "../../.sej.schema.json",
+ "file": "tools/page-circuits/held-graph-provider.sej.json",
+ "feature": "tools/page-circuits/features/held-graph-provider.feature",
+ "module": {
+  "sources": {
+   "held-graph-provider": {
+    "id": "held-graph-provider",
+    "intent": "The provider is handed a declaration and the bindings it names. The runtime kernel compiles it and runs it, and the provider says what came back. It opens no database, file or connection, and takes no credential. A declaration can reach only the kernel's in-memory provider. Any other provider it nam",
+    "given": [
+     {"name":"dependencyDigest","type":"string","schema":{"type":"string","pattern":"^([0-9a-f]{64})?$"}},
+     {"name":"providerDigest","type":"string","schema":{"type":"string","pattern":"^([0-9a-f]{64})?$"}},
+     {"name":"replaces","type":"string, null","schema":{"type":["string","null"],"pattern":"^[0-9a-f]{64}$"}}
+    ],
+    "steps": [
+     {
+      "name": "prepared",
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "pid": {"op":"literal","value":"sfx-held-graph-run"},
+        "port": {"op":"literal","value":"sfx-held-graph-run-port.v1"},
+        "opid": {"op":"literal","value":"run_held_graph"},
+        "classification": {"op":"literal","value":"observation"},
+        "description": {"op":"literal","value":"Compile a declaration handed to it with the runtime kernel, run it with the bindings it was handed, and say what came back"},
+        "promise": {"op":"literal","value":"The declaration runs exactly as it was held, and reaches nothing but the kernel's in-memory provider"},
+        "source": {
+         "op": "object",
+         "fields": {
+          "package": {"op":"literal","value":"scenario-kernel"},
+          "version": {"op":"literal","value":"the runtime kernel that runs it"},
+          "compiler": {"op":"literal","value":"scenario_kernel.adapters.semantic_execution_graph_compilation_provider"},
+          "executor": {"op":"literal","value":"scenario_kernel.adapters.semantic_execution_graph_execution_provider"},
+          "reaches": {"op":"array","items":[{"op":"literal","value":"sda-semantic-value-graph-provider.v1"}]}
+         }
+        },
+        "reach": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "providerProfileId": {"op":"literal","value":"sda-semantic-value-graph-provider.v1"},
+            "language": {"op":"literal","value":"python"},
+            "module": {"op":"literal","value":"scenario_kernel.adapters.semantic_execution_graph_mechanic_provider"},
+            "export": {"op":"literal","value":"create_mechanic_provider"},
+            "factory": {"op":"literal","value":true}
+           }
+          }
+         ]
+        },
+        "params": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {"name":{"op":"literal","value":"run"},"source":{"op":"literal","value":"input"},"path":{"op":"literal","value":"request.run"}}
+          },
+          {
+           "op": "object",
+           "fields": {"name":{"op":"literal","value":"bindings"},"source":{"op":"literal","value":"input"},"path":{"op":"literal","value":"request.bindings"}}
+          },
+          {"op":"object","fields":{"name":{"op":"literal","value":"state"},"source":{"op":"literal","value":"input"},"path":{"op":"literal","value":"state"}}}
+         ]
+        },
+        "result": {"op":"object","fields":{"from":{"op":"literal","value":"value"}}},
+        "module": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"builtins"},
+            "invocation": {"op":"literal","value":"import_module"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"builtins"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"compiler"},
+            "invocation": {"op":"literal","value":"import_module"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"path","from":"source","path":"compiler"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"executor"},
+            "invocation": {"op":"literal","value":"import_module"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"path","from":"source","path":"executor"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"operator"},
+            "invocation": {"op":"literal","value":"import_module"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"operator"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"itertools"},
+            "invocation": {"op":"literal","value":"import_module"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"itertools"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"functools"},
+            "invocation": {"op":"literal","value":"import_module"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"functools"}}}]}
+           }
+          }
+         ]
+        },
+        "table": {
+         "op": "object",
+         "fields": {
+          "op": {"op":"literal","value":"array"},
+          "items": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "op": {"op":"literal","value":"array"},
+              "items": {
+               "op": "array",
+               "items": [
+                {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"overlayBindings"}}},
+                {
+                 "op": "object",
+                 "fields": {"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"bindings"}}
+                }
+               ]
+              }
+             }
+            },
+            {
+             "op": "object",
+             "fields": {
+              "op": {"op":"literal","value":"array"},
+              "items": {
+               "op": "array",
+               "items": [
+                {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"providers"}}},
+                {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"path","from":"reach","path":""}}}
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        "says": {
+         "op": "map",
+         "from": {
+          "op": "array",
+          "items": [
+           {"op":"object","fields":{"name":{"op":"literal","value":"answered"},"at":{"op":"literal","value":"answered"}}},
+           {"op":"object","fields":{"name":{"op":"literal","value":"digest"},"at":{"op":"literal","value":"plans.0.canonicalGraphDigest"}}},
+           {"op":"object","fields":{"name":{"op":"literal","value":"disposition"},"at":{"op":"literal","value":"ran.0.disposition"}}},
+           {"op":"object","fields":{"name":{"op":"literal","value":"variant"},"at":{"op":"literal","value":"ran.0.outcomeVariant"}}},
+           {"op":"object","fields":{"name":{"op":"literal","value":"outcome"},"at":{"op":"literal","value":"ran.0.outcome"}}},
+           {"op":"object","fields":{"name":{"op":"literal","value":"path"},"at":{"op":"literal","value":"ran.0.observedPathDigest"}}},
+           {"op":"object","fields":{"name":{"op":"literal","value":"scenarios"},"at":{"op":"literal","value":"scenarios"}}},
+           {"op":"object","fields":{"name":{"op":"literal","value":"steps"},"at":{"op":"literal","value":"steps"}}},
+           {"op":"object","fields":{"name":{"op":"literal","value":"state"},"at":{"op":"literal","value":"state"}}}
+          ]
+         },
+         "as": "s",
+         "value": {
+          "op": "object",
+          "fields": {
+           "op": {"op":"literal","value":"array"},
+           "items": {
+            "op": "array",
+            "items": [
+             {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"path","from":"s","path":"name"}}},
+             {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"path","from":"s","path":"at"}}}
+            ]
+           }
+          }
+         }
+        },
+        "only": {
+         "op": "object",
+         "fields": {
+          "op": {"op":"literal","value":"array"},
+          "items": {
+           "op": "array",
+           "items": [{"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"run"}}}]
+          }
+         }
+        },
+        "methods": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"asked"},
+            "invocation": {"op":"literal","value":"builtins.filter"},
+            "arguments": {
+             "op": "array",
+             "items": [{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":null}}},{"op":"path","from":"only","path":""}]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"compile"},
+            "invocation": {"op":"literal","value":"functools.partial"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {
+               "op": "object",
+               "fields": {
+                "op": {"op":"literal","value":"path"},
+                "from": {"op":"literal","value":"scope"},
+                "path": {"op":"literal","value":"compiler.compile_semantic_execution_graph"}
+               }
+              },
+              {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"object","fields":{}}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"compiled"},
+            "invocation": {"op":"literal","value":"builtins.map"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"compile"}}},
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"asked"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"plans"},
+            "invocation": {"op":"literal","value":"builtins.list"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"compiled"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"allowed"},
+            "invocation": {"op":"literal","value":"builtins.dict"},
+            "arguments": {"op":"array","items":[{"op":"path","from":"table","path":""}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"execute"},
+            "invocation": {"op":"literal","value":"functools.partial"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {
+               "op": "object",
+               "fields": {
+                "op": {"op":"literal","value":"path"},
+                "from": {"op":"literal","value":"scope"},
+                "path": {"op":"literal","value":"executor.execute_semantic_execution_graph"}
+               }
+              },
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"allowed"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"executed"},
+            "invocation": {"op":"literal","value":"builtins.map"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"execute"}}},
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"plans"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"ran"},
+            "invocation": {"op":"literal","value":"builtins.list"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"executed"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"answered"},
+            "invocation": {"op":"literal","value":"builtins.bool"},
+            "arguments": {
+             "op": "array",
+             "items": [{"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"ran"}}}]
+            }
+           }
+          }
+         ]
+        },
+        "visits": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"testimony"},
+            "invocation": {"op":"literal","value":"operator.itemgetter"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"cellTestimony"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"testified"},
+            "invocation": {"op":"literal","value":"builtins.map"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {
+               "op": "object",
+               "fields": {"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"testimony"}}
+              },
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"ran"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"joined"},
+            "invocation": {"op":"literal","value":"itertools.chain.from_iterable"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {
+               "op": "object",
+               "fields": {"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"testified"}}
+              }
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"cells"},
+            "invocation": {"op":"literal","value":"builtins.list"},
+            "arguments": {
+             "op": "array",
+             "items": [{"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"joined"}}}]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"steps"},
+            "invocation": {"op":"literal","value":"builtins.len"},
+            "arguments": {
+             "op": "array",
+             "items": [{"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"cells"}}}]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"altitude"},
+            "invocation": {"op":"literal","value":"operator.itemgetter"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"cellAltitude"}}}]}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"altitudes"},
+            "invocation": {"op":"literal","value":"builtins.map"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"altitude"}}},
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"cells"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"scenario"},
+            "invocation": {"op":"literal","value":"builtins.getattr"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"scenario"}}},
+              {"op":"object","fields":{"op":{"op":"literal","value":"literal"},"value":{"op":"literal","value":"__eq__"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"chosen"},
+            "invocation": {"op":"literal","value":"builtins.map"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"scenario"}}},
+              {
+               "op": "object",
+               "fields": {"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"altitudes"}}
+              }
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"visited"},
+            "invocation": {"op":"literal","value":"itertools.compress"},
+            "arguments": {
+             "op": "array",
+             "items": [
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"cells"}}},
+              {"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"chosen"}}}
+             ]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"scenarios"},
+            "invocation": {"op":"literal","value":"builtins.list"},
+            "arguments": {
+             "op": "array",
+             "items": [{"op":"object","fields":{"op":{"op":"literal","value":"path"},"from":{"op":"literal","value":"scope"},"path":{"op":"literal","value":"visited"}}}]
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "bind": {"op":"literal","value":"value"},
+            "invocation": {"op":"literal","value":"builtins.dict"},
+            "arguments": {"op":"array","items":[{"op":"object","fields":{"op":{"op":"literal","value":"array"},"items":{"op":"path","from":"says","path":""}}}]}
+           }
+          }
+         ]
+        },
+        "program": {
+         "op": "flat-map",
+         "from": {"op":"array","items":[{"op":"path","from":"module","path":""},{"op":"path","from":"methods","path":""},{"op":"path","from":"visits","path":""}]},
+         "as": "part",
+         "value": {"op":"path","from":"part","path":""}
+        },
+        "operationEntry": {
+         "op": "object",
+         "fields": {
+          "operationId": {"op":"path","from":"opid","path":""},
+          "parameters": {"op":"path","from":"params","path":""},
+          "result": {"op":"path","from":"result","path":""},
+          "program": {"op":"path","from":"program","path":""}
+         }
+        },
+        "profile": {
+         "op": "object",
+         "fields": {
+          "providerProfileId": {"op":"path","from":"pid","path":""},
+          "language": {"op":"literal","value":"python"},
+          "providerModule": {"op":"literal","value":"importlib"},
+          "providerExport": {"op":"literal","value":"import_module"},
+          "effectClassification": {"op":"path","from":"classification","path":""},
+          "operations": {"op":"array","items":[{"op":"path","from":"operationEntry","path":""}]}
+         }
+        },
+        "ports": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {"id":{"op":"path","from":"port","path":""},"op":{"op":"path","from":"opid","path":""},"provider":{"op":"path","from":"pid","path":""}}
+          }
+         ]
+        },
+        "entries": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {"port":{"op":"path","from":"port","path":""},"language":{"op":"literal","value":"python"},"entry":{"op":"path","from":"profile","path":""}}
+          }
+         ]
+        },
+        "levels": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"dependency"},
+            "inputs": {"op":"object","fields":{"kind":{"op":"literal","value":"library"},"source":{"op":"path","from":"source","path":""}}}
+           }
+          },
+          {"op":"object","fields":{"id":{"op":"literal","value":"mechanic"},"inputs":{"op":"object","fields":{"ports":{"op":"path","from":"ports","path":""}}}}},
+          {
+           "op": "object",
+           "fields": {"id":{"op":"literal","value":"entries"},"inputs":{"op":"object","fields":{"entries":{"op":"path","from":"entries","path":""}}}}
+          },
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"identity"},
+            "inputs": {"op":"object","fields":{"name":{"op":"path","from":"description","path":""},"kind":{"op":"literal","value":"library"}}}
+           }
+          },
+          {"op":"object","fields":{"id":{"op":"literal","value":"role"},"inputs":{"op":"object","fields":{"kind":{"op":"literal","value":"library"}}}}},
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"registry"},
+            "inputs": {"op":"object","fields":{"entries":{"op":"path","from":"entries","path":""},"ports":{"op":"path","from":"ports","path":""}}}
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"ports"},
+            "inputs": {
+             "op": "object",
+             "fields": {
+              "ports": {"op":"path","from":"ports","path":""},
+              "credential": {"op":"literal","value":null},
+              "settings": {"op":"object","fields":{"reaches":{"op":"path","from":"source","path":"reaches"}}}
+             }
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "id": {"op":"literal","value":"slots"},
+            "inputs": {"op":"object","fields":{"circuits":{"op":"array","items":[{"op":"literal","value":"invoke-capability-from-mongodb"}]}}}
+           }
+          }
+         ]
+        },
+        "ref": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sidefx:dependencies/"},{"op":"path","from":"pid","path":""}]}},
+        "proof": {"op":"literal","value":"sidefx:capabilities/invoke-capability-from-mongodb"},
+        "dpin": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sha256:"},{"op":"path","path":"dependencyDigest"}]}},
+        "ppin": {"op":"join","value":{"op":"array","items":[{"op":"literal","value":"sha256:"},{"op":"path","path":"providerDigest"}]}},
+        "profilePin": {
+         "op": "join",
+         "value": {
+          "op": "array",
+          "items": [
+           {"op":"literal","value":"sha256:"},
+           {"op":"sha256","value":{"op":"json-stringify","value":{"op":"array","items":[{"op":"path","from":"profile","path":""}]}}}
+          ]
+         }
+        },
+        "dependency": {
+         "op": "object",
+         "fields": {
+          "dependencyId": {"op":"path","from":"pid","path":""},
+          "meaning": {"op":"path","from":"description","path":""},
+          "objectGraphClosure": {"op":"literal","value":"object-graph.v1"},
+          "source": {"op":"path","from":"source","path":""},
+          "runtimes": {
+           "op": "object",
+           "fields": {
+            "python": {
+             "op": "object",
+             "fields": {
+              "package": {"op":"literal","value":"importlib"},
+              "export": {"op":"literal","value":"import_module"},
+              "modules": {
+               "op": "array",
+               "items": [
+                {"op":"literal","value":"builtins"},
+                {"op":"literal","value":"operator"},
+                {"op":"literal","value":"itertools"},
+                {"op":"literal","value":"functools"},
+                {"op":"path","from":"source","path":"compiler"},
+                {"op":"path","from":"source","path":"executor"}
+               ]
+              }
+             }
+            }
+           }
+          },
+          "operations": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "operationId": {"op":"path","from":"opid","path":""},
+              "meaning": {"op":"path","from":"description","path":""},
+              "parameters": {"op":"path","from":"params","path":""},
+              "result": {"op":"path","from":"result","path":""},
+              "programs": {"op":"object","fields":{"python":{"op":"path","from":"program","path":""}}}
+             }
+            }
+           ]
+          }
+         }
+        },
+        "mechanic": {
+         "op": "object",
+         "fields": {
+          "projectionTarget": {"op":"literal","value":"python"},
+          "status": {"op":"literal","value":"DECLARED"},
+          "implementationRef": {"op":"path","from":"ref","path":""},
+          "authority": {
+           "op": "object",
+           "fields": {
+            "mode": {"op":"literal","value":"capability"},
+            "name": {"op":"path","from":"port","path":""},
+            "userStory": {
+             "op": "object",
+             "fields": {
+              "actor": {"op":"literal","value":"an engineer"},
+              "intent": {"op":"path","from":"description","path":""},
+              "outcome": {"op":"path","from":"promise","path":""}
+             }
+            }
+           }
+          }
+         }
+        },
+        "details": {
+         "op": "object",
+         "fields": {
+          "profileType": {"op":"literal","value":"sda-provider-profile.v2"},
+          "profileId": {"op":"path","from":"pid","path":""},
+          "providerId": {"op":"path","from":"pid","path":""},
+          "mechanicIds": {"op":"array","items":[{"op":"path","from":"port","path":""}]},
+          "implementationRef": {"op":"path","from":"ref","path":""},
+          "effectClassification": {"op":"path","from":"classification","path":""},
+          "determinism": {"op":"literal","value":"testimony-governed"},
+          "conformanceRefs": {"op":"array","items":[{"op":"path","from":"proof","path":""}]},
+          "physicalPrimitiveProfiles": {"op":"array","items":[]},
+          "sourceAuthorityDigest": {"op":"path","from":"dpin","path":""},
+          "profileDigest": {"op":"path","from":"profilePin","path":""}
+         }
+        },
+        "identity": {
+         "op": "object",
+         "fields": {
+          "providerId": {"op":"path","from":"pid","path":""},
+          "name": {"op":"path","from":"description","path":""},
+          "declarationProfile": {"op":"literal","value":"sda-platform-capability-catalog.v1"},
+          "effectClassification": {"op":"path","from":"classification","path":""},
+          "profile": {"op":"path","from":"details","path":""},
+          "dependency": {
+           "op": "object",
+           "fields": {
+            "objectKind": {"op":"literal","value":"DEPENDENCY"},
+            "namespace": {"op":"literal","value":"sidefx:dependencies"},
+            "id": {"op":"path","from":"pid","path":""},
+            "definitionDigest": {"op":"path","from":"dpin","path":""},
+            "operationId": {"op":"path","from":"opid","path":""}
+           }
+          },
+          "providerProfiles": {"op":"array","items":[{"op":"path","from":"profile","path":""}]},
+          "capabilities": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "capabilityId": {"op":"path","from":"port","path":""},
+              "kind": {"op":"literal","value":"graph-profile"},
+              "projectionTarget": {"op":"literal","value":"python"},
+              "status": {"op":"literal","value":"DECLARED"},
+              "implementationRef": {
+               "op": "join",
+               "value": {
+                "op": "array",
+                "items": [
+                 {"op":"path","from":"ref","path":""},
+                 {"op":"literal","value":"#operations/"},
+                 {"op":"path","from":"opid","path":""},
+                 {"op":"literal","value":"/programs/python"}
+                ]
+               }
+              },
+              "conformanceRef": {"op":"path","from":"proof","path":""}
+             }
+            }
+           ]
+          }
+         }
+        },
+        "bindingEntry": {
+         "op": "object",
+         "fields": {
+          "providerProfileId": {"op":"path","from":"pid","path":""},
+          "language": {"op":"literal","value":"python"},
+          "module": {"op":"literal","value":"importlib"},
+          "export": {"op":"literal","value":"import_module"},
+          "effectClassification": {"op":"path","from":"classification","path":""},
+          "operations": {"op":"array","items":[{"op":"path","from":"operationEntry","path":""}]},
+          "sourceProviderDefinitionDigest": {"op":"path","from":"ppin","path":""}
+         }
+        },
+        "overlay": {
+         "op": "object",
+         "fields": {
+          "mechanicId": {"op":"path","from":"port","path":""},
+          "providerProfileId": {"op":"path","from":"pid","path":""},
+          "providerProfileDigest": {"op":"path","from":"profilePin","path":""},
+          "implementationRef": {"op":"path","from":"ref","path":""}
+         }
+        },
+        "depKind": {"op":"literal","value":"model-declare-semantic-object"},
+        "portKind": {"op":"literal","value":"model-declare-platform-capability"},
+        "idKind": {"op":"literal","value":"model-declare-provider-identity"},
+        "bindKind": {"op":"literal","value":"model-declare-port-provider-binding"},
+        "identityChange": {
+         "op": "object",
+         "fields": {
+          "provider_id": {"op":"path","from":"pid","path":""},
+          "catalog_json": {"op":"path","from":"identity","path":""},
+          "expected_digest": {"op":"path","path":"replaces"}
+         }
+        },
+        "changes": {
+         "op": "array",
+         "items": [
+          {
+           "op": "object",
+           "fields": {
+            "kind": {"op":"path","from":"depKind","path":""},
+            "fields": {
+             "op": "object",
+             "fields": {
+              "object_kind": {"op":"literal","value":"DEPENDENCY"},
+              "namespace_id": {"op":"literal","value":"sidefx:dependencies"},
+              "declared_id": {"op":"path","from":"pid","path":""},
+              "semantics_json": {"op":"path","from":"dependency","path":""}
+             }
+            }
+           }
+          },
+          {
+           "op": "object",
+           "fields": {
+            "kind": {"op":"path","from":"portKind","path":""},
+            "fields": {"op":"object","fields":{"capability_id":{"op":"path","from":"port","path":""},"semantics_json":{"op":"path","from":"mechanic","path":""}}}
+           }
+          },
+          {"op":"object","fields":{"kind":{"op":"path","from":"idKind","path":""},"fields":{"op":"path","from":"identityChange","path":""}}},
+          {
+           "op": "object",
+           "fields": {
+            "kind": {"op":"path","from":"bindKind","path":""},
+            "fields": {
+             "op": "object",
+             "fields": {
+              "namespace_id": {"op":"literal","value":"sidefx:capability:run-declared-graph"},
+              "port_id": {"op":"literal","value":"run-declared-graph-execute"},
+              "provider_entry_json": {"op":"path","from":"bindingEntry","path":""},
+              "overlay_binding_json": {"op":"path","from":"overlay","path":""}
+             }
+            }
+           }
+          }
+         ]
+        },
+        "payloads": {
+         "op": "map",
+         "from": {"op":"path","from":"changes","path":""},
+         "as": "c",
+         "value": {
+          "op": "json-stringify",
+          "value": {
+           "op": "merge",
+           "values": [
+            {
+             "op": "object",
+             "fields": {"contractId":{"op":"join","value":{"op":"array","items":[{"op":"path","from":"c","path":"kind"},{"op":"literal","value":"-change.v1"}]}}}
+            },
+            {"op":"path","from":"c","path":"fields"},
+            {
+             "op": "object",
+             "fields": {
+              "verificationCapabilityId": {"op":"literal","value":"read-harness-authoring-state"},
+              "preflight": {
+               "op": "object",
+               "fields": {
+                "input": {"op":"object","fields":{"changeKind":{"op":"path","from":"c","path":"kind"},"includeDefinitions":{"op":"literal","value":true}}},
+                "expected": {"op":"object","fields":{"disposition":{"op":"literal","value":"terminated"}}}
+               }
+              },
+              "route": {"op":"object","fields":{"resolvedDisposition":{"op":"literal","value":"terminated"}}}
+             }
+            }
+           ]
+          }
+         }
+        },
+        "declared": {"op":"equals","left":{"op":"length","value":{"op":"path","path":"dependencyDigest"}},"right":{"op":"literal","value":64}},
+        "published": {"op":"equals","left":{"op":"length","value":{"op":"path","path":"providerDigest"}},"right":{"op":"literal","value":64}},
+        "canBind": {"op":"if","when":{"op":"path","from":"declared","path":""},"then":{"op":"path","from":"published","path":""},"else":{"op":"literal","value":false}},
+        "ready": {
+         "op": "if",
+         "when": {"op":"path","from":"declared","path":""},
+         "then": {"op":"literal","value":true},
+         "else": {"op":"equals","left":{"op":"path","path":"providerDigest"},"right":{"op":"literal","value":""}}
+        },
+        "proposal": {
+         "op": "object",
+         "fields": {
+          "providerId": {"op":"path","from":"pid","path":""},
+          "isNew": {"op":"literal","value":true},
+          "levels": {"op":"path","from":"levels","path":""},
+          "previous": {"op":"literal","value":null},
+          "action": {"op":"literal","value":"review"},
+          "reviewed": {"op":"literal","value":null}
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {"op":"literal","value":"held-graph-provider-result.v1"},
+         "status": {"op":"if","when":{"op":"path","from":"ready","path":""},"then":{"op":"literal","value":"PREPARED"},"else":{"op":"literal","value":"REFUSED"}},
+         "providerId": {"op":"path","from":"pid","path":""},
+         "port": {"op":"path","from":"port","path":""},
+         "classification": {"op":"path","from":"classification","path":""},
+         "reaches": {"op":"path","from":"source","path":"reaches"},
+         "dependency": {"op":"if","when":{"op":"path","from":"ready","path":""},"then":{"op":"path","from":"payloads","path":"0"},"else":{"op":"literal","value":null}},
+         "mechanic": {"op":"if","when":{"op":"path","from":"ready","path":""},"then":{"op":"path","from":"payloads","path":"1"},"else":{"op":"literal","value":null}},
+         "identity": {"op":"if","when":{"op":"path","from":"declared","path":""},"then":{"op":"path","from":"payloads","path":"2"},"else":{"op":"literal","value":null}},
+         "binding": {"op":"if","when":{"op":"path","from":"canBind","path":""},"then":{"op":"path","from":"payloads","path":"3"},"else":{"op":"literal","value":null}},
+         "library": {"op":"if","when":{"op":"path","from":"declared","path":""},"then":{"op":"path","from":"dpin","path":""},"else":{"op":"literal","value":null}},
+         "provider": {"op":"if","when":{"op":"path","from":"canBind","path":""},"then":{"op":"path","from":"ppin","path":""},"else":{"op":"literal","value":null}},
+         "profileDigest": {"op":"path","from":"profilePin","path":""},
+         "proposal": {"op":"if","when":{"op":"path","from":"ready","path":""},"then":{"op":"path","from":"proposal","path":""},"else":{"op":"literal","value":null}}
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {
+      "id": "PREPARED",
+      "classification": "success",
+      "when": {"op":"equals","left":{"op":"path","path":"prepared.status"},"right":{"op":"literal","value":"PREPARED"}}
+     },
+     {"id":"REFUSED","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"prepared.status"},"right":{"op":"literal","value":"REFUSED"}}}
+    ],
+    "examples": [
+     {
+      "label": "Nothing declared yet",
+      "given": {"dependencyDigest":"","providerDigest":"","replaces":null},
+      "answers": {},
+      "expect": {
+       "outcome": "PREPARED",
+       "check": {
+        "status": "PREPARED",
+        "providerId": "sfx-held-graph-run",
+        "port": "sfx-held-graph-run-port.v1",
+        "classification": "observation",
+        "reaches": ["sda-semantic-value-graph-provider.v1"],
+        "identity": null,
+        "binding": null,
+        "library": null,
+        "provider": null,
+        "profileDigest": "sha256:a78cd9b79f25c0d43cce06f96240ae2e4cd8cf4a5bc4a6cca2ac66470e665f09"
+       }
+      }
+     },
+     {
+      "label": "The library is declared",
+      "given": {"dependencyDigest":"1111111111111111111111111111111111111111111111111111111111111111","providerDigest":"","replaces":null},
+      "answers": {},
+      "expect": {
+       "outcome": "PREPARED",
+       "check": {"status":"PREPARED","binding":null,"library":"sha256:1111111111111111111111111111111111111111111111111111111111111111","provider":null}
+      }
+     },
+     {
+      "label": "Both are declared",
+      "given": {
+       "dependencyDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+       "providerDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+       "replaces": null
+      },
+      "answers": {},
+      "expect": {
+       "outcome": "PREPARED",
+       "check": {
+        "status": "PREPARED",
+        "library": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "provider": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+       }
+      }
+     },
+     {
+      "label": "An identity with no library",
+      "given": {"dependencyDigest":"","providerDigest":"2222222222222222222222222222222222222222222222222222222222222222","replaces":null},
+      "answers": {},
+      "expect": {"outcome":"REFUSED","check":{"status":"REFUSED","dependency":null,"mechanic":null,"identity":null,"binding":null,"proposal":null}}
+     }
+    ],
+    "answer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "contractId",
+      "status",
+      "providerId",
+      "port",
+      "classification",
+      "reaches",
+      "dependency",
+      "mechanic",
+      "identity",
+      "binding",
+      "profileDigest",
+      "proposal",
+      "library",
+      "provider"
+     ],
+     "properties": {
+      "contractId": {"const":"held-graph-provider-result.v1"},
+      "status": {"enum":["PREPARED","REFUSED"]},
+      "providerId": {"type":"string"},
+      "port": {"type":"string"},
+      "classification": {"enum":["effect","observation"]},
+      "reaches": {"type":"array","items":{"type":"string"},"description":"Every provider a declaration can reach through it."},
+      "dependency": {"type":["string","null"]},
+      "mechanic": {"type":["string","null"]},
+      "identity": {"type":["string","null"]},
+      "binding": {"type":["string","null"]},
+      "profileDigest": {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+      "proposal": {"type":["object","null"]},
+      "library": {"type":["string","null"],"description":"The library the identity names."},
+      "provider": {"type":["string","null"],"description":"The provider the binding names."}
+     }
+    }
+   }
+  },
+  "app": {
+   "state": {},
+   "views": [],
+   "ports": {
+    "held-graph-provider": {"says":"heldGraphProvider","source":"held-graph-provider","given":{"op":"path","from":"event","path":""},"answer":"state","commit":""}
+   }
+  },
+  "original": {
+   "kind": "library",
+   "call": "heldGraphProvider",
+   "out": {"heldGraphProvider":"held-graph-provider"},
+   "construct": [
+    {
+     "port": "held-graph-provider",
+     "type": "function",
+     "params": [{"name":"dependencyDigest","mode":"value"},{"name":"providerDigest","mode":"value"},{"name":"replaces","mode":"value"}]
+    }
+   ]
+  }
+ }
+}

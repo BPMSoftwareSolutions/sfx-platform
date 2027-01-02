@@ -1,0 +1,113 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/tools/page-circuits/select-mongodb-revision-request.v1.json",
+ "title": "The revision to select, restore or withdraw, and each case run on both sides.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "capabilityId",
+  "does",
+  "opened",
+  "stands",
+  "runs"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "select-mongodb-revision-request.v1"
+  },
+  "capabilityId": {
+   "type": "string",
+   "pattern": "^[a-z][-a-z0-9]{0,72}$",
+   "description": "The capability."
+  },
+  "does": {
+   "type": "string",
+   "enum": [
+    "select",
+    "restore",
+    "withdraw"
+   ],
+   "description": "Select the candidate, restore an earlier selection, or withdraw the one that stands."
+  },
+  "opened": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "description": "The revision to select or restore, as MongoDB gave it back. Nothing to withdraw."
+  },
+  "stands": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The selection MongoDB holds now. Nothing for the first one."
+  },
+  "runs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fixture",
+     "source",
+     "target"
+    ],
+    "properties": {
+     "fixture": {
+      "type": "string",
+      "minLength": 1
+     },
+     "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "run",
+       "outcome"
+      ],
+      "properties": {
+       "run": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "outcome": {}
+      }
+     },
+     "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "run",
+       "status",
+       "version",
+       "outcome"
+      ],
+      "properties": {
+       "run": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "status": {
+        "type": "string"
+       },
+       "version": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "outcome": {}
+      }
+     }
+    }
+   },
+   "description": "Each case run on the source and on the candidate."
+  }
+ }
+}
