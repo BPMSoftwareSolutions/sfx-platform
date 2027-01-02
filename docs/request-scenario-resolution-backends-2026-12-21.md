@@ -205,9 +205,11 @@ nine fixtures reaching every outcome on the frontend kernel, and the page readin
 Python. Twelve [consumer fixtures](../tools/frontend-kernel/page/fixtures/consumers/resolve-language-service.json) read the design's own
 projects through the page, and the fulfillment gate records the crossing both ways: `native-project-request.v1` into the service and
 `native-source-context.v1` back, each handoff's own level COMPUTATIONAL and all five of the consumer's clauses with it
-([the matrix](fulfillment/project-code.md)). What it still waits for is the estate declaration, because the experience contract kinds it a
-backend capability: until the active catalogue lists it, the `language-services` need reports unserved even though the page reads through
-it. The other ten aren't declared or built, and no catalogue reading was made for them. `admit-capability-run` and
+([the matrix](fulfillment/project-code.md)). It is **declared in the staging estate** on 2027-01-02, in two governed changes, and
+[the record](maintenance/resolve-language-service-2027-01-02.md) holds their digests, why an outcome's meaning is not its position in a
+contract's enum, and the `ADMISSION_INVALID` its first run answers. Because the experience contract kinds it a backend capability, the
+`language-services` need reports unserved until a caller can reach it, even though the page reads through it today. The other ten aren't
+declared or built, and no catalogue reading was made for them. `admit-capability-run` and
 `walk-page` need no new operation: the first sends the `POST /runs` that exists today, and the second is the page walker of
 [issue 100](https://github.com/BPMSoftwareSolutions/sfx-platform/issues/100).
 

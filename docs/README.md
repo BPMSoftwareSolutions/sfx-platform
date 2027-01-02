@@ -81,6 +81,9 @@ Choose the estate capability workflow by what the caller needs.
   throwaway drivers one shared capability replaces, and what a live request through it answers today.
 - [Migrate an estate capability to MongoDB](maintenance/mongodb-migration-2027-01-01.md) records the
   reusable migrator, the digests a live run reconciles against the pilot, and what stops the keep.
+- [The language service, declared in the estate](maintenance/resolve-language-service-2027-01-02.md)
+  records the two governed changes behind it, why an outcome's meaning is not its position in a
+  contract's enum, and the refusal its first run answers.
 
 These describe the surfaces the platform SLA covers. They must agree with `sla/`; a disagreement
 is a defect in the guide.

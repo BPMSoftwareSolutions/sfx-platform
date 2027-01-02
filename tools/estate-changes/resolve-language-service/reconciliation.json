@@ -1,0 +1,41 @@
+{
+  "contractId": "declared-change.v1",
+  "changeKind": "scenario-variant-reconciliation",
+  "payload": {
+    "contractId": "scenario-variant-reconciliation-change.v1",
+    "capabilityId": "resolve-language-service",
+    "scenario": "resolve-language-service",
+    "variants": [
+      {
+        "variantId": "READ",
+        "classification": "success",
+        "terminal": true
+      },
+      {
+        "variantId": "FOLLOWED",
+        "classification": "success",
+        "terminal": true
+      },
+      {
+        "variantId": "UNRESOLVED",
+        "classification": "failure",
+        "terminal": true
+      },
+      {
+        "variantId": "UNREAD",
+        "classification": "failure",
+        "terminal": true
+      }
+    ],
+    "verificationCapabilityId": "read-harness-authoring-state",
+    "preflight": {
+      "input": {},
+      "expected": {
+        "disposition": "terminated"
+      }
+    },
+    "route": {
+      "resolvedDisposition": "terminated"
+    }
+  }
+}

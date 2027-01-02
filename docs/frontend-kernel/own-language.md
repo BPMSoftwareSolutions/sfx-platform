@@ -29,7 +29,7 @@ says what each one is.
 | To do this | This has to be served | By |
 | --- | --- | --- |
 | Open a repository of yours here. A GitHub repository opens in Transform today | `open-native-project` | API catalogue |
-| Have the estate read your files, instead of the page's own kernel | `resolve-language-service`, already written and proven as [one circuit](../../live-circuit/circuit/agent/js/resolve-language-service.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature). The page reads through it today on the frontend kernel; the need reports unserved until the estate declares it, because the experience contract kinds it a backend capability | estate |
+| Have the estate read your files, instead of the page's own kernel | `resolve-language-service`, already written and proven as [one circuit](../../live-circuit/circuit/agent/js/resolve-language-service.sej.json) from [its canonical feature](../../live-circuit/circuit/agent/frontend/data/interface/resolve-language-service.v1.feature). The page reads through it today on the frontend kernel, and the estate declares it since 2027-01-02 ([the record](../maintenance/resolve-language-service-2027-01-02.md)); the need reports unserved until a caller can reach it there, because the experience contract kinds it a backend capability | estate |
 | Build your code | `build-native-project` | sfx-platform |
 | Ask for one live run and approve it | `admit-capability-run`, over the admission that exists today (`POST /runs`) | sfx-platform |
 | Turn a rule in your code into a capability, or compare one that exists with your rule | `read-native-rule`, then `compare-native-results` | API catalogue |
