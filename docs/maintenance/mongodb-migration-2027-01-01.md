@@ -149,6 +149,40 @@ capability through its *own* API operation would resolve its declaration from
 the estate, which is the thing the test exists to avoid, so that is not a
 substitute.
 
+### Which executor the estate already has
+
+The estate declares both kinds, and only one kind works. Asked which of the
+candidates has ever run, `evidence.run` answers two: `execute-declared-capability`
+three times, last on 2026-11-15, and `execute-semantic-execution-graph` once, on
+2026-10-21. Their declarations differ sharply.
+
+`execute-declared-capability` has six operations and **every provider declared**:
+three statements that read the capability, resolve its provider and read its
+bound consumer execution — all on `sda-embodiment-plan-port.v1` — then
+`admit-execution-input` and `admit-execution-outcome` on
+`sda-schema-contract-admission.v1` around `execute-bound-consumer-…` on
+**`sda-node-consumer-runtime.v1`**. It works, and its first three operations read
+the declaration *from SQL Server*, which is exactly what the decisive test
+forbids.
+
+`execute-semantic-execution-graph`, which takes the graph instead of looking it
+up, is in the same state as `run-declared-graph`: one operation, its provider
+**NOT DECLARED**, **Add field**, **Add outcome**, and unobserved.
+
+So the shape of the remaining work is precise: give a graph-taking runner the
+request fields (`capabilityId`, `authorityGraph`, `input`), the outcomes, and a
+mechanic bound to the Node consumer runtime that
+`execute-declared-capability` already uses. The mechanic exists and is
+declared; what is missing is a runner declared to reach it without reading the
+estate first. That is catalogue and estate work, and it decides how every
+converted capability executes, so it belongs to the governing process rather
+than to this record.
+
+One discrepancy worth naming: Maintenance calls
+`execute-semantic-execution-graph` **"Unobserved: no run of it is recorded"**
+while `evidence.run` holds a run of it from 2026-10-21. The console's
+observation read and the run table do not agree.
+
 ## What is still untested
 
 Execution from MongoDB, for the reason above. With it, publication and
