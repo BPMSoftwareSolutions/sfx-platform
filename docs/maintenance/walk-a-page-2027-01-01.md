@@ -1676,6 +1676,43 @@ all — it has no browser, which is the difference named above — so its story 
 that has nothing to do with which addresses Walk A Page admits, and it is a catalogue object, changed
 through the catalogue and not from here.
 
+### Walked from a command line: `sfx walk`
+
+The owner, 1 January 2027: *"If it works in the desktop, it should work via CLI as well."* It does now.
+`sfx walk --input <json|@file|->` opens no window of the app, makes the walk in a window of its own,
+writes the capability's own answer as JSON and goes. It is the same `walkPage` the page's host
+delegates to, so the command line and the app answer alike — one rule, three places.
+
+```
+.\sfx walk --input '{"address":"https://finance.yahoo.com/","ready":"main","presses":[{"does":"fill","name":"Search for news, tickers or companies","text":"MSFT"},"Search"],"settle":5}'
+```
+
+Three things the app does differently for a walk, each of which cost a wrong answer before it was
+understood:
+
+- **It does not take the single-instance lock.** A walk is not the app: it opens no window of the
+  app and keeps nothing, so it runs beside a SideFX already open instead of being turned away.
+- **It holds a `window-all-closed` listener of its own.** The walk closes the window it opened, and
+  with no window of the app open, Electron's default ended the app before it had answered — exit 0,
+  nothing written, nothing said.
+- **It answers through a file the command line names.** The app is a window program, and on Windows
+  a window program has no console to write to; `stdio: 'inherit'` loses every byte.
+
+A request that is not JSON, or that names no address or no ready control, is refused in plain words
+before any app is started (`desktop/test/cli.mjs`).
+
+#### What a press promises, and what it does not
+
+Asked five times for the same walk of Yahoo Finance — fill the ticker field, press **Search** — four
+landed on `https://finance.yahoo.com/quote/MSFT/` and one stopped on the front page with the
+suggestion list open. Both answers report `done: true` for both steps, and both are right: a press's
+promise is that the screen offered the control and it was pressed, never that the site then
+navigated. Which is why every step carries `at`, the address the walk was at when the step finished.
+
+For robotic process automation that is the difference between a tool and a guess. **Read `at`, not
+`done`, to know where a walk got to.** A page that answers slowly wants a larger `settle`; the walk
+never invents a navigation that did not happen, and never hides one that did.
+
 ### Where it leaves the feature
 
 Twenty cases hold on the kernel and the circuits check names no scenario unproven. Every check this
