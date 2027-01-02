@@ -2091,9 +2091,11 @@ the password again behind it.
 **The password was made by Azure during the deployment.** It is in no file, log or answer. Deploying the
 template again replaces it, and the new connection then has to be sealed again.
 
-To seal it, a person copies the secret `connection` from the container app's **Secrets** page in Azure. In the
-API catalogue they open **Security → Add a secret**, give the reference `SFX_HOSTED_BROWSER`, paste the value
-and press **Seal it**. The declared port will name that reference and never the value.
+To seal it, a person copies the secret `connection` from the container app's **Secrets** page in Azure. In
+Maintenance they open the estate's [Store Credential](store-credential-2026-12-30.md), press **Run it**, and give
+`referenceName` as `SFX_HOSTED_BROWSER` and the copied value as `secret`. The declared port will name that
+reference and never the value. An earlier version of this note sent people to the API catalogue's **Security**
+page. On 2 January 2027 that left no sealing run behind it.
 
 | Checked at the live address | Result |
 | --- | --- |
@@ -2197,7 +2199,12 @@ capability did not change that. Playwright also starts programs of its own from 
    that fails when the two disagree, and the revision is declared and run on staging. Its `walked`
    still binds `sfx-application-walk-port.v1`, which is the one difference the feature and the
    declaration are allowed, and it stands until something in the estate can drive a browser.
-6. **The saved project carries its own copy, and it is behind again.** Generation 12's feature was
+6. ~~**The saved project carries its own copy, and it is behind again.**~~ **Done on 2 January 2027**, in the
+   project itself. Its editor takes the feature as it is typed and compiles it, so no repair was needed first.
+   Version 18 holds the repository's feature without the desktop picture case, whose one line is 215,000
+   characters. Run `a6868ff4` compiled it, and 22 of 22 fixtures hold. What follows is how it stood before.
+
+   **The saved project carried its own copy, and it was behind.** Generation 12's feature was
    byte-identical to this checkout when it was brought up to date and walked from Live preview on
    staging — the section above. Six cases have been added here since: the two Foundry cases, the
    two `step-not-made` cases, `read-file` and the desktop's `take-picture`. Nothing keeps the two in step by itself, and the
