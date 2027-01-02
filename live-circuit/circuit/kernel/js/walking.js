@@ -117,8 +117,19 @@ const typeInto = (el, text) => {
 };
 
 /** The whole text a walked page holds under a name: what a field holds, or the words the screen shows there.
- * A button has a `value` of its own, empty and not what it says, so only a field is read by value. @param {any} el */
-const textOf = (el) => String(/^(input|textarea|select)$/i.test(el.tagName) ? el.value ?? '' : el.textContent ?? '');
+ * A button has a `value` of its own, empty and not what it says, so only a field is read by value.
+ * Neither of the page's own readings is that text on its own. `textContent` hands back the stylesheet or the script
+ * an element carries, which the screen shows nobody. `innerText` hands back only what is laid out, and a page that
+ * animates a number — a price counting up — lays out its digits and leaves the number itself unrendered, so it comes
+ * back empty. So the element is copied, the code it carries is taken out of the copy, and what is left is read. The
+ * copy is never in the document, so nothing in it runs and the page is not touched. @param {any} el */
+const textOf = (el) => {
+  if (/^(input|textarea|select)$/i.test(el.tagName)) return String(el.value ?? '');
+  const copy = el.cloneNode?.(true);
+  if (!copy?.querySelectorAll) return String(el.textContent ?? '');
+  for (const code of copy.querySelectorAll('style,script,template,noscript')) code.remove();
+  return String(copy.textContent ?? '');
+};
 
 /** What a walked page offers a person, for whoever is making the walk: the page's own reading of itself.
  * The desktop asks the walked page for this across its bridge, so one rule answers in both. @param {Document} page */

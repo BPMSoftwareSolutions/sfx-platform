@@ -1726,6 +1726,56 @@ Then the owner's line again, watched end to end: filled the ticker with `MSFT`, 
 The guard is in `desktop/test/cli.mjs` and it reads the shipped command, because `windowsHide` does nothing on the
 platform CI runs the desktop on: only the source can say which way it was passed, and one token is what went wrong.
 
+#### What a read reads, when the page animates its number
+
+The owner, 1 January 2027: *"Does it still extract from the page (e.g., price, etc.)?"* It does — the walk reads
+the whole screen back after every step, and a `read` names one thing on it. Asked for MSFT's price on Yahoo Finance
+the first time, it came back like this:
+
+```
+text ":where(number-flow-svelte){line-height:1}number-flow-svelte > span{font-kerning:none;…}457.31"
+```
+
+The number is in there, with the element's own stylesheet in front of it. `textOf` read `textContent`, which is
+every character an element carries, a `<style>` among them. The obvious repair — read `innerText` instead, the
+words actually laid out — made it worse: the same read came back **empty**. Yahoo animates that price with a custom
+element that lays out its digits and leaves the number itself unrendered, so the one reading carries code the screen
+shows nobody and the other loses the value the screen is there to show.
+
+Neither of the page's own readings is the promise. So the element is copied, the code the copy carries is taken out
+of it, and what is left is read; the copy is never in the document, so nothing in it runs and the page is not
+touched. Measured on the same walk after the repair:
+
+```
+step: read "[data-testid=\"qsp-price\"]"        offered true  done true  text "457.31"
+step: read "[data-testid=\"qsp-price-change\"]" offered true  done true  text "-4.86"
+```
+
+`says`, which names a control rather than reading one, still reads `textContent`. No recorded control name carries a
+stylesheet today, so there is no evidence it is wrong; it is the same class of mistake and worth knowing about.
+
+#### A popup is pressed, not coded around
+
+The picture the walk took of the quote page had Yahoo's subscription dialog across it. Nothing in the capability
+needed changing: the screen offered a control saying **Close**, so the walk was asked for one more press.
+
+```json
+{"address":"https://finance.yahoo.com/","ready":"main","settle":12,
+ "presses":[{"does":"fill","name":"Search for news, tickers or companies","text":"MSFT"},
+            "Search", "Close",
+            {"does":"read","name":"[data-testid=\"qsp-price\"]"},
+            {"does":"read","name":"[data-testid=\"qsp-price-change\"]"},
+            {"does":"picture"}]}
+```
+
+Six steps, every one offered and done, and the picture came back 520,860 base64 characters of the page with the
+dialog gone. That is the shape of the thing: what a person would press is a press, and the capability learns no
+site's furniture.
+
+One run in between stopped at `read` with `offered: false` because the press of **Search** had not navigated yet —
+the same race recorded above. The walk said which step did not come and made nothing after it, which is the contract.
+A page that answers slowly wants a larger `settle`: 8 was not enough for this sequence and 12 was.
+
 #### Whose walk it is
 
 A walk keeps nothing, which means it is nobody. The app keeps its session in the place it runs in, and
